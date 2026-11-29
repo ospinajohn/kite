@@ -4898,6 +4898,27 @@
       .modal-card {
         overflow: visible !important;
       }
+
+      /* Feature 009: los modales de tarjetas son altos (consumo con cuotas y
+         vista previa, tarjeta con 5 campos, pago parcial con el costo). Con
+         `overflow: visible` en la card no hay scroll interno, así que el
+         botón de guardar quedaba fuera de la ventana. El scroll pasa al
+         overlay y la card crece; `margin: auto` la centra cuando sí entra y
+         los popups siguen sin recortarse. */
+      #modal-consumo-tarjeta,
+      #modal-tarjeta,
+      #modal-pago-parcial {
+        align-items: flex-start;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      #modal-consumo-tarjeta .modal-card,
+      #modal-tarjeta .modal-card,
+      #modal-pago-parcial .modal-card {
+        max-height: none;
+        margin: auto;
+      }
     </style>
   </head>
   <body>
