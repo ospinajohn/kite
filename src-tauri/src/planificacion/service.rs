@@ -3,8 +3,11 @@
 //! ni modifica movimientos o compromisos (FR-P09).
 
 use crate::compromisos::port::CompromisosPort;
+use crate::models::tarjeta::EstadoResumen;
 use crate::models::{Movement, MovementType};
 use crate::storage::port::StoragePort;
+use crate::tarjetas::port::TarjetasPort;
+use crate::tarjetas::resumenes_de_tarjeta;
 use chrono::{Datelike, Local, NaiveDate};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -110,6 +113,23 @@ pub struct PendienteCompromiso {
     pub periodo_key: String,
 }
 
+/// Resumen cerrado impago de una tarjeta como línea propia del desglose del
+/// libre (feature 009, FR-T08/S2/C1): el consumo no restó al comprar, resta
+/// el pago del resumen en la quincena de su vencimiento. Serializa en
+/// camelCase (contrato fijo del plan §8).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResumenPendienteQuincena {
+    pub tarjeta_id: Uuid,
+    pub tarjeta_nombre: String,
+    pub periodo: String,
+    pub total_centavos: i64,
+    pub fecha_vencimiento: NaiveDate,
+    /// Venció antes del rango: resta del «Libre real», no del de la quincena
+    /// (misma regla que los compromisos atrasados).
+    pub atrasado: bool,
+}
+
 /// Vista derivada de una quincena (FR-P02/03), serializable para la UI.
 /// «Libre de la quincena» y «Libre real» son estimados según lo registrado
 /// (FR-P08); nunca se truncan a cero.
@@ -123,6 +143,11 @@ pub struct PlanQuincena {
     /// Suma de apartados a metas del período (tipo Aporte), resta del libre (S3/005).
     #[serde(default)]
     pub apartados_periodo_centavos: i64,
+    /// Resúmenes cerrados impagos (009, FR-T08): resta aditiva; sin tarjetas
+    /// queda vacía y el cálculo es idéntico al de 003 (regresión exigida).
+    /// La UI la lee como `resumenesTarjeta` (camelCase, plan §8).
+    #[serde(default, rename = "resumenesTarjeta")]
+    pub resumenes_tarjeta: Vec<ResumenPendienteQuincena>,
     pub libre_quincena_centavos: i64,
     pub libre_real_centavos: i64,
 }
@@ -173,6 +198,9 @@ pub fn calcular_plan(
         pendientes_periodo,
         atrasados: atrasados_previos,
         apartados_periodo_centavos,
+        // 009/FR-T08: la resta de resúmenes la agrega el ensamblado
+        // (`plan_de_estado_con_tarjetas`), no el cálculo puro de 003.
+        resumenes_tarjeta: Vec::new(),
         libre_quincena_centavos,
         libre_real_centavos,
     }
@@ -186,9 +214,29 @@ pub fn calcular_plan(
 /// Limitación v1: `vencimientos_recordar` solo cubre vencimientos hasta hoy+7;
 /// los compromisos que vencen más allá no aparecen al navegar a quincenas
 /// futuras (aceptable en v1, el líder lo valida).
+///
+/// Firma original de 003, sin tarjetas: los resúmenes de tarjeta los agrega
+/// `plan_de_estado_con_tarjetas`. Se mantiene intacta para no romper a sus
+/// llamadores existentes (tests de 003 y simulador de 006).
 pub fn plan_de_estado(
     storage: &dyn StoragePort,
     compromisos: &dyn CompromisosPort,
+    corte: u32,
+    referencia: Option<NaiveDate>,
+) -> Result<PlanQuincena, Box<dyn std::error::Error>> {
+    plan_de_estado_con_tarjetas(storage, compromisos, None, corte, referencia)
+}
+
+/// Igual que `plan_de_estado` (003) más la línea aditiva `resumenes_tarjeta`
+/// (009, FR-T08/C1): los resúmenes cerrados impagos restan del «Libre de la
+/// quincena» cuando su vencimiento cae en el rango y del «Libre real» cuando
+/// vencieron antes (atrasados, misma regla que los compromisos). Con el
+/// puerto en `None` — o sin tarjetas configuradas — el plan es idéntico al de
+/// 003: ingresos, gastos, apartados y compromisos no se tocan.
+pub fn plan_de_estado_con_tarjetas(
+    storage: &dyn StoragePort,
+    compromisos: &dyn CompromisosPort,
+    tarjetas: Option<&dyn TarjetasPort>,
     corte: u32,
     referencia: Option<NaiveDate>,
 ) -> Result<PlanQuincena, Box<dyn std::error::Error>> {
@@ -232,7 +280,70 @@ pub fn plan_de_estado(
     let mut atrasados: Vec<PendienteCompromiso> = atrasados_por_compromiso.into_values().collect();
     atrasados.sort_by(orden);
 
-    Ok(calcular_plan(rango, &movimientos, &pendientes, &atrasados))
+    let mut plan = calcular_plan(rango, &movimientos, &pendientes, &atrasados);
+    if let Some(tarjetas) = tarjetas {
+        let resumenes = resumenes_pendientes_de_tarjetas(tarjetas, hoy, rango)?;
+        let dentro: i64 = resumenes
+            .iter()
+            .filter(|r| !r.atrasado)
+            .map(|r| r.total_centavos)
+            .sum();
+        let atrasados_resumen: i64 = resumenes
+            .iter()
+            .filter(|r| r.atrasado)
+            .map(|r| r.total_centavos)
+            .sum();
+        // FR-T08: resta aditiva — el vencimiento del rango baja ambos libres
+        // y el atrasado solo el real, como los compromisos de 003.
+        plan.libre_quincena_centavos -= dentro;
+        plan.libre_real_centavos -= dentro + atrasados_resumen;
+        plan.resumenes_tarjeta = resumenes;
+    }
+    Ok(plan)
+}
+
+/// Resúmenes cerrados impagos cuyo vencimiento cae en `rango` (restan del
+/// libre de la quincena) o ya pasó (atrasados, restan del libre real), con
+/// `hoy` inyectado. Abiertos y pagados no aparecen (FR-T08/C1); el consumo
+/// nunca restó, así que esta es la única vez que ese dinero toca el libre.
+fn resumenes_pendientes_de_tarjetas(
+    tarjetas: &dyn TarjetasPort,
+    hoy: NaiveDate,
+    rango: RangoQuincena,
+) -> Result<Vec<ResumenPendienteQuincena>, Box<dyn std::error::Error>> {
+    let mut pendientes = Vec::new();
+    for tarjeta in tarjetas.list_tarjetas()? {
+        let consumos = tarjetas.list_consumos(tarjeta.id)?;
+        let pagos = tarjetas.pagos_de_tarjeta(tarjeta.id)?;
+        for resumen in resumenes_de_tarjeta(&tarjeta, &consumos, &pagos, hoy) {
+            if !matches!(
+                resumen.estado,
+                EstadoResumen::Cerrado | EstadoResumen::Vencido
+            ) {
+                continue;
+            }
+            let atrasado = resumen.fecha_vencimiento < rango.desde;
+            if !atrasado && !rango.contiene(resumen.fecha_vencimiento) {
+                // Vence en una quincena futura: no aparece ni resta (US5.2).
+                continue;
+            }
+            pendientes.push(ResumenPendienteQuincena {
+                tarjeta_id: tarjeta.id,
+                tarjeta_nombre: tarjeta.nombre.clone(),
+                periodo: resumen.periodo,
+                total_centavos: resumen.total_centavos,
+                fecha_vencimiento: resumen.fecha_vencimiento,
+                atrasado,
+            });
+        }
+    }
+    pendientes.sort_by(|a, b| {
+        a.fecha_vencimiento
+            .cmp(&b.fecha_vencimiento)
+            .then(a.tarjeta_nombre.cmp(&b.tarjeta_nombre))
+            .then(a.periodo.cmp(&b.periodo))
+    });
+    Ok(pendientes)
 }
 
 /// El corte se deriva del rango: primera → hasta.day(); segunda → desde.day() − 1.

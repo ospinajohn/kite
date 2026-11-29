@@ -7,11 +7,13 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tauri_plugin_notification::NotificationExt;
 
-/// Revisa periódicamente los compromisos que vencen hoy (002, FR-C08) y los
-/// gastos programados que vencen hoy o exactamente en 3 días (008, FR-G04),
-/// y notifica una vez por día por elemento mientras la app está en ejecución.
-/// No hay scheduler externo (plan §1). Un fallo de notificación no tumba el
-/// loop: se registra y se sigue.
+/// Revisa periódicamente los compromisos que vencen hoy (002, FR-C08), los
+/// gastos programados que vencen hoy o exactamente en 3 días (008, FR-G04)
+/// y los resúmenes de tarjeta cerrados sin pagar que vencen hoy o
+/// exactamente en 3 días (009, FR-T09), y notifica una vez por día por
+/// elemento mientras la app está en ejecución. No hay scheduler externo
+/// (plan §1). Un fallo de notificación no tumba el loop: se registra y se
+/// sigue.
 fn notificar_vencimientos_del_dia(app: tauri::AppHandle) {
     use tauri::Manager;
     let notificados: Mutex<HashSet<String>> = Mutex::new(HashSet::new());
@@ -98,13 +100,82 @@ fn notificar_vencimientos_del_dia(app: tauri::AppHandle) {
             Err(e) => eprintln!("[kite] Error listando gastos programados para notificar: {e}"),
         }
 
+        // --- Resúmenes de tarjeta (009): vencen hoy o exactamente 3 días antes (FR-T09). ---
+        // El predicado y las claves de dedupe/saneamiento viven en `tarjetas`
+        // y están fijados por test; este bloque solo ensambla: por tarjeta,
+        // sus resúmenes derivados → recordatorios del día. Un fallo de
+        // notificación o de cálculo no tumba el loop.
+        let recordatorios_resumen = (|| {
+            let puerto = state.tarjetas();
+            let mut salida = Vec::new();
+            for tarjeta in puerto.list_tarjetas()? {
+                let consumos = puerto.list_consumos(tarjeta.id)?;
+                let pagos = puerto.pagos_de_tarjeta(tarjeta.id)?;
+                let resumenes =
+                    kite::tarjetas::resumenes_de_tarjeta(&tarjeta, &consumos, &pagos, hoy);
+                for recordatorio in kite::tarjetas::resumenes_por_vencer(&resumenes, hoy) {
+                    // Cuerpo «{tarjeta} · {periodo}» — {monto} (plan §7).
+                    salida.push((recordatorio, tarjeta.nombre.clone()));
+                }
+            }
+            Result::<_, kite::tarjetas::TarjetasError>::Ok(salida)
+        })();
+        match recordatorios_resumen {
+            Ok(recordatorios) => {
+                for (recordatorio, tarjeta_nombre) in recordatorios {
+                    let clave = recordatorio.clave();
+                    let ya_notificado = {
+                        let mut set = notificados.lock().unwrap();
+                        if set.contains(&clave) {
+                            true
+                        } else {
+                            set.insert(clave);
+                            false
+                        }
+                    };
+                    if ya_notificado {
+                        continue;
+                    }
+                    let titulo = match recordatorio.tipo {
+                        kite::tarjetas::TipoRecordatorioResumen::Hoy => {
+                            "Kite · Resumen de tarjeta vence hoy"
+                        }
+                        kite::tarjetas::TipoRecordatorioResumen::Anticipado => {
+                            "Kite · Resumen de tarjeta vence en 3 días"
+                        }
+                    };
+                    let cuerpo = format!(
+                        "«{tarjeta_nombre} · {}» — {}",
+                        recordatorio.periodo,
+                        formatear_monto_centavos(recordatorio.monto_centavos)
+                    );
+                    if let Err(e) = app
+                        .notification()
+                        .builder()
+                        .title(titulo)
+                        .body(&cuerpo)
+                        .show()
+                    {
+                        eprintln!(
+                            "[kite] No se pudo notificar el resumen de '{tarjeta_nombre}': {e}"
+                        );
+                    }
+                }
+            }
+            Err(e) => eprintln!("[kite] Error calculando resúmenes de tarjeta para notificar: {e}"),
+        }
+
         // Limpia claves de días anteriores para no crecer sin límite: las de
         // compromisos terminan en la fecha de hoy; las de gastos programados
-        // (`gasto:{id}:{fecha}:{hoy|anticipado}`) se conservan mientras su
-        // fecha no haya pasado (la anticipada vive hasta el día del gasto).
-        // La regla vive en el módulo y está fijada por test.
+        // (`gasto:{id}:{fecha}:{hoy|anticipado}`) y las de resúmenes de
+        // tarjeta (`resumen:{id}:{periodo}:{fecha}:{hoy|anticipado}`, 009)
+        // se conservan mientras su fecha no haya pasado (la anticipada vive
+        // hasta su día). La regla vive en cada módulo y está fijada por test.
         if let Ok(mut set) = notificados.lock() {
-            set.retain(|k| kite::gastos_programados::clave_notificada_vigente(k, hoy));
+            set.retain(|k| {
+                kite::gastos_programados::clave_notificada_vigente(k, hoy)
+                    || kite::tarjetas::clave_resumen_vigente(k, hoy)
+            });
         }
         std::thread::sleep(Duration::from_secs(60));
     }
@@ -160,6 +231,13 @@ fn main() {
             kite::app::get_gastos_programados,
             kite::app::confirmar_gasto_programado,
             kite::app::descartar_gasto_programado,
+            kite::app::add_tarjeta,
+            kite::app::update_tarjeta,
+            kite::app::get_tarjetas,
+            kite::app::get_resumenes_tarjeta,
+            kite::app::add_consumo_tarjeta,
+            kite::app::delete_consumo_tarjeta,
+            kite::app::pagar_resumen_tarjeta,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
