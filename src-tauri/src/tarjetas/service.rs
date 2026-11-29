@@ -380,6 +380,18 @@ pub fn editar_tarjeta(
     let actual = tarjetas
         .get_tarjeta(id)?
         .ok_or(TarjetasError::NotFound(id))?;
+    // El período de cada cuota se deriva del día de corte. Si ya hay resúmenes
+    // pagados, mover el corte reasigna cuotas a otros períodos: dinero ya
+    // pagado reaparecía como deuda y otra cuota quedaba «cubierta» por un pago
+    // que no la cubrió (hallazgo de la verificación independiente 2026-11-21).
+    if u32::from(actual.dia_corte) != dia_corte && !tarjetas.pagos_de_tarjeta(id)?.is_empty() {
+        return Err(TarjetasError::Integrity(
+            "No se puede cambiar el día de corte: la tarjeta ya tiene resúmenes pagados. \
+             Creá una tarjeta nueva con el corte correcto y desactivá esta."
+                .into(),
+        )
+        .into());
+    }
     let actualizado = actual.update(
         nombre,
         dia_corte,

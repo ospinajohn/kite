@@ -420,3 +420,77 @@ fn recordatorio_hoy_y_a_3_dias_exactos_nada_mas() {
     assert!(!clave_resumen_vigente("gasto:id:2026-11-27:hoy", hoy));
     assert!(!clave_resumen_vigente("uuid:2026-11-27", hoy));
 }
+
+/// Riesgo item 3 (verificación independiente 2026-11-21): fija la composición
+/// exacta del saneamiento del set de notificados del loop de `main.rs`, ahora
+/// con tres familias — compromisos (002), gastos programados (008) y resúmenes
+/// de tarjeta (009). Ninguna clave de hoy puede caer antes de tiempo y ninguna
+/// anticipada puede reprimir el aviso del día de su vencimiento.
+#[test]
+fn saneamiento_del_loop_cubre_las_tres_familias() {
+    use chrono::Days;
+    use kite::gastos_programados::clave_notificada_vigente;
+    use kite::tarjetas::clave_resumen_vigente;
+    use std::collections::HashSet;
+
+    let hoy = NaiveDate::from_ymd_opt(2026, 11, 27).unwrap();
+    let fecha_hoy = hoy.format("%Y-%m-%d").to_string();
+    let compromiso = uuid::Uuid::new_v4();
+    let gasto = uuid::Uuid::new_v4();
+    let tarjeta = uuid::Uuid::new_v4();
+
+    let clave_compromiso = format!("{compromiso}:{fecha_hoy}");
+    let clave_gasto_hoy = format!("gasto:{gasto}:{fecha_hoy}:hoy");
+    let clave_gasto_anticipada = format!(
+        "gasto:{gasto}:{}:anticipado",
+        (hoy + Days::new(3)).format("%Y-%m-%d")
+    );
+    let clave_resumen_hoy =
+        format!("resumen:{tarjeta}:2026-11:{fecha_hoy}:hoy");
+    let venc_resumen = (hoy + Days::new(3)).format("%Y-%m-%d").to_string();
+    let clave_resumen_anticipada =
+        format!("resumen:{tarjeta}:2026-11:{venc_resumen}:anticipado");
+
+    let mut set: HashSet<String> = HashSet::new();
+    for clave in [
+        &clave_compromiso,
+        &clave_gasto_hoy,
+        &clave_gasto_anticipada,
+        &clave_resumen_hoy,
+        &clave_resumen_anticipada,
+    ] {
+        set.insert(clave.clone());
+    }
+    set.insert("sin-formato".into());
+
+    // Composición idéntica a la de main.rs.
+    set.retain(|k| clave_notificada_vigente(k, hoy) || clave_resumen_vigente(k, hoy));
+
+    for clave in [
+        &clave_compromiso,
+        &clave_gasto_hoy,
+        &clave_gasto_anticipada,
+        &clave_resumen_hoy,
+        &clave_resumen_anticipada,
+    ] {
+        assert!(set.contains(clave), "debe conservarse al día de hoy: {clave}");
+    }
+    assert!(!set.contains("sin-formato"));
+
+    // Al día siguiente caen las de «hoy» de las tres familias y sobreviven las anticipadas.
+    let manana = hoy + Days::new(1);
+    let mut segundo_dia = set.clone();
+    segundo_dia.retain(|k| clave_notificada_vigente(k, manana) || clave_resumen_vigente(k, manana));
+    assert!(!segundo_dia.contains(&clave_compromiso));
+    assert!(!segundo_dia.contains(&clave_gasto_hoy));
+    assert!(!segundo_dia.contains(&clave_resumen_hoy));
+    assert!(segundo_dia.contains(&clave_gasto_anticipada));
+    assert!(segundo_dia.contains(&clave_resumen_anticipada));
+
+    // Pasada la fecha de vencimiento, la anticipada del resumen también cae.
+    let despues = hoy + Days::new(4);
+    let mut tercer_dia = set.clone();
+    tercer_dia.retain(|k| clave_notificada_vigente(k, despues) || clave_resumen_vigente(k, despues));
+    assert!(!tercer_dia.contains(&clave_resumen_anticipada));
+    assert!(!tercer_dia.contains(&clave_gasto_anticipada));
+}
