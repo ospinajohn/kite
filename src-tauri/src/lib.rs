@@ -8,6 +8,7 @@ pub mod parser;
 pub mod planificacion;
 pub mod simulacion_deuda;
 pub mod storage;
+pub mod tarjetas;
 pub mod ui;
 
 pub use app::AppState;

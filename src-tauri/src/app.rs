@@ -9,6 +9,7 @@ use crate::simulacion_deuda::{
     simular_impacto, DeudaSimulada, DuracionSimulacion, ResultadoSimulacion,
 };
 use crate::storage::port::StoragePort;
+use crate::tarjetas::port::TarjetasPort;
 use crate::ui::port::AppCommand;
 use chrono::NaiveDate;
 use serde::Deserialize;
@@ -27,6 +28,7 @@ pub struct AppState {
     config: Arc<dyn crate::config::ConfigPort>,
     metas: Arc<dyn crate::metas::port::MetasPort>,
     gastos_programados: Arc<dyn crate::gastos_programados::port::GastosProgramadosPort>,
+    tarjetas: Arc<dyn TarjetasPort>,
     pending_proposal: Mutex<Option<ParsedProposal>>,
 }
 
@@ -135,6 +137,8 @@ impl AppState {
         let gastos_programados =
             crate::gastos_programados::sqlite_impl::SqliteGastosProgramadosStorage::new(&db_path)?;
         gastos_programados.migrate()?;
+        let tarjetas = crate::tarjetas::sqlite_impl::SqliteTarjetasStorage::new(&db_path)?;
+        tarjetas.migrate()?;
 
         Ok(Self {
             storage: Arc::new(storage),
@@ -143,6 +147,7 @@ impl AppState {
             config: Arc::new(config),
             metas: Arc::new(metas),
             gastos_programados: Arc::new(gastos_programados),
+            tarjetas: Arc::new(tarjetas),
             pending_proposal: Mutex::new(None),
         })
     }
@@ -171,6 +176,10 @@ impl AppState {
         &self,
     ) -> Arc<dyn crate::gastos_programados::port::GastosProgramadosPort> {
         self.gastos_programados.clone()
+    }
+
+    pub fn tarjetas(&self) -> Arc<dyn TarjetasPort> {
+        self.tarjetas.clone()
     }
 
     pub fn take_pending_proposal(&self) -> Option<ParsedProposal> {
@@ -560,9 +569,12 @@ pub async fn get_planificacion(
             .map_err(|_| format!("El día de corte configurado no es válido: {valor}"))?,
         None => 15,
     };
-    let plan = crate::planificacion::plan_de_estado(
+    // 009/FR-T08: se pasa el puerto de tarjetas para que los resúmenes
+    // cerrados impagos resten del libre en la quincena de su vencimiento.
+    let plan = crate::planificacion::service::plan_de_estado_con_tarjetas(
         state.storage().as_ref(),
         state.compromisos().as_ref(),
+        Some(state.tarjetas().as_ref()),
         corte,
         referencia,
     )
@@ -899,6 +911,139 @@ pub async fn descartar_gasto_programado(
         .descartar(id)
         .map_err(|e| e.to_string())
         .map(|_| ())
+}
+
+// --- Tarjetas de crédito (feature 009), contrato fijo del plan §8 ---
+
+/// Parsea la fecha `YYYY-MM-DD` de los comandos de tarjetas con mensaje en
+/// español (misma regla que `parse_fecha_gasto`).
+fn parse_fecha_tarjeta(s: &str) -> Result<NaiveDate, String> {
+    NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d")
+        .map_err(|_| "Fecha inválida: se esperaba el formato YYYY-MM-DD".to_string())
+}
+
+#[tauri::command]
+pub async fn add_tarjeta(
+    state: tauri::State<'_, AppState>,
+    nombre: String,
+    dia_corte: u32,
+    dia_vencimiento: u32,
+    cupo_centavos: Option<i64>,
+    cargo_fijo_mensual_centavos: Option<i64>,
+) -> Result<crate::tarjetas::TarjetaVista, String> {
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::alta_tarjeta(
+        state.tarjetas().as_ref(),
+        hoy,
+        nombre,
+        dia_corte,
+        dia_vencimiento,
+        cupo_centavos,
+        cargo_fijo_mensual_centavos,
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn update_tarjeta(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    nombre: String,
+    dia_corte: u32,
+    dia_vencimiento: u32,
+    cupo_centavos: Option<i64>,
+    cargo_fijo_mensual_centavos: Option<i64>,
+) -> Result<crate::tarjetas::TarjetaVista, String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::editar_tarjeta(
+        state.tarjetas().as_ref(),
+        hoy,
+        id,
+        nombre,
+        dia_corte,
+        dia_vencimiento,
+        cupo_centavos,
+        cargo_fijo_mensual_centavos,
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn get_tarjetas(
+    state: tauri::State<'_, AppState>,
+) -> Result<crate::tarjetas::GetTarjetasResponse, String> {
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::listar_tarjetas(state.tarjetas().as_ref(), hoy).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn get_resumenes_tarjeta(
+    state: tauri::State<'_, AppState>,
+    tarjeta_id: String,
+) -> Result<crate::tarjetas::HistoricoTarjetaResponse, String> {
+    let tarjeta_id = Uuid::parse_str(&tarjeta_id).map_err(|e| e.to_string())?;
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::historico_tarjeta(state.tarjetas().as_ref(), hoy, tarjeta_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn add_consumo_tarjeta(
+    state: tauri::State<'_, AppState>,
+    tarjeta_id: String,
+    concepto: String,
+    monto_centavos: i64,
+    fecha: String,
+    cuotas: u32,
+    cuota_centavos: i64,
+) -> Result<crate::tarjetas::ConsumoTarjetaVista, String> {
+    let tarjeta_id = Uuid::parse_str(&tarjeta_id).map_err(|e| e.to_string())?;
+    let fecha = parse_fecha_tarjeta(&fecha)?;
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::alta_consumo(
+        state.tarjetas().as_ref(),
+        hoy,
+        tarjeta_id,
+        concepto,
+        monto_centavos,
+        fecha,
+        cuotas,
+        cuota_centavos,
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn delete_consumo_tarjeta(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Result<(), String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::borrar_consumo(state.tarjetas().as_ref(), hoy, id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn pagar_resumen_tarjeta(
+    state: tauri::State<'_, AppState>,
+    tarjeta_id: String,
+    periodo: String,
+    monto_centavos: i64,
+    fecha: String,
+) -> Result<crate::tarjetas::PagarResumenResponse, String> {
+    let tarjeta_id = Uuid::parse_str(&tarjeta_id).map_err(|e| e.to_string())?;
+    let fecha = parse_fecha_tarjeta(&fecha)?;
+    let hoy = chrono::Local::now().date_naive();
+    crate::tarjetas::pagar_resumen(
+        state.tarjetas().as_ref(),
+        hoy,
+        tarjeta_id,
+        &periodo,
+        monto_centavos,
+        fecha,
+    )
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
