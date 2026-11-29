@@ -8,10 +8,10 @@ use crate::parser::port::{ParsedProposal, ParserPort};
 use crate::simulacion_deuda::{
     simular_impacto, DeudaSimulada, DuracionSimulacion, ResultadoSimulacion,
 };
-use serde::Deserialize;
 use crate::storage::port::StoragePort;
 use crate::ui::port::AppCommand;
 use chrono::NaiveDate;
+use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;

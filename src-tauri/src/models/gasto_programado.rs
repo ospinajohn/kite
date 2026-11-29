@@ -49,7 +49,9 @@ pub const VENTANA_RECORDATORIO_DIAS: i64 = 3;
 
 /// Gasto de una sola vez con fecha futura y recordatorio (C1/C2): mientras
 /// esté pendiente no afecta ningún cálculo; al confirmar se crea el gasto real.
+/// Sale hacia la UI en camelCase como el resto del contrato (plan §4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GastoProgramado {
     pub id: Uuid,
     pub concepto: String,
@@ -175,9 +177,8 @@ impl GastoProgramado {
 
 /// FR-G01: parsea la fecha `YYYY-MM-DD` tal como entra/sale de la UI.
 pub fn parse_fecha_gasto(s: &str) -> Result<NaiveDate, GastoProgramadoError> {
-    NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").map_err(|_| {
-        GastoProgramadoError::InvalidFecha("se esperaba el formato YYYY-MM-DD".into())
-    })
+    NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d")
+        .map_err(|_| GastoProgramadoError::InvalidFecha("se esperaba el formato YYYY-MM-DD".into()))
 }
 
 #[cfg(test)]
@@ -284,7 +285,25 @@ mod tests {
         assert_eq!(upd.movimiento_id, confirmado.movimiento_id);
         assert_eq!(upd.creado_en, confirmado.creado_en);
         // Revalida igual que new.
-        assert!(confirmado.update("  ".into(), 2_000, d(2026, 12, 1)).is_err());
+        assert!(confirmado
+            .update("  ".into(), 2_000, d(2026, 12, 1))
+            .is_err());
         assert!(confirmado.update("B".into(), 0, d(2026, 12, 1)).is_err());
+    }
+
+    /// Plan §4: el retorno de los comandos de alta/edición viaja en camelCase,
+    /// igual que `GastoProgramadoVista` y el resto de la superficie Tauri.
+    #[test]
+    fn serializa_en_camel_case_para_la_ui() {
+        let g = GastoProgramado::new("Auriculares".into(), 8_000_000, d(2026, 11, 30)).unwrap();
+        let json = serde_json::to_value(&g).unwrap();
+        let obj = json.as_object().unwrap();
+        assert!(obj.contains_key("montoCentavos"));
+        assert!(obj.contains_key("movimientoId"));
+        assert!(obj.contains_key("creadoEn"));
+        assert!(!obj.contains_key("monto_centavos"));
+        assert!(!obj.contains_key("movimiento_id"));
+        assert_eq!(json["montoCentavos"], 8_000_000);
+        assert_eq!(json["estado"], "pendiente");
     }
 }

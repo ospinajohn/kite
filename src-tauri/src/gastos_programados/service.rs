@@ -213,6 +213,16 @@ pub fn clave_gasto_vigente(clave: &str, hoy: NaiveDate) -> bool {
     }
 }
 
+/// Regla única de saneamiento del set de notificados del loop periódico
+/// (002 + 008): conserva la clave si corresponde a hoy (las de compromisos
+/// terminan en la fecha notificada) o si es un gasto programado cuya fecha
+/// todavía no pasó. Extraída del loop para que un test la fije: perder una
+/// clave de hoy duplicaría avisos y descartarla antes de tiempo los reprimiría.
+pub fn clave_notificada_vigente(clave: &str, hoy: NaiveDate) -> bool {
+    let prefijo_hoy = hoy.format("%Y-%m-%d").to_string();
+    clave.ends_with(&prefijo_hoy) || clave_gasto_vigente(clave, hoy)
+}
+
 /// Formato de moneda para las notificaciones: `$` + miles con punto, el mismo
 /// criterio que el `formatMoney` de la UI (compromisos no tiene formateador
 /// propio en el backend).

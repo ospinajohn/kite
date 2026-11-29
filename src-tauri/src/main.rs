@@ -102,11 +102,9 @@ fn notificar_vencimientos_del_dia(app: tauri::AppHandle) {
         // compromisos terminan en la fecha de hoy; las de gastos programados
         // (`gasto:{id}:{fecha}:{hoy|anticipado}`) se conservan mientras su
         // fecha no haya pasado (la anticipada vive hasta el día del gasto).
-        let prefijo_hoy = hoy.format("%Y-%m-%d").to_string();
+        // La regla vive en el módulo y está fijada por test.
         if let Ok(mut set) = notificados.lock() {
-            set.retain(|k| {
-                k.ends_with(&prefijo_hoy) || kite::gastos_programados::clave_gasto_vigente(k, hoy)
-            });
+            set.retain(|k| kite::gastos_programados::clave_notificada_vigente(k, hoy));
         }
         std::thread::sleep(Duration::from_secs(60));
     }

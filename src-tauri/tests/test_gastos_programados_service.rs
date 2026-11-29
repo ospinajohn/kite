@@ -6,8 +6,8 @@ use chrono::{Local, NaiveDate};
 use kite::gastos_programados::port::GastosProgramadosPort;
 use kite::gastos_programados::sqlite_impl::SqliteGastosProgramadosStorage;
 use kite::gastos_programados::{
-    clave_gasto_vigente, confirmar_gasto, formatear_monto_centavos, listar_gastos,
-    recordatorios_del_dia, TipoRecordatorio,
+    clave_gasto_vigente, clave_notificada_vigente, confirmar_gasto, formatear_monto_centavos,
+    listar_gastos, recordatorios_del_dia, TipoRecordatorio,
 };
 use kite::models::{EstadoGasto, EstadoVisualGasto, GastoProgramado, MovementType};
 use kite::storage::port::StoragePort;
@@ -25,9 +25,7 @@ fn gasto(concepto: &str, monto: i64, fecha: NaiveDate) -> GastoProgramado {
 /// Migra movements (001-004) antes que gastos_programados (005): la tabla nueva
 /// referencia movements(id) y los INSERT requieren el padre con FKs activas,
 /// igual que en AppState::new.
-fn gastos_con_movimientos(
-    db: &std::path::Path,
-) -> (SqliteStorage, SqliteGastosProgramadosStorage) {
+fn gastos_con_movimientos(db: &std::path::Path) -> (SqliteStorage, SqliteGastosProgramadosStorage) {
     let movements = SqliteStorage::new(db).unwrap();
     movements.migrate().unwrap();
     let gastos = SqliteGastosProgramadosStorage::new(db).unwrap();
@@ -42,10 +40,16 @@ fn agrupa_atrasados_hoy_proximos_y_badge() {
     let (_movements, gastos) = gastos_con_movimientos(&db);
     let hoy = d(2026, 11, 27);
 
-    gastos.save(gasto("Atrasado", 10_000, hoy - chrono::Days::new(5))).unwrap();
+    gastos
+        .save(gasto("Atrasado", 10_000, hoy - chrono::Days::new(5)))
+        .unwrap();
     gastos.save(gasto("Hoy", 20_000, hoy)).unwrap();
-    gastos.save(gasto("Proximo", 30_000, hoy + chrono::Days::new(3))).unwrap();
-    gastos.save(gasto("Lejos", 40_000, hoy + chrono::Days::new(10))).unwrap();
+    gastos
+        .save(gasto("Proximo", 30_000, hoy + chrono::Days::new(3)))
+        .unwrap();
+    gastos
+        .save(gasto("Lejos", 40_000, hoy + chrono::Days::new(10)))
+        .unwrap();
 
     let response = listar_gastos(&gastos, hoy).unwrap();
     assert_eq!(response.pendientes.len(), 4);
@@ -58,10 +62,19 @@ fn agrupa_atrasados_hoy_proximos_y_badge() {
     assert_eq!(response.total_pendiente_centavos, 100_000);
 
     // Estados visuales derivados por vista, en orden de fecha.
-    assert_eq!(response.pendientes[0].estado_visual, EstadoVisualGasto::Atrasado);
+    assert_eq!(
+        response.pendientes[0].estado_visual,
+        EstadoVisualGasto::Atrasado
+    );
     assert_eq!(response.pendientes[1].estado_visual, EstadoVisualGasto::Hoy);
-    assert_eq!(response.pendientes[2].estado_visual, EstadoVisualGasto::Proximo);
-    assert_eq!(response.pendientes[3].estado_visual, EstadoVisualGasto::Pendiente);
+    assert_eq!(
+        response.pendientes[2].estado_visual,
+        EstadoVisualGasto::Proximo
+    );
+    assert_eq!(
+        response.pendientes[3].estado_visual,
+        EstadoVisualGasto::Pendiente
+    );
     assert_eq!(response.pendientes[0].concepto, "Atrasado");
 }
 
@@ -73,9 +86,15 @@ fn pendientes_ordenadas_por_fecha_asc() {
     let hoy = d(2026, 11, 27);
 
     // Guardadas desordenadas.
-    gastos.save(gasto("Tarde", 1_000, hoy + chrono::Days::new(20))).unwrap();
-    gastos.save(gasto("Temprano", 2_000, hoy - chrono::Days::new(1))).unwrap();
-    gastos.save(gasto("Medio", 3_000, hoy + chrono::Days::new(5))).unwrap();
+    gastos
+        .save(gasto("Tarde", 1_000, hoy + chrono::Days::new(20)))
+        .unwrap();
+    gastos
+        .save(gasto("Temprano", 2_000, hoy - chrono::Days::new(1)))
+        .unwrap();
+    gastos
+        .save(gasto("Medio", 3_000, hoy + chrono::Days::new(5)))
+        .unwrap();
 
     let response = listar_gastos(&gastos, hoy).unwrap();
     let fechas: Vec<NaiveDate> = response.pendientes.iter().map(|v| v.fecha).collect();
@@ -102,9 +121,15 @@ fn total_y_badge_ignoran_descartados_y_confirmados() {
     let (_movements, gastos) = gastos_con_movimientos(&db);
     let hoy = d(2026, 11, 27);
 
-    gastos.save(gasto("Pend", 10_000, hoy + chrono::Days::new(2))).unwrap();
-    gastos.save(gasto("Atr", 20_000, hoy - chrono::Days::new(1))).unwrap();
-    let desc = gastos.save(gasto("Desc", 40_000, hoy - chrono::Days::new(2))).unwrap();
+    gastos
+        .save(gasto("Pend", 10_000, hoy + chrono::Days::new(2)))
+        .unwrap();
+    gastos
+        .save(gasto("Atr", 20_000, hoy - chrono::Days::new(1)))
+        .unwrap();
+    let desc = gastos
+        .save(gasto("Desc", 40_000, hoy - chrono::Days::new(2)))
+        .unwrap();
     gastos.descartar(desc.id).unwrap();
 
     let response = listar_gastos(&gastos, hoy).unwrap();
@@ -123,7 +148,9 @@ fn confirmar_crea_movimiento_y_vista_confirmada() {
     let (movements, gastos) = gastos_con_movimientos(&db);
 
     let hoy_visual = d(2026, 11, 27);
-    let saved = gastos.save(gasto("Auriculares", 8_000_000, hoy_visual)).unwrap();
+    let saved = gastos
+        .save(gasto("Auriculares", 8_000_000, hoy_visual))
+        .unwrap();
 
     // C3: el monto y la fecha llegan editables; la fecha del movimiento no
     // puede ser futura (regla de Movement).
@@ -207,12 +234,17 @@ fn claves_de_gastos_se_conservan_hasta_que_su_fecha_pasa() {
     // La clave de hoy y la anticipada siguen vigentes (el saneamiento las retiene).
     let clave_hoy = format!("gasto:{id}:{}:hoy", hoy.format("%Y-%m-%d"));
     assert!(clave_gasto_vigente(&clave_hoy, hoy));
-    let clave_anticipada =
-        format!("gasto:{id}:{}:anticipado", (hoy + chrono::Days::new(3)).format("%Y-%m-%d"));
+    let clave_anticipada = format!(
+        "gasto:{id}:{}:anticipado",
+        (hoy + chrono::Days::new(3)).format("%Y-%m-%d")
+    );
     assert!(clave_gasto_vigente(&clave_anticipada, hoy));
 
     // La clave de un día pasado se descarta (limpieza de claves viejas).
-    let clave_vieja = format!("gasto:{id}:{}:hoy", (hoy - chrono::Days::new(1)).format("%Y-%m-%d"));
+    let clave_vieja = format!(
+        "gasto:{id}:{}:hoy",
+        (hoy - chrono::Days::new(1)).format("%Y-%m-%d")
+    );
     assert!(!clave_gasto_vigente(&clave_vieja, hoy));
 
     // Las claves de compromisos ({id}:{fecha}) y cualquier otra cosa no son
@@ -227,4 +259,71 @@ fn formatea_montos_con_punto_de_miles() {
     assert_eq!(formatear_monto_centavos(500), "$ 500");
     assert_eq!(formatear_monto_centavos(8_000_000), "$ 8.000.000");
     assert_eq!(formatear_monto_centavos(1_500_000_000), "$ 1.500.000.000");
+}
+
+/// Riesgo item 3: fija la regla de saneamiento del set de notificados del loop
+/// compartido (002 + 008) tal como la usa `main.rs` — un compromiso de hoy no
+/// puede descartarse antes de tiempo y un gasto anticipado no puede reprimir
+/// la notificación del día de su fecha.
+#[test]
+fn saneamiento_del_loop_conserva_compromisos_y_gastos_vigentes() {
+    use chrono::Days;
+    use std::collections::HashSet;
+
+    let hoy = NaiveDate::from_ymd_opt(2026, 11, 27).unwrap();
+    let fecha_hoy = hoy.format("%Y-%m-%d").to_string();
+    let compromiso = uuid::Uuid::new_v4();
+    let gasto = uuid::Uuid::new_v4();
+
+    let clave_compromiso = format!("{compromiso}:{fecha_hoy}");
+    let clave_gasto_hoy = format!("gasto:{gasto}:{fecha_hoy}:hoy");
+    let clave_anticipada = format!(
+        "gasto:{gasto}:{}:anticipado",
+        (hoy + Days::new(3)).format("%Y-%m-%d")
+    );
+    let clave_vencida = format!(
+        "gasto:{gasto}:{}:hoy",
+        (hoy - Days::new(1)).format("%Y-%m-%d")
+    );
+
+    let mut set: HashSet<String> = HashSet::new();
+    for clave in [
+        &clave_compromiso,
+        &clave_gasto_hoy,
+        &clave_anticipada,
+        &clave_vencida,
+    ] {
+        set.insert(clave.clone());
+    }
+    set.insert("sin-formato".into());
+
+    set.retain(|k| clave_notificada_vigente(k, hoy));
+
+    assert!(
+        set.contains(&clave_compromiso),
+        "compromiso de hoy se conserva"
+    );
+    assert!(set.contains(&clave_gasto_hoy), "gasto de hoy se conserva");
+    assert!(
+        set.contains(&clave_anticipada),
+        "anticipada vive hasta su fecha"
+    );
+    assert!(!set.contains(&clave_vencida), "clave vencida se descarta");
+    assert!(!set.contains("sin-formato"), "clave ajena se descarta");
+    assert_ne!(
+        clave_anticipada,
+        format!(
+            "gasto:{gasto}:{}:hoy",
+            (hoy + Days::new(3)).format("%Y-%m-%d")
+        ),
+        "la anticipada no puede suprimir la notificación del día"
+    );
+
+    // Transición de día: caen las de ayer y sobrevive la anticipada.
+    let manana = hoy + Days::new(1);
+    let mut siguiente = set.clone();
+    siguiente.retain(|k| clave_notificada_vigente(k, manana));
+    assert!(!siguiente.contains(&clave_compromiso));
+    assert!(!siguiente.contains(&clave_gasto_hoy));
+    assert!(siguiente.contains(&clave_anticipada));
 }

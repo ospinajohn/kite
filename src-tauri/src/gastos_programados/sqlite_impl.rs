@@ -114,8 +114,9 @@ impl SqliteGastosProgramadosStorage {
 }
 
 fn row_to_gasto_impl(row: &rusqlite::Row) -> Result<GastoProgramado, GastosProgramadosError> {
-    let id: Uuid = Uuid::parse_str(&row.get::<_, String>("id")?)
-        .map_err(|_| GastosProgramadosError::Integrity("UUID de gasto programado inválido".into()))?;
+    let id: Uuid = Uuid::parse_str(&row.get::<_, String>("id")?).map_err(|_| {
+        GastosProgramadosError::Integrity("UUID de gasto programado inválido".into())
+    })?;
     let concepto: String = row.get("concepto")?;
     let monto_centavos: i64 = row.get("monto_centavos")?;
     let fecha = parse_fecha(&row.get::<_, String>("fecha")?)?;

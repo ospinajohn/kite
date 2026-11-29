@@ -45,7 +45,11 @@ fn crud_roundtrip_y_orden_por_fecha() {
     let hoy = Local::now().date_naive();
 
     let saved = storage
-        .save(gasto("  Auriculares  ", 8_000_000, hoy + chrono::Days::new(3)))
+        .save(gasto(
+            "  Auriculares  ",
+            8_000_000,
+            hoy + chrono::Days::new(3),
+        ))
         .unwrap();
     assert!(!saved.id.is_nil());
     assert_eq!(saved.concepto, "Auriculares"); // el dominio trimea (FR-G01)
@@ -80,8 +84,12 @@ fn crud_roundtrip_y_orden_por_fecha() {
     assert!(storage.get_by_id(Uuid::new_v4()).unwrap().is_none());
 
     // Pendientes ordenados por fecha ASC (FR-G07).
-    storage.save(gasto("Silla", 300_000, hoy + chrono::Days::new(10))).unwrap();
-    storage.save(gasto("Mouse", 150_000, hoy + chrono::Days::new(1))).unwrap();
+    storage
+        .save(gasto("Silla", 300_000, hoy + chrono::Days::new(10)))
+        .unwrap();
+    storage
+        .save(gasto("Mouse", 150_000, hoy + chrono::Days::new(1)))
+        .unwrap();
     let fechas: Vec<NaiveDate> = storage
         .list_pendientes()
         .unwrap()
@@ -90,14 +98,13 @@ fn crud_roundtrip_y_orden_por_fecha() {
         .collect();
     assert_eq!(
         fechas,
-        vec![
-            hoy,
-            hoy + chrono::Days::new(1),
-            hoy + chrono::Days::new(10)
-        ]
+        vec![hoy, hoy + chrono::Days::new(1), hoy + chrono::Days::new(10)]
     );
     assert_eq!(
-        storage.list_por_estado(EstadoGasto::Pendiente).unwrap().len(),
+        storage
+            .list_por_estado(EstadoGasto::Pendiente)
+            .unwrap()
+            .len(),
         3
     );
     assert!(storage
@@ -125,7 +132,10 @@ fn descartar_saca_de_pendientes_y_no_crea_movimientos() {
         EstadoGasto::Descartado
     );
     assert_eq!(
-        storage.list_por_estado(EstadoGasto::Descartado).unwrap().len(),
+        storage
+            .list_por_estado(EstadoGasto::Descartado)
+            .unwrap()
+            .len(),
         1
     );
 
@@ -166,7 +176,10 @@ fn confirmar_atomico_crea_movimiento_y_marca_confirmado() {
     // El confirmado sale de pendientes.
     assert!(storage.list_pendientes().unwrap().is_empty());
     assert_eq!(
-        storage.list_por_estado(EstadoGasto::Confirmado).unwrap().len(),
+        storage
+            .list_por_estado(EstadoGasto::Confirmado)
+            .unwrap()
+            .len(),
         1
     );
 

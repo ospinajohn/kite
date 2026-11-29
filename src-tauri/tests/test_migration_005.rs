@@ -15,7 +15,8 @@ use uuid::Uuid;
 
 fn user_version(db: &Path) -> i64 {
     let conn = rusqlite::Connection::open(db).unwrap();
-    conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap()
+    conn.query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap()
 }
 
 fn nueva_base(db: &Path) -> SqliteGastosProgramadosStorage {
@@ -38,13 +39,20 @@ fn instalacion_nueva_queda_en_version_5_y_es_idempotente() {
 
     let gastos = SqliteGastosProgramadosStorage::new(&db).unwrap();
     gastos.migrate().unwrap();
-    assert_eq!(user_version(&db), 5, "la migración 005 debe dejar user_version=5");
+    assert_eq!(
+        user_version(&db),
+        5,
+        "la migración 005 debe dejar user_version=5"
+    );
 
     // Segunda llamada idempotente y la tabla queda operativa.
     gastos.migrate().unwrap();
     assert_eq!(user_version(&db), 5);
     let saved = gastos
-        .save(GastoProgramado::new("Auriculares".into(), 8_000_000, Local::now().date_naive()).unwrap())
+        .save(
+            GastoProgramado::new("Auriculares".into(), 8_000_000, Local::now().date_naive())
+                .unwrap(),
+        )
         .unwrap();
     assert!(gastos.get_by_id(saved.id).unwrap().is_some());
 
@@ -156,7 +164,10 @@ fn borrar_movimiento_deja_el_gasto_sin_referencia() {
 
     // Confirmado: referencia su movimiento (FR-G03).
     let saved = gastos
-        .save(GastoProgramado::new("Auriculares".into(), 8_000_000, Local::now().date_naive()).unwrap())
+        .save(
+            GastoProgramado::new("Auriculares".into(), 8_000_000, Local::now().date_naive())
+                .unwrap(),
+        )
         .unwrap();
     let mov = Movement::new(
         MovementType::Gasto,
