@@ -43,3 +43,13 @@ Tarjetas con resumen mensual, cuotas y pago; el consumo no resta, resta el pago 
 - L7 (2026-11-21): T6 ✓ integración: `plan_de_estado_con_tarjetas` (aditivo) y `plan_de_estado` como wrapper para no romper 003 ni el simulador de 006; recordatorio en el loop con prefijo `resumen:` y saneamiento propio. 6 tests nuevos; 256 tests en total, clippy verde. Nota de entorno: la app está en ejecución (`kite.exe`) y bloquea `target/debug`, por eso la suite se corre con `CARGO_TARGET_DIR=../target/tmpverify`.
 - L8 (2026-11-21): T8 ✓ regresión completa, README y ROADMAP actualizados. `rustfmt` del worker había reformateado `simulacion_deuda/service.rs` (fuera del slice): revertido para no ensuciar la revisión.
 - L9 (2026-11-21): Verificación independiente: 6 de 7 puntos OK y **un hallazgo bloqueante** — `editar_tarjeta` permitía cambiar el `dia_corte` después de haber pagado: como los períodos de las cuotas se derivan del corte, mover el corte reasignaba cuotas ya pagadas (plata pagada reapareciendo como deuda y otra cuota «cubierta» sin haberla pagado). Reproducido con una sonda del verificador. Corregido en `tarjetas/service.rs`: con resúmenes pagados el cambio de corte se rechaza con mensaje explícito (sin tocar la tarjeta), y sigue permitido antes del primer pago o cambiando nombre/vencimiento/cupo/cargo. Dos tests nuevos: `cambiar_el_dia_de_corte_rechazado_si_hay_resumenes_pagados` y `saneamiento_del_loop_cubre_las_tres_familias` (compone el `retain` real de `main.rs` con las claves de 002, 008 y 009). 258 tests verdes, clippy verde.
+
+## Slice y límites de revisión (2026-11-21)
+
+- `07a5d7a` docs(009) spec 009 + plan + doc ODD.
+- `9e7bb6b` feat(009) dominio + migración 006 + puerto/SQLite + servicio + 7 comandos — ~2.100 líneas (34 tests incluidos). Es el slice más grande; si se publica, conviene partir en «persistencia» y «aplicación + comandos».
+- `3bfadb4` feat(009) UI: pestaña Tarjetas — 985 líneas aditivas, 0 borradas.
+- `394354e` feat(009) integración: `planificacion/service.rs` + `main.rs` (recordatorio y registro de comandos) + 6 tests. Es el commit del riesgo item 3, aislado a propósito.
+- `34c43ba` docs(009) README, ROADMAP y cierre del doc.
+- `d22fed7` fix(009) hallazgo bloqueante de la verificación: cambio de día de corte con resúmenes pagados + los dos tests de regresión.
+- El tramo de esta feature es `763472d..d22fed7`; la rama `experimento/ui-ux` acumula ~28.800 líneas sobre `origin/master` en 52 commits.
