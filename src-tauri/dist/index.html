@@ -2051,6 +2051,17 @@
         box-shadow: var(--shadow-lg);
       }
 
+      .confirm-card {
+        width: 420px;
+      }
+
+      .confirm-copy {
+        margin: 0;
+        color: var(--ink-2);
+        font-size: var(--fs-base);
+        line-height: 1.55;
+      }
+
       .modal-head {
         display: flex;
         align-items: center;
@@ -5851,6 +5862,36 @@
                   <div id="plan-pendientes" style="margin-top: 6px"></div>
                 </section>
 
+                <!-- Gastos programados (feature 008) -->
+                <section class="card" id="card-gastos-programados">
+                  <div class="head">
+                    <div>
+                      <h2>
+                        Gastos programados<span
+                          class="compromiso-badge"
+                          id="gp-badge"
+                          style="display: none"
+                        ></span>
+                      </h2>
+                      <span class="sub">Compras futuras de una sola vez — solo como aviso</span>
+                    </div>
+                    <button
+                      class="btn-sm-action primary"
+                      id="btn-abrir-gp"
+                      type="button"
+                      style="flex-shrink: 0"
+                    >
+                      + Programar gasto
+                    </button>
+                  </div>
+                  <p class="panel-note" style="margin: 0 0 4px">
+                    No descuenta del «Libre de la quincena» ni del libre real hasta que generás el
+                    gasto.
+                  </p>
+                  <div id="gp-lista"></div>
+                  <p class="panel-note" id="gp-total" style="margin: 10px 0 0"></p>
+                </section>
+
                 <section class="card">
                   <div class="head">
                     <div>
@@ -6639,6 +6680,137 @@
       </div>
     </div>
 
+    <!-- ===================================================================
+         MODALES GASTOS PROGRAMADOS (feature 008)
+         =================================================================== -->
+    <div class="modal-overlay" id="modal-gasto-programado" aria-hidden="true">
+      <div
+        class="modal-card"
+        style="width: 380px"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-gp-title"
+      >
+        <div class="modal-head">
+          <h3 class="modal-title" id="modal-gp-title">Programar gasto</h3>
+          <button class="modal-close" id="btn-cerrar-gp" type="button" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <form id="form-gasto-programado">
+          <div class="modal-body">
+            <input type="hidden" id="gp-id" />
+            <div class="form-row">
+              <label for="gp-concepto">Concepto</label>
+              <input
+                type="text"
+                id="gp-concepto"
+                placeholder="Ej. Auriculares nuevos"
+                maxlength="200"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <label for="gp-monto">Monto (COP)</label>
+              <input type="number" id="gp-monto" min="1" step="1" required />
+              <p class="monto-preview" id="gp-monto-preview" aria-live="polite">&mdash;</p>
+            </div>
+            <div class="form-row">
+              <label for="gp-fecha">Fecha</label>
+              <input type="date" id="gp-fecha" required />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" id="btn-cancelar-gp">Cancelar</button>
+              <button type="submit" class="btn-submit" id="btn-guardar-gp">Guardar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-confirmar-gasto" aria-hidden="true">
+      <div
+        class="modal-card"
+        style="width: 380px"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-gp-confirm-title"
+      >
+        <div class="modal-head">
+          <h3 class="modal-title" id="modal-gp-confirm-title">Generar gasto</h3>
+          <button
+            class="modal-close"
+            id="btn-cerrar-confirmar-gp"
+            type="button"
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+        </div>
+        <form id="form-confirmar-gasto">
+          <div class="modal-body">
+            <input type="hidden" id="gp-confirm-id" />
+            <div class="form-row">
+              <label>Concepto</label>
+              <div id="gp-confirm-concepto" style="font-weight: 600"></div>
+            </div>
+            <div class="form-row">
+              <label for="gp-confirm-monto">Monto (COP)</label>
+              <input type="number" id="gp-confirm-monto" min="1" step="1" required />
+              <p class="monto-preview" id="gp-confirm-monto-preview" aria-live="polite">
+                &mdash;
+              </p>
+            </div>
+            <div class="form-row">
+              <label for="gp-confirm-fecha">Fecha del gasto</label>
+              <input type="date" id="gp-confirm-fecha" required />
+            </div>
+            <p class="panel-note" style="margin: 4px 0 0; line-height: 1.5">
+              Si no generás el gasto, no se descuenta nada: el programado queda solo como aviso.
+            </p>
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" id="btn-cancelar-confirmar-gp">
+                Cancelar
+              </button>
+              <button type="submit" class="btn-submit" id="btn-generar-gp">Generar gasto</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-confirmacion" aria-hidden="true">
+      <div
+        class="modal-card confirm-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmacion-title"
+      >
+        <div class="modal-head">
+          <h3 class="modal-title" id="confirmacion-title">Confirmar acción</h3>
+          <button
+            class="modal-close"
+            id="btn-cerrar-confirmacion"
+            type="button"
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-copy" id="confirmacion-mensaje"></p>
+          <div class="modal-actions" style="margin-top: 20px; justify-content: flex-end">
+            <button class="btn-cancel" id="btn-cancelar-confirmacion" type="button">
+              Cancelar
+            </button>
+            <button class="btn-danger" id="btn-aceptar-confirmacion" type="button">
+              Confirmar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- KITE CUSTOM DATEPICKER POPUP (SOPORTA FECHA ÚNICA Y RANGO NOTION) -->
     <div id="kite-datepicker-overlay">
       <div id="k-cal-range-hint-el" class="k-cal-range-hint" style="display: none">
@@ -6834,6 +7006,38 @@
         el.classList.add('show');
         setTimeout(() => el.classList.remove('show'), 2200);
       }
+
+      let confirmacionPendiente = null;
+
+      function confirmarAccion(message, title = 'Confirmar acción') {
+        if (confirmacionPendiente) confirmacionPendiente(false);
+
+        return new Promise((resolve) => {
+          confirmacionPendiente = resolve;
+          $('confirmacion-title').textContent = title;
+          $('confirmacion-mensaje').textContent = message;
+          $('modal-confirmacion').classList.add('open');
+          $('modal-confirmacion').setAttribute('aria-hidden', 'false');
+          document.body.classList.add('modal-open');
+          setTimeout(() => $('btn-aceptar-confirmacion').focus(), 0);
+        });
+      }
+
+      function cerrarConfirmacion(resultado = false) {
+        $('modal-confirmacion').classList.remove('open');
+        $('modal-confirmacion').setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        const resolver = confirmacionPendiente;
+        confirmacionPendiente = null;
+        if (resolver) resolver(resultado);
+      }
+
+      $('btn-cerrar-confirmacion').addEventListener('click', () => cerrarConfirmacion());
+      $('btn-cancelar-confirmacion').addEventListener('click', () => cerrarConfirmacion());
+      $('btn-aceptar-confirmacion').addEventListener('click', () => cerrarConfirmacion(true));
+      $('modal-confirmacion').addEventListener('click', (e) => {
+        if (e.target === $('modal-confirmacion')) cerrarConfirmacion();
+      });
 
       function escapeHtml(s) {
         return String(s)
@@ -7598,6 +7802,8 @@
       conectarPreviewMonetario('meta-monto', 'meta-monto-preview');
       conectarPreviewMonetario('apartado-monto', 'apartado-monto-preview');
       conectarPreviewMonetario('sim-monto', 'sim-monto-preview');
+      conectarPreviewMonetario('gp-monto', 'gp-monto-preview');
+      conectarPreviewMonetario('gp-confirm-monto', 'gp-confirm-monto-preview');
 
       function openModalRegistro(tipo = 'gasto') {
         setModalTipo(tipo);
@@ -7950,8 +8156,11 @@
         const id = movimientoSeleccionado.id;
         const concepto = movimientoSeleccionado.concepto;
         const esAporte = movimientoSeleccionado.tipo === 'aporte';
-        if (!confirm(`¿Eliminar ${esAporte ? 'el apartado' : 'el movimiento'} "${concepto}"?`))
-          return;
+        const confirmado = await confirmarAccion(
+          `¿Eliminar ${esAporte ? 'el apartado' : 'el movimiento'} "${concepto}"?`,
+          esAporte ? 'Eliminar apartado' : 'Eliminar movimiento',
+        );
+        if (!confirmado) return;
 
         try {
           if (esAporte) {
@@ -8299,6 +8508,10 @@
           if ($('modal-compromiso').classList.contains('open')) cerrarModalCompromiso();
           if ($('modal-pago-compromiso').classList.contains('open')) cerrarModalPagoCompromiso();
           if ($('modal-lista-apartados').classList.contains('open')) cerrarModalListaApartados();
+          if ($('modal-gasto-programado').classList.contains('open'))
+            cerrarModalGastoProgramado();
+          if ($('modal-confirmar-gasto').classList.contains('open'))
+            cerrarModalConfirmarGasto();
         }
       });
 
@@ -8594,12 +8807,11 @@
       async function eliminarCompromiso(id) {
         const item = compromisosCache.find((x) => x.compromiso.id === id);
         const nombre = item ? item.compromiso.concepto : 'este compromiso';
-        if (
-          !window.confirm(
-            `¿Eliminar «${nombre}»? Los pagos ya confirmados se conservan en el historial.`,
-          )
-        )
-          return;
+        const confirmado = await confirmarAccion(
+          `¿Eliminar «${nombre}»? Los pagos ya confirmados se conservan en el historial.`,
+          'Eliminar compromiso',
+        );
+        if (!confirmado) return;
         try {
           await invoke('delete_compromiso', { id });
           await cargarCompromisos();
@@ -8766,6 +8978,9 @@
         } catch (e) {
           console.error('No se pudo cargar la planificación', e);
         }
+        // La sección de gastos programados se refresca junto con el plan
+        // (apertura de Planificación, cambio de quincena y post-acciones).
+        cargarGastosProgramados();
       }
 
       async function precargarCorte() {
@@ -8820,6 +9035,245 @@
           switchTab('planificacion');
         }
       });
+
+      // =======================================================================
+      // GASTOS PROGRAMADOS (feature 008)
+      // =======================================================================
+      let gastosProgramadosCache = [];
+
+      // Estado visual del programado: pill + tinte de fila reutilizando el
+      // sistema de compromisos (mismos colores ya definidos en el CSS).
+      function infoEstadoGp(g) {
+        const estado = g.estadoVisual || 'pendiente';
+        if (estado === 'atrasado') {
+          return {
+            clase: ' atrasado',
+            texto: 'Atrasado',
+            color: '#e63946',
+            bg: 'rgba(230, 57, 70, 0.05)',
+          };
+        }
+        if (estado === 'hoy') {
+          return {
+            clase: ' hoy',
+            texto: 'Vence hoy',
+            color: '#e9a13b',
+            bg: 'rgba(233, 161, 59, 0.06)',
+          };
+        }
+        if (estado === 'proximo') {
+          const dias = Math.round((new Date(g.fecha) - new Date(todayStr())) / 86400000);
+          return {
+            clase: '',
+            texto: `En ${dias} día${dias === 1 ? '' : 's'}`,
+            color: 'var(--blue)',
+            bg: 'var(--surface-2)',
+          };
+        }
+        return {
+          clase: '',
+          texto: 'Programado',
+          color: 'var(--ink-2)',
+          bg: 'var(--surface-2)',
+        };
+      }
+
+      function renderGastosProgramados(res) {
+        const lista = res && Array.isArray(res.pendientes) ? res.pendientes : [];
+        gastosProgramadosCache = lista;
+
+        const badge = $('gp-badge');
+        const cantidad = Number(res && res.badge) || 0;
+        badge.textContent = cantidad;
+        badge.style.display = cantidad > 0 ? 'inline-block' : 'none';
+
+        const total = Number(res && res.totalPendienteCentavos) || 0;
+        $('gp-total').textContent =
+          `Total pendiente (informativo): ${formatMoney(total)} — no descuenta del libre`;
+
+        const cont = $('gp-lista');
+        if (!lista.length) {
+          cont.innerHTML = `
+            <div style="padding: 18px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 12px; margin-top: 6px;">
+              <p style="font-size: 0.95rem; font-weight: 600; margin: 0 0 6px;">No tenés gastos programados</p>
+              <p style="font-size: 0.84rem; color: var(--ink-3); margin: 0;">
+                Usá «+ Programar gasto» para anotar una compra futura: te avisamos 3 días antes y el día que llega.
+              </p>
+            </div>`;
+          return;
+        }
+
+        cont.innerHTML = lista
+          .map((g) => {
+            const info = infoEstadoGp(g);
+            return `
+            <div class="comp-item${info.clase}">
+              <div class="comp-item-main">
+                <div class="comp-item-concepto">${escapeHtml(g.concepto)}</div>
+                <div class="comp-item-detalle">Programado para ${fmtFechaCorta(g.fecha)}</div>
+              </div>
+              <span style="font-size: 11px; font-weight: 700; white-space: nowrap; padding: 3px 9px; border-radius: 999px; border: 1px solid ${info.color}; color: ${info.color}; background: ${info.bg};">${info.texto}</span>
+              <div class="comp-item-monto">− ${formatMoney(g.montoCentavos)}</div>
+              <div class="comp-card-actions">
+                <button class="btn-sm-action primary" type="button" onclick="abrirConfirmarGastoProgramado('${escapeHtml(g.id)}')">Generar gasto</button>
+                <button class="btn-sm-action" type="button" onclick="abrirEditarGastoProgramado('${escapeHtml(g.id)}')">Editar</button>
+                <button class="btn-sm-action danger" type="button" onclick="descartarGastoProgramado('${escapeHtml(g.id)}')">Descartar</button>
+              </div>
+            </div>`;
+          })
+          .join('');
+      }
+
+      async function cargarGastosProgramados() {
+        try {
+          const res = await invoke('get_gastos_programados');
+          renderGastosProgramados(
+            res || { pendientes: [], badge: 0, totalPendienteCentavos: 0 },
+          );
+        } catch (e) {
+          console.error('No se pudieron cargar los gastos programados', e);
+        }
+      }
+
+      function abrirModalGastoProgramado(g = null) {
+        $('gp-id').value = g ? g.id : '';
+        $('modal-gp-title').textContent = g ? 'Editar gasto programado' : 'Programar gasto';
+        $('gp-concepto').value = g ? g.concepto : '';
+        $('gp-monto').value = g ? g.montoCentavos : '';
+        actualizadoresPreviewMonetario['gp-monto']();
+        $('gp-fecha').value = g ? g.fecha : todayStr();
+        $('modal-gasto-programado').classList.add('open');
+        $('modal-gasto-programado').setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        setTimeout(() => $('gp-concepto').focus(), 80);
+      }
+
+      function cerrarModalGastoProgramado() {
+        $('modal-gasto-programado').classList.remove('open');
+        $('modal-gasto-programado').setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        $('form-gasto-programado').reset();
+      }
+
+      function abrirEditarGastoProgramado(id) {
+        const g = gastosProgramadosCache.find((x) => x.id === id);
+        if (!g) return;
+        abrirModalGastoProgramado(g);
+      }
+
+      function abrirConfirmarGastoProgramado(id) {
+        const g = gastosProgramadosCache.find((x) => x.id === id);
+        if (!g) return;
+        $('gp-confirm-id').value = g.id;
+        $('gp-confirm-concepto').textContent = g.concepto;
+        $('gp-confirm-monto').value = g.montoCentavos;
+        actualizadoresPreviewMonetario['gp-confirm-monto']();
+        $('gp-confirm-fecha').value = todayStr();
+        $('modal-confirmar-gasto').classList.add('open');
+        $('modal-confirmar-gasto').setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        setTimeout(() => $('gp-confirm-monto').focus(), 80);
+      }
+
+      function cerrarModalConfirmarGasto() {
+        $('modal-confirmar-gasto').classList.remove('open');
+        $('modal-confirmar-gasto').setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        $('form-confirmar-gasto').reset();
+      }
+
+      $('btn-abrir-gp').addEventListener('click', () => abrirModalGastoProgramado());
+      $('btn-cerrar-gp').addEventListener('click', cerrarModalGastoProgramado);
+      $('btn-cancelar-gp').addEventListener('click', cerrarModalGastoProgramado);
+      $('modal-gasto-programado').addEventListener('click', (e) => {
+        if (e.target === $('modal-gasto-programado')) cerrarModalGastoProgramado();
+      });
+
+      $('form-gasto-programado').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = $('gp-id').value || null;
+        const concepto = $('gp-concepto').value.trim();
+        const monto = parseInt($('gp-monto').value, 10);
+        const fecha = $('gp-fecha').value;
+        if (!concepto) {
+          toast('Ingresá un concepto para el gasto');
+          return;
+        }
+        if (!Number.isFinite(monto) || monto <= 0) {
+          toast('Ingresá un monto mayor a cero');
+          return;
+        }
+        if (!fecha) {
+          toast('Elegí la fecha en que querés hacer el gasto');
+          return;
+        }
+        try {
+          if (id) {
+            await invoke('update_gasto_programado', { id, concepto, montoCentavos: monto, fecha });
+            toast('Gasto programado actualizado');
+          } else {
+            await invoke('add_gasto_programado', { concepto, montoCentavos: monto, fecha });
+            toast('Gasto programado: te avisamos antes de la fecha');
+          }
+          cerrarModalGastoProgramado();
+          await cargarGastosProgramados();
+        } catch (err) {
+          toast(typeof err === 'string' ? err : 'No se pudo guardar el gasto programado');
+        }
+      });
+
+      $('btn-cerrar-confirmar-gp').addEventListener('click', cerrarModalConfirmarGasto);
+      $('btn-cancelar-confirmar-gp').addEventListener('click', cerrarModalConfirmarGasto);
+      $('modal-confirmar-gasto').addEventListener('click', (e) => {
+        if (e.target === $('modal-confirmar-gasto')) cerrarModalConfirmarGasto();
+      });
+
+      $('form-confirmar-gasto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = $('gp-confirm-id').value;
+        const monto = parseInt($('gp-confirm-monto').value, 10);
+        const fecha = $('gp-confirm-fecha').value;
+        if (!Number.isFinite(monto) || monto <= 0) {
+          toast('Ingresá un monto mayor a cero');
+          return;
+        }
+        if (!fecha) {
+          toast('Elegí la fecha del gasto');
+          return;
+        }
+        try {
+          await invoke('confirmar_gasto_programado', { id, montoCentavos: monto, fecha });
+          toast('Gasto generado: quedó registrado en el Historial');
+          cerrarModalConfirmarGasto();
+          await Promise.all([
+            cargarGastosProgramados(),
+            cargarPlanificacion(planRango ? planRango.desde : null),
+          ]);
+          if (document.getElementById('tab-historial').classList.contains('active'))
+            cargarHistorial();
+          if (document.getElementById('tab-resumen').classList.contains('active'))
+            cargarResumen();
+        } catch (err) {
+          toast(typeof err === 'string' ? err : 'No se pudo generar el gasto');
+        }
+      });
+
+      async function descartarGastoProgramado(id) {
+        const g = gastosProgramadosCache.find((x) => x.id === id);
+        const nombre = g ? g.concepto : 'este gasto programado';
+        const confirmado = await confirmarAccion(
+          `¿Descartar «${nombre}»? No se crea ningún gasto y deja de avisarte.`,
+          'Descartar gasto programado',
+        );
+        if (!confirmado) return;
+        try {
+          await invoke('descartar_gasto_programado', { id });
+          toast('Gasto programado descartado');
+          await cargarGastosProgramados();
+        } catch (err) {
+          toast(typeof err === 'string' ? err : 'No se pudo descartar el gasto programado');
+        }
+      }
 
       // =======================================================================
       // SIMULADOR DE IMPACTO DE NUEVAS DEUDAS (feature 006)
@@ -9169,12 +9623,11 @@
             const meta = JSON.parse(decodeURIComponent(btn.dataset.meta));
             abrirModalMeta(meta);
           } else if (action === 'cancelar-meta') {
-            if (
-              !confirm(
-                '¿Archivar esta meta? Tus apartados se conservan, no se devuelven al disponible.',
-              )
-            )
-              return;
+            const confirmado = await confirmarAccion(
+              '¿Archivar esta meta? Tus apartados se conservan, no se devuelven al disponible.',
+              'Archivar meta',
+            );
+            if (!confirmado) return;
             await invoke('cancelar_meta', { id });
             toast('Meta archivada');
             await cargarMetas();
