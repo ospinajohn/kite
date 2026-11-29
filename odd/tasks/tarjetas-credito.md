@@ -1,0 +1,44 @@
+# Feature: Tarjetas de crédito
+
+Spec del producto: `specs/009-tarjetas-credito/spec.md`.
+Plan técnico: `specs/009-tarjetas-credito/plan.md`.
+Tarjetas con resumen mensual, cuotas y pago; el consumo no resta, resta el pago del resumen.
+
+## Specs
+
+- S1: «me gustaria agregar lo de la tarjeta de credito, que propones para esta opcion» — petición original (2026-11-21).
+- S2: C1 — «Al pagar el resumen»: el consumo con tarjeta no afecta el libre de la quincena; el resumen cerrado impago resta en la quincena de su vencimiento. [APROBADO 2026-11-21]
+- S3: C2 — Cuotas desde la primera versión: una compra en N cuotas produce N cuotas, una por resumen mensual. [APROBADO 2026-11-21]
+- S4: C3 — Pago total por defecto; pagar menos es opción secundaria con costo visible (interés y cargos ya incluidos, interés pendiente, meses restantes, saldo que arrastra). [APROBADO 2026-11-21]
+- S5: C4 — «Varias tarjetas + cupo»: cada tarjeta con corte, vencimiento y cupo propios; se muestra cupo usado y disponible. [APROBADO 2026-11-21]
+- S6: C5 — La cuota la carga el usuario (valor del banco); la app deriva el interés (`cuota × N − monto`). Sin TEA ni sistema francés. [APROBADO 2026-11-21]
+- S7: C6 — No se modela «pago mínimo» porcentual ni revolving ni mora: en Colombia el mínimo es la suma de las cuotas diferidas + cargos, que en este modelo coincide con el total. [APROBADO con evidencia]
+- S8: C7 — Pestaña propia «Tarjetas» + línea propia en el desglose del libre en Planificación. [APROBADO 2026-11-21]
+- S9: FR-T01/T02/T03 — Validación de tarjeta y consumos; período por día de corte; vencimiento como el primer día de vencimiento posterior al corte.
+- S10: FR-T04 — Derivados del consumo: interés total, período de cada cuota, meses restantes; N = 1 sin interés.
+- S11: FR-T05 — Resumen derivado por (tarjeta, período): líneas, cargo fijo, saldo anterior, total, estados abierto/cerrado/vencido/pagado, días para vencer.
+- S12: FR-T06/T07 — Pago atómico e idempotente que crea el único gasto de caja; los consumos no son movimientos (sin doble conteo por diseño).
+- S13: FR-T08/T09 — El resumen cerrado impago resta del libre en la quincena de su vencimiento sin alterar el cálculo vigente (regresión de 003 exigida); notificación a 3 días y el día sin romper 002 ni 008.
+- S14: FR-T10/T11 — Cupo usado/disponible opcional; migración `006_tarjetas.sql` idempotente, `user_version = 6`, sin pérdida de datos.
+
+## Tasks
+
+- T1 [S1-S14] Spec 009 + plan técnico con decisiones C1–C7, contrato Tauri fijo y evidencia de la investigación. ✓
+- T2 [S1-S14] Doc ODD, espejo en Engram y `todo` visible. ✓
+- T3 [S9,S10,S11,S12,S14] Dominio `models/tarjeta.rs` (fechas de período/vencimiento, derivados, interés, cupo), migración 006, puerto y adaptador SQLite con `pagar_resumen_atomico` — tests de dominio, puerto y migración. ✓ 13 dominio + 7 puerto + 4 migración
+- T4 [S9-S12,S14] Servicio `tarjetas/service.rs`: vistas de tarjeta y resumen, agrupación por período, estados, saldo anterior, cupo y contrato camelCase — tests. ✓ 9 tests
+- T5 [S12,S14] Comandos Tauri + `AppState` + registro del handler. ✓ 7 comandos
+- T6 [S2,S4,S8,S13] Integración: `planificacion/service.rs` resta los resúmenes cerrados impagos en la quincena de su vencimiento (regresión de 003) y recordatorio en el loop de `main.rs` con prefijo `resumen:` — tests. ✓ `plan_de_estado_con_tarjetas` + `plan_de_estado` como wrapper intacto; 6 tests en `test_tarjetas_planificacion.rs`
+- T7 [S5,S6,S8] UI: pestaña «Tarjetas» (lista con cupo, detalle del resumen, alta/edición, alta de consumo con interés derivado, pago total / parcial con costo visible) y línea de resúmenes en Planificación. ✓ 985 líneas aditivas; `node --check` OK
+- T8 [S1-S14] Regresión completa, README/ROADMAP, verificación independiente y revisión nativa según decisión del líder. ✓ `CARGO_TARGET_DIR=../target/tmpverify cargo test --workspace`: 256 passed / 0 failed; clippy `-D warnings` verde
+
+## Log
+
+- L1 (2026-11-21): «me gustaria agregar lo de la tarjeta de credito, que propones para esta opcion».
+- L2 (2026-11-21): Propuesta presentada (resumen diferido, 3 alternativas, reuso de 002/003/006/008) con 4 decisiones; el líder eligió pagar el resumen, cuotas desde F1, varias tarjetas con cupo, y pidió investigar el pago parcial: «me gustaria que investiguemos mas sobre esto sobre internet para dejarlo con algo que de valor y ayuda al usuairo».
+- L3 (2026-11-21): Investigación cerrada (SFC Resolución 1707/2026: IBC 18,89% EA, usura 28,34% EA; contratos Nu/Bancolombia: mínimo = cuotas diferidas + cargos; a 1 cuota sin interés; ninguna app de referencia proyecta revolving; evidencia behavioral Stewart 2008 / Navarro-Martinez 2011 / Keys & Wang NBER 22742 / FCA 2018). Decisión C3: total por defecto, parcial con costo visible; C6: sin revolving ni mora. C5: la cuota la carga el usuario.
+- L4 (2026-11-21): T1 ✓ spec 009 + plan (contrato fijo, riesgo item 3 declarado sobre 003 y el loop de notificaciones). T2 ✓ doc ODD, Engram y `todo` antes del primer cambio de código.
+- L5 (2026-11-21): T3–T5 ✓ backend. **Defecto encontrado y corregido por el padre**: `pagar_resumen_atomico` aceptaba el resumen **abierto**, y entonces las cuotas que entraran después en ese período quedaban impagables (el `UNIQUE(tarjeta, período)` bloquea un segundo pago). Ahora exige corte vencido, con mensaje propio, y un test `pago_del_resumen_abierto_rechazado_sin_movimientos`; el test preexistente que asumía lo contrario se ajustó a un período cerrado. 34 tests en el módulo.
+- L6 (2026-11-21): T7 ✓ UI: pestaña «Tarjetas» en la isla, detalle de resúmenes y consumos, modales de tarjeta y consumo con interés derivado en vivo, pago **total** como botón primario y parcial en modal aparte con el costo visible (C3), línea `resumenesTarjeta` en Planificación. Sin `plan.resumenesTarjeta` en el cliente no hay aritmética: el backend resta.
+- L7 (2026-11-21): T6 ✓ integración: `plan_de_estado_con_tarjetas` (aditivo) y `plan_de_estado` como wrapper para no romper 003 ni el simulador de 006; recordatorio en el loop con prefijo `resumen:` y saneamiento propio. 6 tests nuevos; 256 tests en total, clippy verde. Nota de entorno: la app está en ejecución (`kite.exe`) y bloquea `target/debug`, por eso la suite se corre con `CARGO_TARGET_DIR=../target/tmpverify`.
+- L8 (2026-11-21): T8 ✓ regresión completa, README y ROADMAP actualizados. `rustfmt` del worker había reformateado `simulacion_deuda/service.rs` (fuera del slice): revertido para no ensuciar la revisión.
