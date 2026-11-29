@@ -12,6 +12,7 @@ queda **al final de esta lista**, a decisión del líder.
 | 005 | Ahorro y metas | `005-ahorro-metas/` | Implementado (migración 004, metas/apartados, planificación, UI); pendiente validación manual y revisiones nativas diferidas |
 | 006 | Evaluación del impacto de nuevas deudas | `006-evaluacion-impacto-deudas/` | Implementado (simulador sin persistencia: calendario, escenario por quincena, conflictos con compromisos e impacto en metas; UI desde Planificación); pendiente validación manual |
 | 007 | Cierre MVP: empaquetado y release v1.0.0 | tasks E6 de 001 | Diferido al final |
+| 008 | Gastos programados con recordatorio (gasto futuro de una sola vez) | `008-gastos-programados/` | Implementado (migración 005, dominio/puerto/storage, comandos, notificación a 3 días y el día, sección en Planificación); no reserva dinero; pendiente validación manual |
 
 La feature **004** (gestión de préstamos por cobrar) fue **eliminada** por decisión del líder
 (2026-11-21): no forma parte del producto. Los números 005-007 se conservan para no romper las

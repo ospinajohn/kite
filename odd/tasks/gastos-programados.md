@@ -23,11 +23,11 @@ Entidad nueva de una sola vez con recordatorio; no modifica el cálculo del libr
 
 - T1 [S1-S12] Spec 008 + plan técnico con decisiones C1–C6 y contrato Tauri fijo. ✓
 - T2 [S1-S12] Doc ODD, espejo en Engram y `todo` visible. ✓
-- T3 [S8,S12] Dominio `models/gasto_programado.rs` (validaciones, `ESTADO`/`estado_visual`, `VENTANA_RECORDATORIO_DIAS=3`), migración 005, puerto y adaptador SQLite con `confirmar_gasto_atomico` — tests de dominio + puerto + migración.
-- T4 [S9] Servicio `gastos_programados/service.rs`: alta/edición/descartar/confirmar, ensamblado de `GastosProgramadosResponse` (grupos, badge, total informativo) — tests.
-- T5 [S10,S11] Comandos Tauri en `app.rs` + `AppState`, registro en `main.rs` y recordatorio (hoy + 3 días) en el loop existente sin tocar la llamada de compromisos — tests de la regla de notificación.
-- T6 [S5-S7,S11] UI: sección «Gastos programados» en Planificación (lista, badge, nota informativa, modales de alta/edición/confirmación con monto editable/descarte).
-- T7 [S1-S12] Regresión `cargo test --workspace` + clippy, README/ROADMAP, verificación independiente (riesgo item 3) y revisión nativa.
+- T3 [S8,S12] Dominio `models/gasto_programado.rs` (validaciones, `ESTADO`/`estado_visual`, `VENTANA_RECORDATORIO_DIAS=3`), migración 005, puerto y adaptador SQLite con `confirmar_gasto_atomico` — tests de dominio + puerto + migración. ✓ `cargo test --workspace` verde (9 dominio, 5 puerto, 4 migración)
+- T4 [S9] Servicio `gastos_programados/service.rs`: alta/edición/descartar/confirmar, ensamblado de `GastosProgramadosResponse` (grupos, badge, total informativo) — tests. ✓ 7 tests en `test_gastos_programados_service.rs`
+- T5 [S10,S11] Comandos Tauri en `app.rs` + `AppState`, registro en `main.rs` y recordatorio (hoy + 3 días) en el loop existente sin tocar la llamada de compromisos — tests de la regla de notificación. ✓ 5 comandos registrados; llamada de compromisos movida verbatim
+- T6 [S5-S7,S11] UI: sección «Gastos programados» en Planificación (lista, badge, nota informativa, modales de alta/edición/confirmación con monto editable/descarte). ✓ `node --check` sobre el `<script>` extraído: OK; 0 ids duplicados
+- T7 [S1-S12] Regresión `cargo test --workspace` + clippy, README/ROADMAP, verificación independiente (riesgo item 3) y revisión nativa. ✓ `cargo test --workspace`: 214 passed, 0 failed; `cargo clippy --workspace -- -D warnings`: verde (nota future-incompat preexistente de `proc-macro-error2`)
 
 ## Log
 
@@ -35,3 +35,6 @@ Entidad nueva de una sola vez con recordatorio; no modifica el cálculo del libr
 - L2 (2026-11-21): Exploración del repo: Compromisos (002) ya aporta recurrencia, notificación en `main.rs` (loop 60 s) y «Registrar pago» con monto editable; Planificación (003) calcula el libre. No existe ningún concepto de gasto futuro de una sola vez (0 coincidencias de «programado/planeado»).
 - L3 (2026-11-21): Decisiones del líder — no reserva (solo avisa; el gasto se genera el día con monto editable), aviso el día + 3 días antes, sección en Planificación. C1–C6 fijadas; spec 008 + plan creados (T1 ✓).
 - L4 (2026-11-21): T2 ✓ — doc ODD, espejo en Engram y `todo` visibles antes del primer cambio de código.
+- L5 (2026-11-21): T3–T5 ✓ — backend completo: `models/gasto_programado.rs` (+9 tests de dominio), `gastos_programados/{mod,port,service,sqlite_impl}.rs`, `migrations/005_gastos_programados.sql` (`user_version=5`), 5 comandos Tauri y recordatorio en el loop de 60 s (compromisos intacto). 16 tests de integración nuevos. `cargo test --workspace` 214 passed / 0 failed; clippy `-D warnings` verde.
+- L6 (2026-11-21): T6 ✓ — sección «Gastos programados» en Planificación (`#card-gastos-programados`, líneas 5866-5892), modales en 6684-6779, lógica JS 9040-9275 y hook de refresco en `cargarPlanificacion` (8983). Verificación estructural: `node --check` OK, sin ids duplicados.
+- L7 (2026-11-21): Slice cerrado en 4 commits: `8599aba` docs(008) spec/plan/ODD, `9cea795` backend, `282e498` recordatorio en el loop compartido, `0dd2e37` UI. Nota: `0dd2e37` arrastra el modal genérico `confirmarAccion` que ya estaba sin commitear en `index.html` de una sesión previa (el nuevo código lo usa para descartar). Riesgo declarado item 3 (main.rs compartido) → verificación independiente + revisión nativa.
