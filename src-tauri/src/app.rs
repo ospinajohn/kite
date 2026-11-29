@@ -1,5 +1,6 @@
 use crate::compromisos::port::CompromisosPort;
 use crate::config::ConfigPort;
+use crate::gastos_programados::port::GastosProgramadosPort;
 use crate::metas::port::MetasPort;
 use crate::metas::{domain::EstadoMeta, service::recalcular_estado_meta};
 use crate::models::{Frecuencia, Movement, MovementOrigin, MovementType, Quincena};
@@ -25,6 +26,7 @@ pub struct AppState {
     compromisos: Arc<dyn crate::compromisos::port::CompromisosPort>,
     config: Arc<dyn crate::config::ConfigPort>,
     metas: Arc<dyn crate::metas::port::MetasPort>,
+    gastos_programados: Arc<dyn crate::gastos_programados::port::GastosProgramadosPort>,
     pending_proposal: Mutex<Option<ParsedProposal>>,
 }
 
@@ -130,6 +132,9 @@ impl AppState {
         config.migrate()?;
         let metas = crate::metas::sqlite_impl::SqliteMetasStorage::new(&db_path)?;
         metas.migrate()?;
+        let gastos_programados =
+            crate::gastos_programados::sqlite_impl::SqliteGastosProgramadosStorage::new(&db_path)?;
+        gastos_programados.migrate()?;
 
         Ok(Self {
             storage: Arc::new(storage),
@@ -137,6 +142,7 @@ impl AppState {
             compromisos: Arc::new(compromisos),
             config: Arc::new(config),
             metas: Arc::new(metas),
+            gastos_programados: Arc::new(gastos_programados),
             pending_proposal: Mutex::new(None),
         })
     }
@@ -159,6 +165,12 @@ impl AppState {
 
     pub fn metas(&self) -> Arc<dyn crate::metas::port::MetasPort> {
         self.metas.clone()
+    }
+
+    pub fn gastos_programados(
+        &self,
+    ) -> Arc<dyn crate::gastos_programados::port::GastosProgramadosPort> {
+        self.gastos_programados.clone()
     }
 
     pub fn take_pending_proposal(&self) -> Option<ParsedProposal> {
@@ -803,6 +815,90 @@ pub async fn delete_apartado(
 ) -> Result<bool, String> {
     let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
     borrar_apartado(state.storage().as_ref(), state.metas().as_ref(), id)
+}
+
+// --- Gastos programados (feature 008), contrato fijo del plan §4 ---
+
+#[tauri::command]
+pub async fn add_gasto_programado(
+    state: tauri::State<'_, AppState>,
+    concepto: String,
+    monto_centavos: i64,
+    fecha: String,
+) -> Result<crate::models::GastoProgramado, String> {
+    let fecha = crate::models::parse_fecha_gasto(&fecha).map_err(|e| e.to_string())?;
+    let gasto = crate::models::GastoProgramado::new(concepto, monto_centavos, fecha)
+        .map_err(|e| e.to_string())?;
+    state
+        .gastos_programados()
+        .save(gasto)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn update_gasto_programado(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    concepto: String,
+    monto_centavos: i64,
+    fecha: String,
+) -> Result<crate::models::GastoProgramado, String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    let fecha = crate::models::parse_fecha_gasto(&fecha).map_err(|e| e.to_string())?;
+    let actual = state
+        .gastos_programados()
+        .get_by_id(id)
+        .map_err(|e| e.to_string())?
+        .ok_or("Gasto programado no encontrado")?;
+    let actualizado = actual
+        .update(concepto, monto_centavos, fecha)
+        .map_err(|e| e.to_string())?;
+    state
+        .gastos_programados()
+        .update(actualizado)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn get_gastos_programados(
+    state: tauri::State<'_, AppState>,
+) -> Result<crate::gastos_programados::GastosProgramadosResponse, String> {
+    let hoy = chrono::Local::now().date_naive();
+    crate::gastos_programados::listar_gastos(state.gastos_programados().as_ref(), hoy)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn confirmar_gasto_programado(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    monto_centavos: i64,
+    fecha: String,
+) -> Result<crate::gastos_programados::ConfirmacionGastoResponse, String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    let fecha = crate::models::parse_fecha_gasto(&fecha).map_err(|e| e.to_string())?;
+    let hoy = chrono::Local::now().date_naive();
+    crate::gastos_programados::confirmar_gasto(
+        state.gastos_programados().as_ref(),
+        id,
+        monto_centavos,
+        fecha,
+        hoy,
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn descartar_gasto_programado(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Result<(), String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    state
+        .gastos_programados()
+        .descartar(id)
+        .map_err(|e| e.to_string())
+        .map(|_| ())
 }
 
 #[tauri::command]
