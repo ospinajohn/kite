@@ -3540,7 +3540,429 @@
         text-align: right;
         font-weight: 700;
       }
+      /* ==========================================================================
+     BILLETERA DE TARJETAS (REDISEÑO B, ETAPA 2)
+     Apilado vertical: las de atrás muestran su franja superior; la elegida
+     baja al frente. Solo colores de Kite (S3): grafito, azul y porcelana.
+     ========================================================================== */
+      .wl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: stretch;
+        padding: 24px;
+        border-radius: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        margin-top: 6px;
+      }
+      .wl-left {
+        flex: 0 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      .wl-stack {
+        position: relative;
+        width: 360px;
+        max-width: 100%;
+      }
+      .wl-card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 214px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        border-radius: 20px;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+        transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .wl-card:focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 4px;
+      }
+      .wl-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 16px 20px 18px;
+        box-sizing: border-box;
+        border-radius: 20px;
+        overflow: hidden;
+        animation: wlIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        transition:
+          translate 0.25s ease,
+          box-shadow 0.25s ease;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .wl-card[aria-pressed='true'] .wl-face {
+        box-shadow:
+          0 20px 44px rgba(0, 0, 0, 0.24),
+          0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      .wl-card[aria-pressed='false']:hover .wl-face {
+        translate: 0 -8px;
+      }
+      .wl-skin-grafito {
+        background: linear-gradient(145deg, #2b2b2b 0%, #1a1a1a 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        --wl-track: rgba(255, 255, 255, 0.16);
+        --wl-fill: #60a5fa;
+        --wl-pill: rgba(255, 255, 255, 0.12);
+        --wl-on: #1a1a1a;
+      }
+      .wl-skin-azul {
+        background: linear-gradient(145deg, #2563eb 0%, #1e40af 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #1e40af;
+      }
+      .wl-skin-porcelana {
+        background: linear-gradient(145deg, #ffffff 0%, #f1f4f8 100%);
+        color: #111;
+        border: 1px solid #d7dde8;
+        --wl-track: #e2e7ef;
+        --wl-fill: #2563eb;
+        --wl-pill: #eff6ff;
+        --wl-on: #fff;
+      }
+      .wl-kite {
+        position: absolute;
+        right: -34px;
+        bottom: -58px;
+        width: 200px;
+        height: 260px;
+        opacity: 0.09;
+        pointer-events: none;
+      }
+      .wl-shine {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 55%;
+        background: linear-gradient(
+          100deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.14) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        pointer-events: none;
+        animation: wlShine 5s ease-in-out 1.2s infinite;
+      }
+      .wl-card[aria-pressed='false'] .wl-shine {
+        display: none;
+      }
+      .wl-top {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        min-height: 26px;
+      }
+      .wl-name {
+        font-size: 15px;
+        font-weight: 800;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .wl-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--wl-pill);
+      }
+      .wl-pill.is-warn {
+        background: currentColor;
+      }
+      .wl-pill.is-warn > span {
+        color: var(--wl-on);
+      }
+      .wl-pill.is-warn svg {
+        stroke: var(--wl-on);
+      }
+      .wl-mid {
+        position: relative;
+        margin-top: auto;
+      }
+      .wl-k {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0.72;
+      }
+      .wl-big {
+        display: block;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .wl-foot {
+        position: relative;
+        margin-top: 14px;
+      }
+      .wl-foot-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .wl-digits {
+        letter-spacing: 0.1em;
+      }
+      .wl-bar {
+        display: block;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--wl-track);
+        overflow: hidden;
+      }
+      .wl-bar > span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--wl-fill);
+      }
+      .wl-dots {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+      }
+      .wl-dot {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: var(--line-strong, #d7dde8);
+        cursor: pointer;
+        transition:
+          width 0.35s ease,
+          background 0.35s ease;
+      }
+      .wl-dot[aria-pressed='true'] {
+        width: 26px;
+        background: var(--ink);
+      }
+      .wl-add {
+        margin-left: 8px;
+        min-height: 42px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px dashed var(--line-strong, #d7dde8);
+        background: transparent;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .wl-panel {
+        flex: 1 1 300px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .wl-panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .wl-panel-title {
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .wl-panel-sub {
+        font-size: 12px;
+        color: var(--ink-3);
+        margin-top: 2px;
+      }
+      .wl-state {
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+      }
+      .wl-state.is-due {
+        background: var(--accent-soft, #eff6ff);
+        color: var(--accent-ink, #2563eb);
+      }
+      .wl-boxes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .wl-box {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--surface-2);
+      }
+      .wl-box.is-open {
+        background: transparent;
+        border: 1px dashed var(--line-strong, #d7dde8);
+      }
+      .wl-box .k {
+        font-size: 11px;
+        color: var(--ink-3);
+      }
+      .wl-box .v {
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .wl-box .n {
+        font-size: 11px;
+        color: var(--ink-3);
+        margin-top: 2px;
+      }
+      .wl-cupo-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ink-3);
+        margin-bottom: 6px;
+      }
+      .wl-cupo-row strong {
+        color: var(--ink);
+      }
+      .wl-cupo-bar {
+        position: relative;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      .wl-cupo-bar > span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--blue);
+        transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .wl-cupo-bar > i {
+        position: absolute;
+        left: 80%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--surface);
+      }
+      .wl-cupo-note {
+        font-size: 11px;
+        color: var(--ink-3);
+        margin-top: 5px;
+      }
+      .wl-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .wl-colores {
+        border: 0;
+        padding: 0;
+        margin: 0 0 16px;
+      }
+      .wl-colores legend {
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        padding: 0;
+      }
+      .wl-colores-opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .wl-color-opt {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .wl-color-opt:has(input:checked) {
+        border: 2px solid var(--blue);
+      }
+      .wl-color-opt input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .wl-color-opt:has(input:focus-visible) {
+        outline: 3px solid #2563eb;
+        outline-offset: 2px;
+      }
+      .wl-swatch {
+        width: 22px;
+        height: 14px;
+        border-radius: 4px;
+      }
+      @keyframes wlIn {
+        from {
+          opacity: 0;
+          transform: translateY(28px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes wlShine {
+        0%,
+        55% {
+          transform: translateX(-130%);
+        }
+        100% {
+          transform: translateX(260%);
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
+        .wl-card,
+        .wl-face,
+        .wl-shine,
+        .wl-dot,
+        .wl-cupo-bar > span {
+          animation: none !important;
+          transition: none !important;
+        }
         .dl-cross,
         .dl-dot,
         .dl-label,
@@ -6987,6 +7409,35 @@
               />
               <p class="monto-preview" id="tarjeta-cargo-fijo-preview" aria-live="polite">&mdash;</p>
             </div>
+            <div class="form-row">
+              <label for="tarjeta-ultimos4">Últimos 4 dígitos (opcional)</label>
+              <input
+                type="text"
+                id="tarjeta-ultimos4"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="Ej. 4329"
+                autocomplete="off"
+              />
+              <small class="panel-note">Solo para reconocerla en la billetera. Kite nunca pide el número completo.</small>
+            </div>
+            <fieldset class="form-row wl-colores">
+              <legend>Color en la billetera</legend>
+              <div class="wl-colores-opts">
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="grafito" checked />
+                  <span class="wl-swatch wl-skin-grafito" aria-hidden="true"></span>Grafito
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="azul" />
+                  <span class="wl-swatch wl-skin-azul" aria-hidden="true"></span>Azul Kite
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="porcelana" />
+                  <span class="wl-swatch wl-skin-porcelana" aria-hidden="true"></span>Porcelana
+                </label>
+              </div>
+            </fieldset>
             <div class="modal-actions">
               <button type="button" class="btn-cancel" id="btn-cancelar-tarjeta">Cancelar</button>
               <button type="submit" class="btn-submit" id="btn-guardar-tarjeta">Guardar</button>
@@ -10740,67 +11191,284 @@
         renderTarjetas();
       }
 
-      function renderTarjetaCard(t) {
+      // =======================================================================
+      // BILLETERA DE TARJETAS (rediseño B, etapa 2)
+      // Apilado vertical: cada tarjeta de atrás muestra su franja superior;
+      // la elegida baja al frente y el panel muestra sus datos. La estructura
+      // se arma una vez por carga; elegir solo mueve tarjetas y cambia textos
+      // (así no se pierde el foco). Todo dato entra con textContent.
+      // =======================================================================
+      const WL_PEEK = 60;
+      const WL_ALTO = 214;
+      let wlSel = 0;
+      let wlRefs = null;
+
+      function wlEl(tag, cls, texto) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (texto !== undefined) el.textContent = texto;
+        return el;
+      }
+
+      function wlDiasHasta(iso) {
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        return Math.round((dlFecha(iso) - hoy) / 86400000);
+      }
+
+      function wlDatos(t) {
         const cupo = Number(t.cupoCentavos) || 0;
         const usado = Number(t.cupoUsadoCentavos) || 0;
-        const pct = cupo > 0 ? Math.min(100, Math.round((usado / cupo) * 100)) : 0;
-        const abierto = Number(t.resumenAbiertoTotalCentavos) || 0;
+        const pct = cupo > 0 ? Math.min(100, Math.round((usado / cupo) * 100)) : null;
         const impago = Number(t.resumenCerradoImpagoCentavos) || 0;
-        const badge = Number(t.badge) || 0;
+        const abierto = Number(t.resumenAbiertoTotalCentavos) || 0;
+        const dias = t.proximoVencimiento ? wlDiasHasta(t.proximoVencimiento) : null;
+        let cuando = '';
+        if (dias !== null)
+          cuando =
+            dias < 0
+              ? `venció hace ${plural(-dias, 'día', 'días')}`
+              : dias === 0
+                ? 'vence hoy'
+                : `vence en ${plural(dias, 'día', 'días')}`;
+        const color = ['grafito', 'azul', 'porcelana'].includes(t.color) ? t.color : 'grafito';
+        return { cupo, usado, pct, impago, abierto, dias, cuando, color, warn: pct !== null && pct >= 80 };
+      }
 
-        return `
-          <div class="comp-card" style="flex-direction: column; align-items: stretch; gap: 10px;">
-            <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;">
-              <div class="comp-card-main">
-                <div class="comp-card-title">
-                  ${escapeHtml(t.nombre)}
-                  ${badge > 0 ? `<span class="compromiso-badge">${badge}</span>` : ''}
-                </div>
-                <div class="comp-item-detalle">
-                  Corte día ${t.diaCorte} (${fmtFechaCorta(t.proximoCorte)}) · Vence día ${t.diaVencimiento} (${fmtFechaCorta(t.proximoVencimiento)})
-                </div>
-                ${
-                  abierto > 0
-                    ? `<div style="font-size: 12px; font-weight: 600; margin-top: 4px;">Resumen abierto (lo que llevás): ${formatMoney(abierto)}</div>`
-                    : ''
-                }
-                ${
-                  impago > 0
-                    ? `<div style="font-size: 12px; font-weight: 700; color: var(--blue); margin-top: 4px;">Cerrado sin pagar: ${formatMoney(impago)} — pagalo antes del vencimiento</div>`
-                    : ''
-                }
-              </div>
-            </div>
-            ${
-              cupo > 0
-                ? `
-            <div>
-              <div style="font-size: 12px; color: var(--ink-3); margin-bottom: 4px;">
-                Cupo usado ${formatMoney(usado)} de ${formatMoney(cupo)} · disponible ${formatMoney(
-                  t.cupoDisponibleCentavos,
-                )}
-              </div>
-              <div style="height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden;">
-                <div style="height: 100%; width: ${pct}%; background: var(--blue); border-radius: 999px;"></div>
-              </div>
-            </div>`
-                : ''
-            }
-            <div class="comp-card-actions">
-              <button class="btn-submit" type="button" data-action="abrir-tarjeta" data-id="${escapeHtml(
-                t.id,
-              )}">Ver detalle</button>
-              <button class="btn-cancel" type="button" data-action="editar-tarjeta" data-id="${escapeHtml(
-                t.id,
-              )}">Editar</button>
-            </div>
-          </div>
-        `;
+      function wlIconoAlerta() {
+        const svg = dlSvg('svg', {
+          width: 12,
+          height: 12,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          'stroke-width': 2.6,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'aria-hidden': 'true',
+        });
+        svg.appendChild(dlSvg('path', { d: 'M12 3 L22 20 H2 Z' }));
+        svg.appendChild(dlSvg('path', { d: 'M12 10v4M12 17.5v0.5' }));
+        return svg;
+      }
+
+      function wlCara(t) {
+        const d = wlDatos(t);
+        const face = wlEl('span', `wl-face wl-skin-${d.color}`);
+        const kite = dlSvg('svg', {
+          class: 'wl-kite',
+          viewBox: '0 0 100 130',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': 1.2,
+          'aria-hidden': 'true',
+        });
+        kite.appendChild(dlSvg('path', { d: 'M50 2 L98 46 L50 128 L2 46 Z' }));
+        kite.appendChild(dlSvg('path', { d: 'M50 2 V128 M2 46 H98' }));
+        face.appendChild(kite);
+        face.appendChild(wlEl('span', 'wl-shine'));
+
+        const top = wlEl('span', 'wl-top');
+        top.appendChild(wlEl('span', 'wl-name', t.nombre));
+        const pill = wlEl('span', 'wl-pill');
+        if (d.warn) {
+          pill.classList.add('is-warn');
+          pill.appendChild(wlIconoAlerta());
+          pill.appendChild(wlEl('span', '', 'Cupo casi lleno'));
+        } else if (d.impago > 0) {
+          pill.textContent = d.cuando ? `Por pagar · ${d.cuando}` : 'Por pagar';
+        } else {
+          pill.textContent = 'Al día';
+        }
+        top.appendChild(pill);
+        face.appendChild(top);
+
+        const mid = wlEl('span', 'wl-mid');
+        mid.appendChild(wlEl('span', 'wl-k', d.impago > 0 ? 'Resumen por pagar' : 'Lo que llevás'));
+        mid.appendChild(wlEl('span', 'wl-big', formatMoney(d.impago > 0 ? d.impago : d.abierto)));
+        face.appendChild(mid);
+
+        const foot = wlEl('span', 'wl-foot');
+        const fila = wlEl('span', 'wl-foot-row');
+        fila.appendChild(wlEl('span', 'wl-digits', t.ultimos4 ? `•••• ${t.ultimos4}` : `Corte ${t.diaCorte}`));
+        fila.appendChild(wlEl('span', '', d.pct !== null ? `Cupo ${d.pct}%` : 'Sin cupo cargado'));
+        foot.appendChild(fila);
+        if (d.pct !== null) {
+          const bar = wlEl('span', 'wl-bar');
+          const fill = wlEl('span');
+          fill.style.width = `${d.pct}%`;
+          bar.appendChild(fill);
+          foot.appendChild(bar);
+        }
+        face.appendChild(foot);
+        return face;
+      }
+
+      function wlConstruir() {
+        const n = tarjetasCache.length;
+        const wl = wlEl('section', 'wl');
+        wl.setAttribute('aria-label', 'Billetera de tarjetas');
+
+        const izq = wlEl('div', 'wl-left');
+        const stack = wlEl('div', 'wl-stack');
+        stack.setAttribute('role', 'group');
+        stack.setAttribute('aria-label', 'Tus tarjetas');
+        stack.style.height = `${WL_ALTO + WL_PEEK * (n - 1)}px`;
+        const cartas = tarjetasCache.map((t, i) => {
+          const b = wlEl('button', 'wl-card');
+          b.type = 'button';
+          b.setAttribute(
+            'aria-label',
+            `${t.nombre}${t.ultimos4 ? `, terminada en ${t.ultimos4}` : ''}`,
+          );
+          b.appendChild(wlCara(t));
+          b.querySelector('.wl-face').style.animationDelay = `${i * 0.12}s`;
+          b.addEventListener('click', () => wlElegir(i));
+          stack.appendChild(b);
+          return b;
+        });
+        izq.appendChild(stack);
+
+        const dots = wlEl('div', 'wl-dots');
+        const puntos = tarjetasCache.map((t, i) => {
+          const p = wlEl('button', 'wl-dot');
+          p.type = 'button';
+          p.setAttribute('aria-label', `Mostrar ${t.nombre}`);
+          p.addEventListener('click', () => wlElegir(i));
+          dots.appendChild(p);
+          return p;
+        });
+        if (n < 2) dots.querySelectorAll('.wl-dot').forEach((p) => (p.hidden = true));
+        const agregar = wlEl('button', 'wl-add', '+ Agregar tarjeta');
+        agregar.type = 'button';
+        agregar.dataset.action = 'nueva-tarjeta';
+        agregar.addEventListener('click', () => manejarAccionTarjeta(agregar));
+        dots.appendChild(agregar);
+        izq.appendChild(dots);
+        wl.appendChild(izq);
+
+        const panel = wlEl('div', 'wl-panel');
+        panel.setAttribute('aria-live', 'polite');
+        const head = wlEl('div', 'wl-panel-head');
+        const tit = wlEl('div');
+        const nombre = wlEl('div', 'wl-panel-title');
+        const fechas = wlEl('div', 'wl-panel-sub');
+        tit.append(nombre, fechas);
+        const estado = wlEl('span', 'wl-state');
+        head.append(tit, estado);
+
+        const boxes = wlEl('div', 'wl-boxes');
+        const caja = (cls) => {
+          const b = wlEl('div', cls);
+          const k = wlEl('div', 'k');
+          const v = wlEl('div', 'v');
+          const nn = wlEl('div', 'n');
+          b.append(k, v, nn);
+          boxes.appendChild(b);
+          return { k, v, n: nn };
+        };
+        const cajaPagar = caja('wl-box');
+        const cajaAbierto = caja('wl-box is-open');
+
+        const cupo = wlEl('div');
+        const cupoRow = wlEl('div', 'wl-cupo-row');
+        const cupoTxt = wlEl('span');
+        const cupoPct = wlEl('strong');
+        cupoRow.append(cupoTxt, cupoPct);
+        const cupoBar = wlEl('div', 'wl-cupo-bar');
+        cupoBar.setAttribute('role', 'img');
+        const cupoFill = wlEl('span');
+        cupoBar.append(cupoFill, wlEl('i'));
+        const cupoNota = wlEl('div', 'wl-cupo-note', 'La marca es el aviso del 80%.');
+        cupo.append(cupoRow, cupoBar, cupoNota);
+
+        const acciones = wlEl('div', 'wl-actions');
+        const ver = wlEl('button', 'btn-submit', 'Ver resúmenes y pagar');
+        ver.type = 'button';
+        ver.dataset.action = 'abrir-tarjeta';
+        const editar = wlEl('button', 'btn-cancel', 'Editar');
+        editar.type = 'button';
+        editar.dataset.action = 'editar-tarjeta';
+        [ver, editar].forEach((b) => b.addEventListener('click', () => manejarAccionTarjeta(b)));
+        acciones.append(ver, editar);
+
+        panel.append(head, boxes, cupo, acciones);
+        wl.appendChild(panel);
+        wlRefs = {
+          cartas,
+          puntos,
+          nombre,
+          fechas,
+          estado,
+          cajaPagar,
+          cajaAbierto,
+          cupo,
+          cupoTxt,
+          cupoPct,
+          cupoBar,
+          cupoFill,
+          ver,
+          editar,
+        };
+        return wl;
+      }
+
+      function wlElegir(i) {
+        wlSel = i;
+        wlActualizar();
+      }
+
+      function wlActualizar() {
+        if (!wlRefs) return;
+        const n = tarjetasCache.length;
+        const atras = tarjetasCache.map((_, i) => i).filter((i) => i !== wlSel);
+        wlRefs.cartas.forEach((b, i) => {
+          const frente = i === wlSel;
+          const r = atras.indexOf(i);
+          b.style.transform = `translateY(${frente ? WL_PEEK * (n - 1) : WL_PEEK * r}px)`;
+          b.style.zIndex = String(frente ? 10 : 1 + r);
+          b.setAttribute('aria-pressed', String(frente));
+        });
+        wlRefs.puntos.forEach((p, i) => p.setAttribute('aria-pressed', String(i === wlSel)));
+
+        const t = tarjetasCache[wlSel];
+        const d = wlDatos(t);
+        wlRefs.nombre.textContent = t.nombre;
+        wlRefs.fechas.textContent = `Corte día ${t.diaCorte} · vence día ${t.diaVencimiento}${
+          t.ultimos4 ? ` · •••• ${t.ultimos4}` : ''
+        }`;
+        wlRefs.estado.textContent =
+          d.impago > 0 ? `Cerrado · ${d.cuando || 'por pagar'}` : 'Abierto · nada por pagar';
+        wlRefs.estado.classList.toggle('is-due', d.impago > 0);
+
+        wlRefs.cajaPagar.k.textContent = 'Resumen a pagar';
+        wlRefs.cajaPagar.v.textContent = formatMoney(d.impago);
+        wlRefs.cajaPagar.n.textContent =
+          d.impago > 0 ? `${d.cuando} · ya resta del libre` : 'Nada cerrado sin pagar';
+        wlRefs.cajaAbierto.k.textContent = 'Lo que llevás (abierto)';
+        wlRefs.cajaAbierto.v.textContent = formatMoney(d.abierto);
+        wlRefs.cajaAbierto.n.textContent = t.proximoCorte
+          ? `Cierra el ${dlFechaTexto(t.proximoCorte)}`
+          : '';
+
+        wlRefs.cupo.hidden = d.pct === null;
+        if (d.pct !== null) {
+          wlRefs.cupoTxt.textContent = `Cupo usado ${formatMoney(d.usado)} de ${formatMoney(d.cupo)}`;
+          wlRefs.cupoPct.textContent = d.warn ? `${d.pct}% · pasó el aviso del 80%` : `${d.pct}%`;
+          wlRefs.cupoFill.style.width = `${d.pct}%`;
+          wlRefs.cupoBar.setAttribute(
+            'aria-label',
+            `Cupo usado ${d.pct} por ciento${d.warn ? ', casi lleno' : ''}`,
+          );
+        }
+        wlRefs.ver.dataset.id = t.id;
+        wlRefs.ver.textContent = d.impago > 0 ? `Pagar ${formatMoney(d.impago)}` : 'Ver resúmenes y compras';
+        wlRefs.editar.dataset.id = t.id;
       }
 
       function renderTarjetas() {
         const cont = $('tarjetas-lista');
         if (!tarjetasCache.length) {
+          wlRefs = null;
           cont.innerHTML = `
             <div style="padding: 18px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 12px; margin-top: 6px;">
               <p style="font-size: 0.95rem; font-weight: 600; margin: 0 0 6px;">Todavía no tenés tarjetas</p>
@@ -10812,12 +11480,14 @@
                 + Crear mi primera tarjeta
               </button>
             </div>`;
-        } else {
-          cont.innerHTML = tarjetasCache.map(renderTarjetaCard).join('');
+          cont.querySelectorAll('[data-action]').forEach((btn) => {
+            btn.addEventListener('click', () => manejarAccionTarjeta(btn));
+          });
+          return;
         }
-        cont.querySelectorAll('[data-action]').forEach((btn) => {
-          btn.addEventListener('click', () => manejarAccionTarjeta(btn));
-        });
+        if (wlSel >= tarjetasCache.length) wlSel = 0;
+        cont.replaceChildren(wlConstruir());
+        wlActualizar();
       }
 
       async function cargarDetalleTarjeta(id) {
@@ -11067,6 +11737,11 @@
         $('tarjeta-vencimiento').value = t ? t.diaVencimiento : 5;
         $('tarjeta-cupo').value = t && t.cupoCentavos ? t.cupoCentavos : '';
         $('tarjeta-cargo-fijo').value = t && t.cargoFijoMensualCentavos ? t.cargoFijoMensualCentavos : '';
+        $('tarjeta-ultimos4').value = t && t.ultimos4 ? t.ultimos4 : '';
+        const colorActual = (t && t.color) || 'grafito';
+        document.querySelectorAll('input[name="tarjeta-color"]').forEach((r) => {
+          r.checked = r.value === colorActual;
+        });
         if (actualizadoresPreviewMonetario['tarjeta-cupo'])
           actualizadoresPreviewMonetario['tarjeta-cupo']();
         if (actualizadoresPreviewMonetario['tarjeta-cargo-fijo'])
@@ -11112,6 +11787,14 @@
         }
         const cupoCentavos = Number.isFinite(cupo) && cupo > 0 ? cupo : null;
         const cargoFijoCentavos = Number.isFinite(cargo) && cargo > 0 ? cargo : null;
+        // Apariencia (rediseño B, S9): vacío borra los dígitos; el backend valida igual.
+        const ultimos4 = $('tarjeta-ultimos4').value.trim();
+        if (ultimos4 && !/^[0-9]{4}$/.test(ultimos4)) {
+          toast('Los últimos dígitos deben ser exactamente 4 números');
+          return;
+        }
+        const colorSel = document.querySelector('input[name="tarjeta-color"]:checked');
+        const color = colorSel ? colorSel.value : 'grafito';
         try {
           if (id) {
             await invoke('update_tarjeta', {
@@ -11121,6 +11804,8 @@
               diaVencimiento: vencimiento,
               cupoCentavos,
               cargoFijoMensualCentavos: cargoFijoCentavos,
+              ultimos4,
+              color,
             });
             toast('Tarjeta actualizada');
           } else {
@@ -11130,6 +11815,8 @@
               diaVencimiento: vencimiento,
               cupoCentavos,
               cargoFijoMensualCentavos: cargoFijoCentavos,
+              ultimos4,
+              color,
             });
             toast('Tarjeta creada');
           }
