@@ -10580,11 +10580,12 @@
           return;
         }
         const interes = cuota * cuotas - monto;
+        const tolerancia = cuotas; // un peso por cuota: redondeo del banco
         const periodo = fecha && diaCorte ? periodoPrimeraCuotaTarjeta(fecha, diaCorte) : null;
         const periodoTxt = periodo
           ? `<br>Primera cuota: período <strong>${periodo}</strong> (corte día ${diaCorte}).`
           : '';
-        if (interes < 0) {
+        if (interes < -tolerancia) {
           el.innerHTML =
             `La cuota declarada (${formatMoney(cuota)} × ${cuotas} = ${formatMoney(
               cuota * cuotas,
@@ -10595,12 +10596,18 @@
           return;
         }
         el.style.color = '';
+        const redondeoTxt =
+          Math.abs(interes) <= tolerancia && interes !== 0
+            ? ` Diferencia de ${formatMoney(
+                Math.abs(interes),
+              )} por redondeo del banco (cada cuota se redondea).`
+            : '';
         el.innerHTML =
-          (interes > 0
+          (interes > tolerancia
             ? `Interés total derivado: <strong>${formatMoney(interes)}</strong> (cuota ${formatMoney(
                 cuota,
               )} × ${cuotas} − monto ${formatMoney(monto)}).`
-            : 'Sin interés: la cuota declarada cubre el monto exacto.') + periodoTxt;
+            : `Sin interés: la cuota declarada cubre la compra.${redondeoTxt}`) + periodoTxt;
       }
 
       function abrirModalConsumoTarjeta(t) {
@@ -10664,8 +10671,8 @@
           toast('Ingresá el valor de la cuota según el banco');
           return;
         }
-        if (cuota * cuotas - monto < 0) {
-          toast('La cuota declarada no cubre el monto: revisá el valor de la cuota');
+        if (cuota * cuotas + cuotas < monto) {
+          toast('Las cuotas no cubren la compra: revisá el valor de la cuota');
           return;
         }
         try {

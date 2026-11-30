@@ -304,14 +304,50 @@ impl ConsumoTarjeta {
                 "El valor de la cuota debe ser mayor que cero".into(),
             ));
         }
+        // Los bancos redondean cada cuota, así que la suma puede quedar hasta un
+        // peso por debajo del capital (400.000 en 3 cuotas de 133.333 =
+        // 399.999). Eso es redondeo, no una cuota que no cubre: se tolera un
+        // peso por cuota y se rechaza solo cuando falta capital de verdad.
+        let suma_cuotas = cuota_centavos * i64::from(cuotas);
+        if suma_cuotas + i64::from(cuotas) < monto_centavos {
+            return Err(ConsumoTarjetaError::InvalidCuota(
+                "Las cuotas no cubren la compra: revisá el valor de la cuota".into(),
+            ));
+        }
         Ok(())
     }
 
-    /// C5/FR-T04: interés real derivado de la cuota del banco
-    /// (`cuota × N − monto`). Con N=1 y cuota == monto da 0; si no lo es, se
-    /// reporta el interés que sale, sin inventar nada.
-    pub fn interes_total_centavos(&self) -> i64 {
+    /// Desvío crudo entre las cuotas y el capital (puede ser negativo por
+    /// redondeo del banco).
+    pub fn desvio_cuotas_centavos(&self) -> i64 {
         self.cuota_centavos * i64::from(self.cuotas) - self.monto_centavos
+    }
+
+    /// Tolerancia de redondeo: hasta un peso por cuota.
+    fn tolerancia_redondeo_centavos(&self) -> i64 {
+        i64::from(self.cuotas)
+    }
+
+    /// C5/FR-T04: interés real derivado de la cuota del banco
+    /// (`cuota × N − monto`). Cero cuando la diferencia es redondeo.
+    pub fn interes_total_centavos(&self) -> i64 {
+        let desvio = self.desvio_cuotas_centavos();
+        if desvio.abs() <= self.tolerancia_redondeo_centavos() {
+            0
+        } else {
+            desvio.max(0)
+        }
+    }
+
+    /// Diferencia de redondeo entre cuotas y capital (puede ser negativa):
+    /// cero cuando la diferencia es interés o falta de capital real.
+    pub fn ajuste_redondeo_centavos(&self) -> i64 {
+        let desvio = self.desvio_cuotas_centavos();
+        if desvio.abs() <= self.tolerancia_redondeo_centavos() {
+            desvio
+        } else {
+            0
+        }
     }
 
     /// FR-T02: período del resumen donde cae la compra: fecha ≤ corte → mes de
@@ -603,8 +639,8 @@ pub fn calcular_resumen(
         cuotas,
         cargo_fijo_centavos: tarjeta.cargo_fijo_mensual_centavos,
         saldo_anterior_centavos,
-        interes_incluido_centavos: interes_incluido,
-        interes_pendiente_centavos: interes_pendiente,
+        interes_incluido_centavos: interes_incluido.max(0),
+        interes_pendiente_centavos: interes_pendiente.max(0),
         meses_restantes,
         pago: pago.cloned(),
     })
@@ -952,5 +988,37 @@ mod tests {
             .as_object()
             .unwrap()
             .contains_key("cuotaNumero"));
+    }
+
+    /// Reporte del líder (2026-11-21): el banco redondea cada cuota, así que
+    /// 400.000 en 3 cuotas de 133.333 suma 399.999. Eso es redondeo, no una
+    /// cuota que no cubre: no debe bloquear la carga ni inventar interés.
+    #[test]
+    fn redondeo_del_banco_no_bloquea_ni_inventa_interes() {
+        let abajo = consumo_c(400_000, 3, 133_333, d(2026, 11, 10));
+        assert_eq!(abajo.desvio_cuotas_centavos(), -1);
+        assert_eq!(abajo.interes_total_centavos(), 0);
+        assert_eq!(abajo.ajuste_redondeo_centavos(), -1);
+
+        // Redondeo hacia arriba tampoco es interés.
+        let arriba = consumo_c(400_000, 3, 133_334, d(2026, 11, 10));
+        assert_eq!(arriba.interes_total_centavos(), 0);
+        assert_eq!(arriba.ajuste_redondeo_centavos(), 2); // 133.334 × 3 = 400.002
+
+        // El interés real sigue saliendo.
+        let con_interes = consumo_c(300_000, 3, 110_000, d(2026, 11, 10));
+        assert_eq!(con_interes.interes_total_centavos(), 30_000);
+        assert_eq!(con_interes.ajuste_redondeo_centavos(), 0);
+
+        // Una cuota que no cubre el capital de verdad sí se rechaza.
+        assert!(ConsumoTarjeta::new(
+            Uuid::new_v4(),
+            "Mal cargado".into(),
+            400_000,
+            d(2026, 11, 10),
+            3,
+            100_000,
+        )
+        .is_err());
     }
 }
