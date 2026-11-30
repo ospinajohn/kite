@@ -478,6 +478,108 @@
         padding: 0 var(--s-6) var(--s-12);
       }
 
+      /* Inicio (rediseño B, T5c) */
+      .inicio-chip {
+        min-height: 36px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .inicio-fila {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .inicio-fila > * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      .inicio-hoy {
+        flex: 999 1 460px;
+        min-width: 0;
+      }
+      .inicio-ritmo,
+      .inicio-fila > #dash-meta-card {
+        flex: 1 1 250px;
+        min-width: 0;
+      }
+      .inicio-ritmo {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .inicio-ritmo h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 750;
+      }
+      .inicio-ritmo-v {
+        font-size: 1.9rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .inicio-ritmo-v small {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-3);
+      }
+      .inicio-pago {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+      }
+      .inicio-pago-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .inicio-pago-nombre {
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .inicio-pago-monto {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--expense);
+        white-space: nowrap;
+      }
+      .inicio-pago-btn {
+        min-height: 40px;
+        padding: 0 16px;
+      }
+      .inicio-chip-estado {
+        min-width: 86px;
+        box-sizing: border-box;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+      }
+      .inicio-chip-estado.is-late {
+        background: var(--metric-expense-bg);
+        color: var(--expense);
+      }
+      .inicio-vacio p {
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+      .inicio-vacio .sub {
+        margin-bottom: 10px;
+        font-weight: 400;
+      }
+
       /* Pagos (rediseño B, T5b) */
       .pagos-acciones {
         display: flex;
@@ -5239,8 +5341,19 @@
         margin-bottom: 0;
       }
 
+      /* Bordes compartidos (rediseño B, S4): la última tarjeta de cada
+         columna ocupa el espacio que sobra. */
       #tab-planificacion .grid-2col-ref6 {
-        align-items: start;
+        align-items: stretch;
+      }
+      #tab-planificacion .grid-2col-ref6 > .left,
+      #tab-planificacion .grid-2col-ref6 > .right {
+        display: flex;
+        flex-direction: column;
+      }
+      #tab-planificacion .grid-2col-ref6 > .left > :last-child,
+      #tab-planificacion .grid-2col-ref6 > .right > :last-child {
+        flex: 1 1 auto;
       }
 
       #tab-planificacion .grid-2col-ref6 > .left > .anchor {
@@ -6288,20 +6401,13 @@
           <main class="wrap">
             <div class="top-title">
               <div>
-                <h1>Inicio</h1>
-                <p>Tu dinero, tus compromisos y tus metas — simple y claro.</p>
+                <h1 id="dash-titulo">¿Te alcanza?</h1>
+                <p id="dash-subtitulo">Tu quincena día a día.</p>
               </div>
-              <div style="display: flex; align-items: center; gap: 12px">
-                <span
-                  id="dash-periodo"
-                  style="font-size: 0.88rem; color: var(--ink-3); font-weight: 600"
-                  >Noviembre 2026</span
-                >
-                <div class="tog" role="group" aria-label="Período">
-                  <button type="button">Semana</button>
-                  <button class="active" type="button">Quincena</button>
-                  <button type="button">Mes</button>
-                </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+                <button class="inicio-chip" id="dash-rango-chip" type="button" title="Planificar esta quincena">
+                  Quincena
+                </button>
                 <div style="display: flex; gap: 6px">
                   <button
                     class="btn-hero-secondary"
@@ -6389,104 +6495,19 @@
               </details>
             </section>
 
-            <div class="main">
-              <div class="left">
-                <section
-                  class="anchor"
-                  id="dash-libre-card"
-                  role="button"
-                  tabindex="0"
-                >
-                  <p class="label" id="libre">Libre real de la quincena</p>
-                  <p class="val num" id="dash-libre-real">$ 1.250.000</p>
-                  <p class="meta" id="dash-libre-foot">
-                    Disponible después de gastos, apartados y compromisos pendientes · Corte 15
-                  </p>
-                  <div class="row" role="list">
-                    <div class="mini" role="listitem">
-                      <div class="k">Ingresos</div>
-                      <div class="v num" id="dash-ingresos-total">+ $ 3.200.000</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Gastos</div>
-                      <div class="v num" id="dash-gastos-total">− $ 980.000</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Pendientes</div>
-                      <div class="v num" id="dash-balance">− $ 970.000</div>
-                    </div>
-                  </div>
-                  <div class="logo-mark">KITE</div>
-                </section>
-
-                <section class="up-section">
-                  <div class="head">
-                    <h2>Próximos pagos</h2>
-                    <span class="sub" id="dash-dia-mes">En los próximos 7 días</span>
-                  </div>
-                  <div class="up-grid" id="dash-up-grid">
-                    <!-- Inyectado dinámicamente con compromisos reales -->
-                  </div>
-                </section>
-
-                <section class="card">
-                  <div class="head">
-                    <h2>Compromisos y movimientos</h2>
-                    <button
-                      class="tx-view-all"
-                      id="btn-ver-historial-link"
-                      type="button"
-                      style="
-                        border: 0;
-                        background: transparent;
-                        cursor: pointer;
-                        color: var(--blue);
-                        font-size: 0.82rem;
-                        font-weight: 600;
-                      "
-                    >
-                      Ver historial →
-                    </button>
-                  </div>
-                  <ul class="list" id="dash-recent-list">
-                    <li class="tx" onclick="switchTab('historial')">
-                      <div class="tx-ico" style="background: #eef2ff; color: #3730a3">I</div>
-                      <div class="tx-main">
-                        <h3>Internet hogar</h3>
-                        <p>22 may · Mensual</p>
-                      </div>
-                      <div class="tx-amt neg num">− $ 75.000</div>
-                    </li>
-                    <li class="tx" onclick="switchTab('historial')">
-                      <div class="tx-ico" style="background: #ecfdf5; color: #065f46">G</div>
-                      <div class="tx-main">
-                        <h3>Gimnasio</h3>
-                        <p>28 may · Mensual</p>
-                      </div>
-                      <div class="tx-amt neg num">− $ 89.000</div>
-                    </li>
-                    <li class="tx" onclick="switchTab('historial')">
-                      <div class="tx-ico" style="background: #fff7ed; color: #9a3412">M</div>
-                      <div class="tx-main">
-                        <h3>Mercado</h3>
-                        <p>12 may · Gasto registrado</p>
-                      </div>
-                      <div class="tx-amt neg num">− $ 210.000</div>
-                    </li>
-                    <li class="tx" onclick="switchTab('historial')">
-                      <div class="tx-ico" style="background: #ecfeff; color: #155e75">S</div>
-                      <div class="tx-main">
-                        <h3>Salario</h3>
-                        <p>15 may · Ingreso</p>
-                      </div>
-                      <div class="tx-amt pos num">+ $ 2.800.000</div>
-                    </li>
-                  </ul>
-                </section>
-              </div>
-
-              <div class="right">
-
+            <div class="inicio-fila">
+              <section class="card inicio-hoy" aria-label="Para hoy">
+                <div class="head">
+                  <h2>Para hoy</h2>
+                  <span class="sub" id="dash-hoy-cuenta"></span>
+                </div>
+                <div id="dash-para-hoy"></div>
+              </section>
+              <section class="card inicio-ritmo" aria-label="Ritmo sugerido">
+                <h2>Ritmo sugerido</h2>
+                <div class="inicio-ritmo-v"><span class="num" id="dash-ritmo">$ 0</span><small> / día</small></div>
+                <p class="sub" id="dash-ritmo-nota"></p>
+              </section>
                 <section
                   class="dark-card"
                   id="dash-meta-card"
@@ -6519,41 +6540,6 @@
                     <span id="dash-meta-pct">0%</span>
                   </div>
                 </section>
-
-                <section class="card">
-                  <div class="head"><h2>Desglose rápido</h2></div>
-                  <div style="display: grid; gap: 10px; font-size: 0.9rem">
-                    <div style="display: flex; justify-content: space-between">
-                      <span style="color: var(--ink-3)">Libre de la quincena</span>
-                      <strong class="num" id="dash-desglose-quincena">$ 1.350.000</strong>
-                    </div>
-                    <div style="display: flex; justify-content: space-between">
-                      <span style="color: var(--ink-3)">Atrasados anteriores</span>
-                      <strong class="num" style="color: #dc2626" id="dash-desglose-atrasados"
-                        >− $ 100.000</strong
-                      >
-                    </div>
-                    <div style="display: flex; justify-content: space-between">
-                      <span style="color: var(--ink-3)">Apartados a metas</span>
-                      <strong class="num" id="dash-desglose-apartados">− $ 0</strong>
-                    </div>
-                    <div
-                      style="
-                        display: flex;
-                        justify-content: space-between;
-                        padding-top: 10px;
-                        border-top: 1px solid var(--line);
-                      "
-                    >
-                      <span style="font-weight: 700">Libre real</span>
-                      <strong class="num" id="dash-desglose-real">$ 1.250.000</strong>
-                    </div>
-                  </div>
-                  <p class="sub" style="margin: 10px 0 0" id="dash-promedio">
-                    Estimado según lo registrado. No es saldo bancario.
-                  </p>
-                </section>
-              </div>
             </div>
           </main>
         </section>
@@ -8844,6 +8830,7 @@
           return;
         }
         if (dlState.sel >= l.dias.length) dlState.sel = 0;
+        actualizarCabeceraInicio();
 
         const hayProg = (Number(l.programadosCentavos) || 0) > 0;
         if (!hayProg) dlState.prog = false;
@@ -9182,6 +9169,7 @@
         }
       }
 
+      $('dash-rango-chip').addEventListener('click', () => switchTab('planificacion'));
       $('dl-v-dia').addEventListener('click', () => {
         dlState.vista = 'dia';
         renderLineaQuincena();
@@ -9203,6 +9191,88 @@
           if (dlState.linea && dlState.vista === 'dia') renderLineaQuincena();
         }, 150);
       });
+
+      // «Para hoy» (rediseño B, T5c): atrasados y lo que vence hoy, con su
+      // pago directo; si no hay nada, lo próximo. Datos con textContent.
+      function renderParaHoy(v) {
+        const cont = $('dash-para-hoy');
+        cont.replaceChildren();
+        const urgentes = [...(v.atrasados || []), ...(v.hoy || [])];
+        $('dash-hoy-cuenta').textContent = urgentes.length ? plural(urgentes.length, 'pago', 'pagos') : '';
+        if (!urgentes.length) {
+          const vacio = document.createElement('div');
+          vacio.className = 'inicio-vacio';
+          const p1 = document.createElement('p');
+          p1.textContent = 'Nada para pagar hoy.';
+          const prox = (v.proximos || [])[0];
+          const p2 = document.createElement('p');
+          p2.className = 'sub';
+          p2.textContent = prox
+            ? `Lo próximo: ${prox.compromiso.concepto} el ${dlFechaTexto(prox.fecha)}.`
+            : 'No hay pagos en los próximos 7 días.';
+          const ver = document.createElement('button');
+          ver.type = 'button';
+          ver.className = 'btn-sm-action';
+          ver.textContent = 'Ver pagos';
+          ver.addEventListener('click', () => switchTab('pagos'));
+          vacio.append(p1, p2, ver);
+          cont.appendChild(vacio);
+          return;
+        }
+        urgentes.forEach((item) => {
+          const c = item.compromiso;
+          const atrasado = (v.atrasados || []).includes(item);
+          const fila = document.createElement('div');
+          fila.className = 'inicio-pago';
+          const chip = document.createElement('span');
+          chip.className = atrasado ? 'inicio-chip-estado is-late' : 'inicio-chip-estado';
+          chip.textContent = atrasado ? 'Atrasado' : 'Vence hoy';
+          const info = document.createElement('div');
+          info.className = 'inicio-pago-info';
+          const nombre = document.createElement('div');
+          nombre.className = 'inicio-pago-nombre';
+          nombre.textContent = c.concepto;
+          const meta = document.createElement('div');
+          meta.className = 'sub';
+          meta.textContent = atrasado ? `Desde el ${dlFechaTexto(item.fecha)}` : etiquetaFrecuencia(c);
+          info.append(nombre, meta);
+          const monto = document.createElement('div');
+          monto.className = 'inicio-pago-monto num';
+          monto.textContent = `− ${formatMoney(c.monto_centavos)}`;
+          const pagar = document.createElement('button');
+          pagar.type = 'button';
+          pagar.className = 'btn-submit inicio-pago-btn';
+          pagar.textContent = 'Pagar';
+          pagar.setAttribute('aria-label', `Pagar ${c.concepto}`);
+          pagar.addEventListener('click', () =>
+            abrirPagoCompromiso(c.id, item.periodo_key, c.monto_centavos),
+          );
+          fila.append(chip, info, monto, pagar);
+          cont.appendChild(fila);
+        });
+      }
+
+      // Título, rango y ritmo sugerido salen de la línea de la quincena.
+      function actualizarCabeceraInicio() {
+        const l = dlState.linea;
+        if (!l || !l.rango) return;
+        const hasta = dlFecha(l.rango.hasta);
+        const hoy = new Date();
+        $('dash-titulo').textContent = `¿Te alcanza hasta el ${hasta.getDate()}?`;
+        const restantes = Math.max(l.dias.length, 1);
+        $('dash-subtitulo').textContent = `${DL_SEM_LARGO[hoy.getDay()]} ${hoy.getDate()} de ${MESES[hoy.getMonth()]} · ${
+          restantes === 1 ? 'queda 1 día' : `quedan ${restantes} días`
+        } de quincena`;
+        $('dash-rango-chip').textContent = `${dlFechaTexto(l.rango.desde)} – ${dlFechaTexto(l.rango.hasta)}`;
+        const fin = Number(l.finCentavos) || 0;
+        if (fin > 0) {
+          $('dash-ritmo').textContent = formatMoney(Math.floor(fin / restantes));
+          $('dash-ritmo-nota').textContent = `A este ritmo llegás al ${hasta.getDate()} en cero. Lo que sobre puede ir a tu meta.`;
+        } else {
+          $('dash-ritmo').textContent = formatMoney(0);
+          $('dash-ritmo-nota').textContent = `No te queda margen hasta el ${hasta.getDate()}: revisá los pagos de la quincena.`;
+        }
+      }
 
       async function renderDashboard() {
         const hoy = new Date();
@@ -9338,44 +9408,7 @@
         // 2. Compromisos Reales en Próximos Pagos (Vencimientos reales)
         try {
           const v = await invoke('get_vencimientos');
-          const proximosGrid = $('dash-up-grid');
-          if (proximosGrid) {
-            const items = [...(v.hoy || []), ...(v.atrasados || []), ...(v.proximos || [])];
-            if (!items.length) {
-              proximosGrid.innerHTML = `
-                <div style="grid-column: 1 / -1; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px dashed var(--line); font-size: 0.84rem; color: var(--ink-3); display: flex; align-items: center; justify-content: space-between;">
-                  <span>Sin compromisos próximos en los próximos 7 días</span>
-                  <button class="btn-cancel" type="button" onclick="switchTab('compromisos')" style="font-size:0.76rem; padding: 4px 10px;">Ver todos</button>
-                </div>
-              `;
-            } else {
-              proximosGrid.innerHTML = items
-                .slice(0, 2)
-                .map((item) => {
-                  const c = item.compromiso;
-                  const letra = (c.concepto || 'C').charAt(0).toUpperCase();
-                  const textoFecha =
-                    item.dias > 0
-                      ? `Atrasado ${item.dias}d`
-                      : item.dias === 0
-                        ? 'Vence hoy'
-                        : `Vence ${fmtFechaCorta(item.fecha)}`;
-                  return `
-                  <div class="up" role="button" tabindex="0" onclick="switchTab('compromisos')" style="cursor:pointer">
-                    <div class="up-top">
-                      <div class="up-ico">${escapeHtml(letra)}</div>
-                      <div>
-                        <h3>${escapeHtml(c.concepto)}</h3>
-                        <p style="color: ${item.dias >= 0 ? '#f59e0b' : 'var(--ink-3)'}; font-weight: ${item.dias >= 0 ? '700' : '400'};">${textoFecha}</p>
-                      </div>
-                    </div>
-                    <div class="amt num">${formatMoney(c.monto_centavos)}</div>
-                  </div>
-                `;
-                })
-                .join('');
-            }
-          }
+          renderParaHoy(v);
         } catch (e) {
           console.error('Error cargando vencimientos en dashboard', e);
         }
