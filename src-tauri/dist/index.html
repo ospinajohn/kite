@@ -3584,7 +3584,7 @@
         transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       .wl-card:focus-visible {
-        outline: 3px solid #2563eb;
+        outline: 3px solid var(--blue);
         outline-offset: 4px;
       }
       .wl-face {
@@ -3926,7 +3926,7 @@
         pointer-events: none;
       }
       .wl-color-opt:has(input:focus-visible) {
-        outline: 3px solid #2563eb;
+        outline: 3px solid var(--blue);
         outline-offset: 2px;
       }
       .wl-swatch {
@@ -11275,7 +11275,9 @@
           pill.appendChild(wlIconoAlerta());
           pill.appendChild(wlEl('span', '', 'Cupo casi lleno'));
         } else if (d.impago > 0) {
-          pill.textContent = d.cuando ? `Por pagar · ${d.cuando}` : 'Por pagar';
+          const cuantos = Number(t.badge) || 0;
+          const que = cuantos > 1 ? `${cuantos} por pagar` : 'Por pagar';
+          pill.textContent = d.cuando ? `${que} · ${d.cuando}` : que;
         } else {
           pill.textContent = 'Al día';
         }
