@@ -30,7 +30,7 @@ Rama: `experimento/ui-ux`. Entrega por etapas (una entrega por etapa). Tests: `c
 - T4 [S3,S7] Etapa 4: registro con tarjeta. Pendiente.
 - T5 [S3,S4,S8] Etapa 5: fusión de pestañas, adelantada antes de T4 (L16). Entregas:
   - T5a: navegación: isla de 4 pestañas + ⚙ Ajustes (día de corte); Movimientos (Lista | Análisis), Pagos (billetera, compromisos, programados) e Inicio (Dashboard + planificación) agrupando las secciones actuales; las llamadas que navegan a pestañas viejas se redirigen. Verificación manual con mock: 4 pestañas, Lista | Análisis, memoria de vista por pestaña, `switchTab` viejo redirige, contador en Pagos, Ajustes abre/guarda/cierra con Escape, consola sin errores. Risk: item 6. Verificador independiente al final de T5 (una sola vez para T5a-c). Hecho.
-  - T5b: Pagos unificado del canvas (billetera, compromisos con filtros, carga fija, programados). Pendiente.
+  - T5b: Pagos unificado del canvas (billetera, compromisos con filtros, carga fija, programados). Los bloques existentes se movieron sin cambiar ids; `tarjetas`/`compromisos` redirigen a `pagos`. Verificación manual con mock: filtros (Cuotas, Pausados, Recurrentes), columnas alineadas, detalle de tarjeta ocupa la página y al volver reaparece todo, consola sin errores. Risk: item 6. Hecho.
   - T5c: Inicio del canvas (navegación de quincena, «Para hoy», «Ritmo sugerido», meta). Pendiente.
 
 ## Log
@@ -52,3 +52,4 @@ Rama: `experimento/ui-ux`. Entrega por etapas (una entrega por etapa). Tests: `c
 - L15 (T2+T3): `review assess` desde `5a15712` → riesgo alto, revisión indicada (13 archivos, 2.648 líneas; lentes risk, reliability, readability). El usuario eligió «Omitir esta vez» (declined, solo ese candidato).
 - L16 (2026-11-30): «pero lo demas de la visual no se aplico o si ? por ejemeplo en los mokup que me mostrasten en el canvan tenia menos pestañas. eso se agregara o para que etapa queda». Elección: «Pestañas primero (Recomendado)»: la etapa 5 va antes que la 4.
 - L17 (T5a): navegación de 4 pestañas que agrupan las secciones existentes sin cambiar sus ids (`switchTab` acepta pestaña nueva o vista vieja). Día de corte movido a ⚙ Ajustes (mismos ids `plan-corte-input`/`btn-plan-guardar-corte`); se lee al arrancar para que el Dashboard muestre el corte real. Arreglo colateral: «Ver historial» y la tarjeta de libre del Dashboard navegaban dos veces por clic (onclick + listener). Pendiente para T5c: Planificar quincena quedó con la columna izquierda más corta.
+- L18 (T5b): «Pendientes hoy» del bloque de carga fija usaba ámbar (#f59e0b); ahora usa el color de tinta (S3) y la etiqueta es «Hoy» para entrar en la columna angosta.

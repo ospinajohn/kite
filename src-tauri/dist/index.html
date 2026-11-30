@@ -478,6 +478,84 @@
         padding: 0 var(--s-6) var(--s-12);
       }
 
+      /* Pagos (rediseño B, T5b) */
+      .pagos-acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .pagos-tarjetas {
+        margin-bottom: 22px;
+      }
+      .pagos-titulo h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 750;
+      }
+      .pagos-titulo p {
+        margin: 4px 0 0;
+        font-size: 0.8rem;
+        color: var(--ink-3);
+      }
+      .pagos-resto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .pagos-main {
+        flex: 999 1 560px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .pagos-main > .pagos-lista {
+        flex: 1 1 auto;
+      }
+      .pagos-side {
+        flex: 1 1 340px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .pagos-side > :last-child {
+        flex: 1 1 auto;
+      }
+      .pagos-side .logo-mark {
+        display: none;
+      }
+      #tab-pagos.is-detalle .pagos-cabecera,
+      #tab-pagos.is-detalle .pagos-tarjetas,
+      #tab-pagos.is-detalle .pagos-resto {
+        display: none;
+      }
+      .comp-filtros {
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--surface-2);
+      }
+      .comp-filtros button {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .comp-filtros button[aria-pressed='true'] {
+        background: var(--surface);
+        color: var(--ink);
+        font-weight: 750;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+
       /* Subnavegación del rediseño B: vistas dentro de la pestaña. */
       .subnav-wrap {
         display: flex;
@@ -6749,127 +6827,6 @@
         </section>
 
         <!-- VISTA 4: COMPROMISOS (LAYOUT FINTECH REF. 6 SIMÉTRICO Y COMPLETO) -->
-        <section class="tab-content" id="tab-compromisos" role="tabpanel">
-          <div class="wrap">
-            <div class="top-title" style="align-items: center; margin-bottom: 22px">
-              <div>
-                <h1>Compromisos</h1>
-                <p>Pagos fijos recurrentes, suscripciones y control de vencimientos.</p>
-              </div>
-              <button class="btn-submit" id="btn-nuevo-compromiso" type="button">
-                + Nuevo compromiso
-              </button>
-            </div>
-
-            <!-- FILA 1: TARJETAS SUPERIORES 2 COLUMNAS (SIMÉTRICAS) -->
-            <div class="grid-2col-ref6" style="margin-bottom: 22px">
-              <div class="left">
-                <!-- Anchor Card: Resumen de Compromisos Activos -->
-                <section
-                  class="anchor"
-                  style="
-                    min-height: 200px;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                  "
-                >
-                  <div>
-                    <p class="label">Total Compromisos Activos</p>
-                    <p class="val num" id="comp-kpi-total-monto">$ 0</p>
-                    <p class="meta" id="comp-kpi-sub">Carga mensual fija proyectada</p>
-                  </div>
-                  <div class="row" role="list">
-                    <div class="mini" role="listitem">
-                      <div class="k">Activos</div>
-                      <div class="v num" id="comp-kpi-activos">0</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Pausados</div>
-                      <div class="v num" id="comp-kpi-pausados" style="color: var(--ink-3)">0</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Pendientes hoy</div>
-                      <div class="v num" id="comp-kpi-alertas" style="color: #f59e0b">0</div>
-                    </div>
-                  </div>
-                  <div class="logo-mark">KITE COMP</div>
-                </section>
-              </div>
-
-              <div class="right">
-                <!-- Card de Vencimientos Inmediatos y Alertas -->
-                <section
-                  class="card"
-                  style="
-                    min-height: 200px;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                  "
-                >
-                  <div class="head">
-                    <div>
-                      <h2>Vencimientos y Alertas</h2>
-                      <span class="sub">Vencen hoy, atrasados o en los próximos 7 días</span>
-                    </div>
-                    <span
-                      class="dash-anchor-badge"
-                      id="comp-badge-urgente"
-                      style="
-                        display: none;
-                        color: #dc2626;
-                        background: rgba(220, 38, 38, 0.08);
-                        border: 1px solid rgba(220, 38, 38, 0.2);
-                      "
-                      >0 urgentes</span
-                    >
-                  </div>
-                  <div id="comp-vencimientos-panel" style="margin-top: 6px">
-                    <div id="comp-venc-atrasados" class="comp-group"></div>
-                    <div id="comp-venc-hoy" class="comp-group"></div>
-                    <div id="comp-venc-proximos" class="comp-group"></div>
-                    <div
-                      id="comp-venc-al-dia"
-                      style="
-                        padding: 14px 0;
-                        color: var(--ink-3);
-                        font-size: 0.88rem;
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                      "
-                    >
-                      <span
-                        style="
-                          display: inline-block;
-                          width: 8px;
-                          height: 8px;
-                          border-radius: 50%;
-                          background: #10b981;
-                        "
-                      ></span>
-                      Todos tus compromisos están al día. Sin pagos vencidos.
-                    </div>
-                  </div>
-                </section>
-              </div>
-            </div>
-
-            <!-- FILA 2: LISTADO COMPLETO DE COMPROMISOS (GRID REFINADO) -->
-            <section class="card" style="margin-top: 4px">
-              <div class="head">
-                <div>
-                  <h2>Mis Compromisos y Suscripciones</h2>
-                  <span class="sub">Administra montos, recurrencia, pausas o ediciones</span>
-                </div>
-              </div>
-              <div class="comp-cards-grid" id="comp-lista" style="margin-top: 14px">
-                <!-- JS: tarjetas de gestión refinadas -->
-              </div>
-            </section>
-          </div>
-        </section>
 
         <!-- VISTA 5: PLANIFICACIÓN (feature 003) -->
         <section class="tab-content" id="tab-planificacion" role="tabpanel">
@@ -7033,35 +6990,6 @@
                   <div id="plan-resumenes-tarjeta" style="margin-top: 6px"></div>
                 </section>
 
-                <!-- Gastos programados (feature 008) -->
-                <section class="card" id="card-gastos-programados">
-                  <div class="head">
-                    <div>
-                      <h2>
-                        Gastos programados<span
-                          class="compromiso-badge"
-                          id="gp-badge"
-                          style="display: none"
-                        ></span>
-                      </h2>
-                      <span class="sub">Compras futuras de una sola vez — solo como aviso</span>
-                    </div>
-                    <button
-                      class="btn-sm-action primary"
-                      id="btn-abrir-gp"
-                      type="button"
-                      style="flex-shrink: 0"
-                    >
-                      + Programar gasto
-                    </button>
-                  </div>
-                  <p class="panel-note" style="margin: 0 0 4px">
-                    No descuenta del «Libre de la quincena» ni del libre real hasta que generás el
-                    gasto.
-                  </p>
-                  <div id="gp-lista"></div>
-                  <p class="panel-note" id="gp-total" style="margin: 10px 0 0"></p>
-                </section>
 
                 <section class="card">
                   <div class="head">
@@ -7097,21 +7025,169 @@
           </div>
         </section>
 
-        <!-- VISTA 7: TARJETAS DE CRÉDITO (feature 009) -->
-        <section class="tab-content" id="tab-tarjetas" role="tabpanel">
+        <!-- PAGOS (rediseño B, T5b): tarjetas, compromisos y compras programadas en una página -->
+        <section class="tab-content" id="tab-pagos" role="tabpanel">
           <div class="wrap">
-            <div class="top-title">
+            <div class="top-title pagos-cabecera">
               <div>
-                <h1>Tarjetas de crédito</h1>
-                <p>El consumo con tarjeta no gasta tu quincena: lo que gasta es pagar el resumen.</p>
+                <h1>Pagos</h1>
+                <p>Tarjetas, compromisos y compras programadas. Acá se configuran; lo del día se paga desde Inicio.</p>
               </div>
-              <button class="btn-submit" id="btn-nueva-tarjeta" type="button">
-                + Nueva tarjeta
-              </button>
+              <div class="pagos-acciones">
+                <button class="btn-sm-action" id="btn-nueva-tarjeta" type="button">+ Tarjeta</button>
+                <button class="btn-sm-action" id="btn-pagos-nuevo-gp" type="button">+ Gasto programado</button>
+                <button class="btn-submit" id="btn-nuevo-compromiso" type="button">+ Compromiso</button>
+              </div>
             </div>
 
-            <div id="tarjetas-lista" class="comp-group"></div>
+            <section class="pagos-tarjetas" aria-label="Tarjetas de crédito">
+              <div class="pagos-titulo">
+                <h2>Tarjetas de crédito</h2>
+                <p>Comprar con tarjeta no gasta tu quincena: lo que gasta es pagar el resumen.</p>
+              </div>
+              <div id="tarjetas-lista" class="comp-group"></div>
+            </section>
             <div id="tarjeta-detalle" style="display: none"></div>
+
+            <div class="pagos-resto">
+              <div class="pagos-main">
+            <!-- FILA 2: LISTADO COMPLETO DE COMPROMISOS (GRID REFINADO) -->
+            <section class="card pagos-lista">
+              <div class="head" style="flex-wrap: wrap; gap: 10px">
+                <div>
+                  <h2>Compromisos</h2>
+                  <span class="sub">Montos, recurrencia, pausas o ediciones</span>
+                </div>
+                <div class="comp-filtros" id="comp-filtros" role="group" aria-label="Filtrar compromisos">
+                  <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+                  <button type="button" data-filtro="recurrentes" aria-pressed="false">Recurrentes</button>
+                  <button type="button" data-filtro="cuotas" aria-pressed="false">Cuotas</button>
+                  <button type="button" data-filtro="pausados" aria-pressed="false">Pausados<span id="comp-filtro-pausados"></span></button>
+                </div>
+              </div>
+              <div class="comp-cards-grid" id="comp-lista" style="margin-top: 14px">
+                <!-- JS: tarjetas de gestión refinadas -->
+              </div>
+            </section>
+              </div>
+              <aside class="pagos-side">
+                <!-- Anchor Card: Resumen de Compromisos Activos -->
+                <section
+                  class="anchor"
+                  style="
+                    min-height: 200px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                  "
+                >
+                  <div>
+                    <p class="label">Total Compromisos Activos</p>
+                    <p class="val num" id="comp-kpi-total-monto">$ 0</p>
+                    <p class="meta" id="comp-kpi-sub">Carga mensual fija proyectada</p>
+                  </div>
+                  <div class="row" role="list">
+                    <div class="mini" role="listitem">
+                      <div class="k">Activos</div>
+                      <div class="v num" id="comp-kpi-activos">0</div>
+                    </div>
+                    <div class="mini" role="listitem">
+                      <div class="k">Pausados</div>
+                      <div class="v num" id="comp-kpi-pausados" style="color: var(--ink-3)">0</div>
+                    </div>
+                    <div class="mini" role="listitem">
+                      <div class="k">Hoy</div>
+                      <div class="v num" id="comp-kpi-alertas">0</div>
+                    </div>
+                  </div>
+                  <div class="logo-mark">KITE COMP</div>
+                </section>
+                <!-- Card de Vencimientos Inmediatos y Alertas -->
+                <section
+                  class="card"
+                  style="
+                    min-height: 200px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                  "
+                >
+                  <div class="head">
+                    <div>
+                      <h2>Vencimientos y Alertas</h2>
+                      <span class="sub">Vencen hoy, atrasados o en los próximos 7 días</span>
+                    </div>
+                    <span
+                      class="dash-anchor-badge"
+                      id="comp-badge-urgente"
+                      style="
+                        display: none;
+                        color: #dc2626;
+                        background: rgba(220, 38, 38, 0.08);
+                        border: 1px solid rgba(220, 38, 38, 0.2);
+                      "
+                      >0 urgentes</span
+                    >
+                  </div>
+                  <div id="comp-vencimientos-panel" style="margin-top: 6px">
+                    <div id="comp-venc-atrasados" class="comp-group"></div>
+                    <div id="comp-venc-hoy" class="comp-group"></div>
+                    <div id="comp-venc-proximos" class="comp-group"></div>
+                    <div
+                      id="comp-venc-al-dia"
+                      style="
+                        padding: 14px 0;
+                        color: var(--ink-3);
+                        font-size: 0.88rem;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                      "
+                    >
+                      <span
+                        style="
+                          display: inline-block;
+                          width: 8px;
+                          height: 8px;
+                          border-radius: 50%;
+                          background: #10b981;
+                        "
+                      ></span>
+                      Todos tus compromisos están al día. Sin pagos vencidos.
+                    </div>
+                  </div>
+                </section>
+                <!-- Gastos programados (feature 008) -->
+                <section class="card" id="card-gastos-programados">
+                  <div class="head">
+                    <div>
+                      <h2>
+                        Gastos programados<span
+                          class="compromiso-badge"
+                          id="gp-badge"
+                          style="display: none"
+                        ></span>
+                      </h2>
+                      <span class="sub">Compras futuras de una sola vez — solo como aviso</span>
+                    </div>
+                    <button
+                      class="btn-sm-action primary"
+                      id="btn-abrir-gp"
+                      type="button"
+                      style="flex-shrink: 0"
+                    >
+                      + Programar gasto
+                    </button>
+                  </div>
+                  <p class="panel-note" style="margin: 0 0 4px">
+                    No descuenta del «Libre de la quincena» ni del libre real hasta que generás el
+                    gasto.
+                  </p>
+                  <div id="gp-lista"></div>
+                  <p class="panel-note" id="gp-total" style="margin: 10px 0 0"></p>
+                </section>
+              </aside>
+            </div>
           </div>
         </section>
       </main>
@@ -9352,18 +9428,23 @@
       const NAV_GRUPOS = {
         inicio: { vistas: ['dashboard', 'planificacion'], nombres: { dashboard: 'Resumen', planificacion: 'Planificar quincena' } },
         movimientos: { vistas: ['historial', 'resumen'], nombres: { historial: 'Lista', resumen: 'Análisis' } },
-        pagos: { vistas: ['tarjetas', 'compromisos'], nombres: { tarjetas: 'Tarjetas', compromisos: 'Compromisos' } },
+        pagos: { vistas: ['pagos'], nombres: { pagos: 'Pagos' } },
         metas: { vistas: ['metas'], nombres: { metas: 'Metas' } },
       };
       const navUltimaVista = {};
+      // Vistas que se fundieron en otra (T5b): navegar a ellas abre la nueva.
+      const NAV_ALIAS = { tarjetas: 'pagos', compromisos: 'pagos' };
       const NAV_CARGADORES = {
         dashboard: () => renderDashboard(),
         historial: () => cargarHistorial(),
         resumen: () => cargarResumen(),
-        compromisos: () => cargarCompromisos(),
+        pagos: () => {
+          abrirTarjetas();
+          cargarCompromisos();
+          cargarGastosProgramados();
+        },
         planificacion: () => abrirPlanificacion(),
         metas: () => cargarMetas(),
-        tarjetas: () => abrirTarjetas(),
       };
 
       function navGrupoDe(vista) {
@@ -9391,6 +9472,7 @@
       }
 
       function switchTab(tabId) {
+        tabId = NAV_ALIAS[tabId] || tabId;
         const grupo = NAV_GRUPOS[tabId] ? tabId : navGrupoDe(tabId);
         if (!grupo) return;
         const vista = NAV_GRUPOS[tabId]
@@ -10290,6 +10372,26 @@
         cont.innerHTML = `<div class="comp-group-title">${titulo}</div>${filas}`;
       }
 
+      let compFiltro = 'todos';
+      function compCumpleFiltro(c) {
+        const pausado = c.estado === 'pausado';
+        const enCuotas = c.duracion && c.duracion.cuotas !== undefined;
+        if (compFiltro === 'pausados') return pausado;
+        if (compFiltro === 'cuotas') return enCuotas && !pausado;
+        if (compFiltro === 'recurrentes') return !enCuotas && !pausado;
+        return true;
+      }
+      document.querySelectorAll('#comp-filtros [data-filtro]').forEach((b) => {
+        b.addEventListener('click', () => {
+          compFiltro = b.dataset.filtro;
+          document
+            .querySelectorAll('#comp-filtros [data-filtro]')
+            .forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          renderListaCompromisos();
+        });
+      });
+      $('btn-pagos-nuevo-gp').addEventListener('click', () => $('btn-abrir-gp').click());
+
       async function renderListaCompromisos() {
         let items;
         try {
@@ -10300,6 +10402,12 @@
           return;
         }
         const lista = $('comp-lista');
+
+        // Filtros del canvas (T5b). «Recurrentes» = sin cuotas y activos.
+        const pausadosCount = (Array.isArray(items) ? items : []).filter(
+          (i) => i.compromiso.estado === 'pausado',
+        ).length;
+        $('comp-filtro-pausados').textContent = pausadosCount ? ` · ${pausadosCount}` : '';
 
         // Calcular estadísticas para la tarjeta de resumen (KPIs)
         const listaArray = Array.isArray(items) ? items : [];
@@ -10324,7 +10432,12 @@
           return;
         }
 
-        const tarjetas = items
+        const visibles = items.filter((item) => compCumpleFiltro(item.compromiso));
+        if (!visibles.length) {
+          lista.innerHTML = `<p class="plan-empty-line" style="grid-column: 1 / -1">No hay compromisos en este filtro.</p>`;
+          return;
+        }
+        const tarjetas = visibles
           .map((item) => {
             const c = item.compromiso;
             const pausado = c.estado === 'pausado';
@@ -11559,6 +11672,7 @@
         detalleTarjetaId = null;
         detalleTarjetaActual = null;
         detalleResumenesCache = [];
+        $('tab-pagos').classList.remove('is-detalle');
         $('tarjeta-detalle').style.display = 'none';
         $('tarjeta-detalle').innerHTML = '';
         $('tarjetas-lista').style.display = '';
@@ -12246,6 +12360,7 @@
 
         cont.replaceChildren(raiz);
         cont.style.display = 'block';
+        $('tab-pagos').classList.add('is-detalle');
         $('tarjetas-lista').style.display = 'none';
         cont.querySelectorAll('[data-action]').forEach((btn) => {
           if (btn.dataset.wired) return;
