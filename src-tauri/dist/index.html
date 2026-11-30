@@ -580,6 +580,30 @@
         font-weight: 400;
       }
 
+      .inicio-meta-acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .inicio-meta-btn {
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 0;
+        background: #fff;
+        color: #111;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .inicio-meta-btn.is-ghost {
+        background: transparent;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
       /* Pagos (rediseño B, T5b) */
       .pagos-acciones {
         display: flex;
@@ -6508,14 +6532,7 @@
                 <div class="inicio-ritmo-v"><span class="num" id="dash-ritmo">$ 0</span><small> / día</small></div>
                 <p class="sub" id="dash-ritmo-nota"></p>
               </section>
-                <section
-                  class="dark-card"
-                  id="dash-meta-card"
-                  role="button"
-                  tabindex="0"
-                  onclick="switchTab('metas')"
-                  style="cursor: pointer"
-                >
+                <section class="dark-card" id="dash-meta-card" aria-label="Meta de ahorro">
                   <div>
                     <h3 id="dash-meta-title">Plan de ahorro · Meta activa</h3>
                     <p id="dash-meta-nombre">Cargando...</p>
@@ -6530,6 +6547,10 @@
                     >
                       Estado: al día
                     </p>
+                    <div class="inicio-meta-acciones">
+                      <button class="inicio-meta-btn" id="dash-meta-apartar" type="button">Apartar dinero</button>
+                      <button class="inicio-meta-btn is-ghost" id="dash-meta-ver" type="button">Ver metas</button>
+                    </div>
                   </div>
                   <div
                     class="ring"
@@ -9274,6 +9295,14 @@
         }
       }
 
+      // Meta del Inicio (canvas): «Apartar dinero» abre el apartado de la meta activa.
+      let dashMetaActiva = null;
+      $('dash-meta-apartar').addEventListener('click', () => {
+        if (dashMetaActiva) abrirModalApartado(dashMetaActiva.id, dashMetaActiva.nombre);
+        else switchTab('metas');
+      });
+      $('dash-meta-ver').addEventListener('click', () => switchTab('metas'));
+
       async function renderDashboard() {
         const hoy = new Date();
         const y = hoy.getFullYear();
@@ -9417,6 +9446,8 @@
         try {
           const metas = await invoke('list_metas');
           const activas = (metas || []).filter((m) => m.meta.estado === 'activa');
+          dashMetaActiva = activas.length ? activas[0].meta : null;
+          $('dash-meta-apartar').textContent = dashMetaActiva ? 'Apartar dinero' : 'Crear una meta';
           if (!activas.length) {
             $('dash-meta-nombre').textContent = 'Sin metas de ahorro activas';
             $('dash-meta-montos-wrap').style.display = 'none';
@@ -10286,6 +10317,7 @@
         } else if (e.key === 'Escape') {
           if (commandOpen) closeCommand();
           if ($('modal-ajustes').classList.contains('open')) cerrarAjustes();
+          if ($('modal-apartado').classList.contains('open')) cerrarModalApartado();
           if ($('modal-registro').classList.contains('open')) closeModalRegistro();
           if ($('modal-detalle-tx').classList.contains('open')) cerrarDetalleTx();
           if ($('modal-propuesta').classList.contains('open')) {
@@ -11692,6 +11724,8 @@
 
       // Al abrir la pestaña siempre se arranca desde la lista (refresco total).
       async function abrirTarjetas() {
+        // Si se salió de Pagos con un detalle abierto, la página vuelve completa.
+        $('tab-pagos').classList.remove('is-detalle');
         detalleTarjetaId = null;
         detalleTarjetaActual = null;
         detalleResumenesCache = [];
