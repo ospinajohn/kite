@@ -26,6 +26,43 @@ pub enum TarjetaError {
     InvalidCupo(String),
     #[error("Cargo fijo inválido: {0}")]
     InvalidCargoFijo(String),
+    #[error("Últimos 4 dígitos inválidos: {0}")]
+    InvalidUltimos4(String),
+    #[error("Color inválido: {0}")]
+    InvalidColor(String),
+}
+
+/// Color de la tarjeta en la billetera (rediseño B, S9): solo la paleta de
+/// Kite. Se guarda en minúsculas; por defecto «grafito».
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ColorTarjeta {
+    #[default]
+    Grafito,
+    Azul,
+    Porcelana,
+}
+
+impl ColorTarjeta {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ColorTarjeta::Grafito => "grafito",
+            ColorTarjeta::Azul => "azul",
+            ColorTarjeta::Porcelana => "porcelana",
+        }
+    }
+
+    /// Acepta mayúsculas y espacios alrededor; cualquier otro valor es error.
+    pub fn parse(valor: &str) -> Result<Self, TarjetaError> {
+        match valor.trim().to_lowercase().as_str() {
+            "grafito" => Ok(ColorTarjeta::Grafito),
+            "azul" => Ok(ColorTarjeta::Azul),
+            "porcelana" => Ok(ColorTarjeta::Porcelana),
+            _ => Err(TarjetaError::InvalidColor(
+                "Elegí grafito, azul o porcelana".into(),
+            )),
+        }
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -58,6 +95,10 @@ pub struct Tarjeta {
     pub activa: bool,
     pub creado_en: DateTime<Local>,
     pub actualizado_en: DateTime<Local>,
+    /// Últimos 4 dígitos del plástico, opcionales (S9): solo para reconocerla.
+    pub ultimos4: Option<String>,
+    /// Color en la billetera (S9).
+    pub color: ColorTarjeta,
 }
 
 /// Datos crudos de una tarjeta tal como viven en la base de datos.
@@ -69,6 +110,8 @@ pub struct TarjetaFila {
     pub dia_vencimiento: u8,
     pub cupo_centavos: Option<i64>,
     pub cargo_fijo_mensual_centavos: i64,
+    pub ultimos4: Option<String>,
+    pub color: ColorTarjeta,
     pub activa: bool,
     pub creado_en: DateTime<Local>,
     pub actualizado_en: DateTime<Local>,
@@ -102,6 +145,8 @@ impl Tarjeta {
             activa: true,
             creado_en: now,
             actualizado_en: now,
+            ultimos4: None,
+            color: ColorTarjeta::default(),
         })
     }
 
@@ -117,7 +162,38 @@ impl Tarjeta {
             activa: fila.activa,
             creado_en: fila.creado_en,
             actualizado_en: fila.actualizado_en,
+            ultimos4: fila.ultimos4,
+            color: fila.color,
         }
+    }
+
+    /// Cambia la apariencia (S9). `ultimos4`: `None` la conserva, vacío la
+    /// borra, si no deben ser exactamente 4 dígitos ASCII. `color`: `None` lo
+    /// conserva; si no, uno de la paleta.
+    pub fn con_apariencia(
+        self,
+        ultimos4: Option<&str>,
+        color: Option<&str>,
+    ) -> Result<Self, TarjetaError> {
+        let ultimos4 = match ultimos4.map(str::trim) {
+            None => self.ultimos4.clone(),
+            Some("") => None,
+            Some(d) if d.len() == 4 && d.bytes().all(|b| b.is_ascii_digit()) => Some(d.to_string()),
+            Some(_) => {
+                return Err(TarjetaError::InvalidUltimos4(
+                    "Deben ser exactamente 4 números".into(),
+                ))
+            }
+        };
+        let color = match color {
+            None => self.color,
+            Some(c) => ColorTarjeta::parse(c)?,
+        };
+        Ok(Self {
+            ultimos4,
+            color,
+            ..self
+        })
     }
 
     /// Edita nombre/días/cupo/cargo conservando id, estado y creación (US1.2).
@@ -147,6 +223,8 @@ impl Tarjeta {
             activa: self.activa,
             creado_en: self.creado_en,
             actualizado_en: Local::now(),
+            ultimos4: self.ultimos4.clone(),
+            color: self.color,
         })
     }
 

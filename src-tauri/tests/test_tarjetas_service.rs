@@ -382,6 +382,8 @@ fn alta_edicion_y_borrado_por_el_servicio() {
         5,
         Some(500_000_000),
         Some(50_000),
+        None,
+        None,
     )
     .unwrap();
     assert_eq!(v.nombre, "Visa");
@@ -391,7 +393,19 @@ fn alta_edicion_y_borrado_por_el_servicio() {
     assert_eq!(v.badge, 0);
 
     // Edición (US1.2): sin cupo el indicador desaparece.
-    let upd = editar_tarjeta(&tarjetas, hoy, v.id, "Visa Gold".into(), 15, 5, None, None).unwrap();
+    let upd = editar_tarjeta(
+        &tarjetas,
+        hoy,
+        v.id,
+        "Visa Gold".into(),
+        15,
+        5,
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
     assert_eq!(upd.nombre, "Visa Gold");
     assert_eq!(upd.cupo_disponible_centavos, None);
     assert_eq!(upd.cargo_fijo_mensual_centavos, 0);
@@ -575,7 +589,7 @@ fn cambiar_el_dia_de_corte_rechazado_si_hay_resumenes_pagados() {
     let (_movements, tarjetas) = storages(&db);
     let hoy = d(2026, 9, 27);
 
-    let t = alta_tarjeta(&tarjetas, hoy, "Visa".into(), 15, 5, None, None).unwrap();
+    let t = alta_tarjeta(&tarjetas, hoy, "Visa".into(), 15, 5, None, None, None, None).unwrap();
     // Compra del 20-09 con corte 15: la primera cuota cae en 2026-10.
     alta_consumo(
         &tarjetas,
@@ -590,9 +604,33 @@ fn cambiar_el_dia_de_corte_rechazado_si_hay_resumenes_pagados() {
     .unwrap();
 
     // Antes de pagar nada, cambiar el corte es legítimo (corrige un error de carga).
-    let sin_pagos = editar_tarjeta(&tarjetas, hoy, t.id, "Visa".into(), 20, 5, None, None).unwrap();
+    let sin_pagos = editar_tarjeta(
+        &tarjetas,
+        hoy,
+        t.id,
+        "Visa".into(),
+        20,
+        5,
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
     assert_eq!(sin_pagos.dia_corte, 20);
-    editar_tarjeta(&tarjetas, hoy, t.id, "Visa".into(), 15, 5, None, None).unwrap();
+    editar_tarjeta(
+        &tarjetas,
+        hoy,
+        t.id,
+        "Visa".into(),
+        15,
+        5,
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
 
     // Con el resumen 2026-10 pagado, mover el corte se rechaza.
     let hoy_pago = d(2026, 10, 20);
@@ -600,7 +638,18 @@ fn cambiar_el_dia_de_corte_rechazado_si_hay_resumenes_pagados() {
     let pagos_antes = tarjetas.pagos_de_tarjeta(t.id).unwrap().len();
     let consumos_antes = tarjetas.list_consumos(t.id).unwrap().len();
 
-    let rechazo = editar_tarjeta(&tarjetas, hoy_pago, t.id, "Visa".into(), 25, 5, None, None);
+    let rechazo = editar_tarjeta(
+        &tarjetas,
+        hoy_pago,
+        t.id,
+        "Visa".into(),
+        25,
+        5,
+        None,
+        None,
+        None,
+        None,
+    );
     let msg = rechazo
         .err()
         .map(|e| e.to_string())
@@ -627,6 +676,8 @@ fn cambiar_el_dia_de_corte_rechazado_si_hay_resumenes_pagados() {
         10,
         Some(300_000_000),
         Some(0),
+        None,
+        None,
     )
     .unwrap();
     assert_eq!(permitido.nombre, "Visa Gold");

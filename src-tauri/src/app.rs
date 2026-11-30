@@ -958,6 +958,7 @@ fn parse_fecha_tarjeta(s: &str) -> Result<NaiveDate, String> {
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn add_tarjeta(
     state: tauri::State<'_, AppState>,
     nombre: String,
@@ -965,6 +966,8 @@ pub async fn add_tarjeta(
     dia_vencimiento: u32,
     cupo_centavos: Option<i64>,
     cargo_fijo_mensual_centavos: Option<i64>,
+    ultimos4: Option<String>,
+    color: Option<String>,
 ) -> Result<crate::tarjetas::TarjetaVista, String> {
     let hoy = chrono::Local::now().date_naive();
     crate::tarjetas::alta_tarjeta(
@@ -975,11 +978,14 @@ pub async fn add_tarjeta(
         dia_vencimiento,
         cupo_centavos,
         cargo_fijo_mensual_centavos,
+        ultimos4,
+        color,
     )
     .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn update_tarjeta(
     state: tauri::State<'_, AppState>,
     id: String,
@@ -988,6 +994,8 @@ pub async fn update_tarjeta(
     dia_vencimiento: u32,
     cupo_centavos: Option<i64>,
     cargo_fijo_mensual_centavos: Option<i64>,
+    ultimos4: Option<String>,
+    color: Option<String>,
 ) -> Result<crate::tarjetas::TarjetaVista, String> {
     let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
     let hoy = chrono::Local::now().date_naive();
@@ -1000,6 +1008,8 @@ pub async fn update_tarjeta(
         dia_vencimiento,
         cupo_centavos,
         cargo_fijo_mensual_centavos,
+        ultimos4,
+        color,
     )
     .map_err(|e| e.to_string())
 }

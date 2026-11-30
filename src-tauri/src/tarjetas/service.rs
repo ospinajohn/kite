@@ -7,7 +7,8 @@
 use crate::models::tarjeta::{calcular_resumen, EstadoResumen};
 use crate::models::{
     cupo_disponible_centavos, cupo_usado_centavos, periodo_de_consumo, periodo_siguiente,
-    ConsumoTarjeta, Movement, PagoResumen, Resumen, Tarjeta, VENTANA_RECORDATORIO_DIAS,
+    ColorTarjeta, ConsumoTarjeta, Movement, PagoResumen, Resumen, Tarjeta,
+    VENTANA_RECORDATORIO_DIAS,
 };
 use crate::tarjetas::port::{TarjetasError, TarjetasPort};
 use chrono::NaiveDate;
@@ -158,6 +159,9 @@ pub struct TarjetaVista {
     pub cupo_centavos: Option<i64>,
     pub cargo_fijo_mensual_centavos: i64,
     pub activa: bool,
+    /// Apariencia en la billetera (rediseño B, S9).
+    pub ultimos4: Option<String>,
+    pub color: ColorTarjeta,
     pub cupo_usado_centavos: i64,
     pub cupo_disponible_centavos: Option<i64>,
     /// Total del resumen del período abierto (lo que llevo, US3.1).
@@ -293,6 +297,8 @@ pub fn tarjeta_vista(
         cupo_centavos: tarjeta.cupo_centavos,
         cargo_fijo_mensual_centavos: tarjeta.cargo_fijo_mensual_centavos,
         activa: tarjeta.activa,
+        ultimos4: tarjeta.ultimos4.clone(),
+        color: tarjeta.color,
         cupo_usado_centavos: cupo_usado,
         cupo_disponible_centavos: cupo_disponible_centavos(tarjeta.cupo_centavos, cupo_usado),
         resumen_abierto_total_centavos: resumen_abierto.total_centavos,
@@ -341,7 +347,8 @@ pub fn historico_tarjeta(
     })
 }
 
-/// FR-T01/US1: alta de tarjeta con validación de dominio.
+/// FR-T01/US1: alta de tarjeta con validación de dominio. `ultimos4` y
+/// `color` (S9) son opcionales: sin ellos queda grafito y sin dígitos.
 #[allow(clippy::too_many_arguments)]
 pub fn alta_tarjeta(
     tarjetas: &dyn TarjetasPort,
@@ -351,6 +358,8 @@ pub fn alta_tarjeta(
     dia_vencimiento: u32,
     cupo_centavos: Option<i64>,
     cargo_fijo_mensual_centavos: Option<i64>,
+    ultimos4: Option<String>,
+    color: Option<String>,
 ) -> Result<TarjetaVista, Box<dyn std::error::Error>> {
     let tarjeta = Tarjeta::new(
         nombre,
@@ -358,7 +367,8 @@ pub fn alta_tarjeta(
         dia_vencimiento,
         cupo_centavos,
         cargo_fijo_mensual_centavos,
-    )?;
+    )?
+    .con_apariencia(ultimos4.as_deref(), color.as_deref())?;
     let saved = tarjetas.save_tarjeta(tarjeta)?;
     let consumos = tarjetas.list_consumos(saved.id)?;
     let pagos = tarjetas.pagos_de_tarjeta(saved.id)?;
@@ -366,6 +376,7 @@ pub fn alta_tarjeta(
 }
 
 /// US1.2: edición de tarjeta; los resúmenes se recalculan solos al derivarse.
+/// `ultimos4`/`color` en `None` conservan la apariencia actual (S9).
 #[allow(clippy::too_many_arguments)]
 pub fn editar_tarjeta(
     tarjetas: &dyn TarjetasPort,
@@ -376,6 +387,8 @@ pub fn editar_tarjeta(
     dia_vencimiento: u32,
     cupo_centavos: Option<i64>,
     cargo_fijo_mensual_centavos: Option<i64>,
+    ultimos4: Option<String>,
+    color: Option<String>,
 ) -> Result<TarjetaVista, Box<dyn std::error::Error>> {
     let actual = tarjetas
         .get_tarjeta(id)?
@@ -392,13 +405,15 @@ pub fn editar_tarjeta(
         )
         .into());
     }
-    let actualizado = actual.update(
-        nombre,
-        dia_corte,
-        dia_vencimiento,
-        cupo_centavos,
-        cargo_fijo_mensual_centavos,
-    )?;
+    let actualizado = actual
+        .update(
+            nombre,
+            dia_corte,
+            dia_vencimiento,
+            cupo_centavos,
+            cargo_fijo_mensual_centavos,
+        )?
+        .con_apariencia(ultimos4.as_deref(), color.as_deref())?;
     let saved = tarjetas.update_tarjeta(actualizado)?;
     let consumos = tarjetas.list_consumos(saved.id)?;
     let pagos = tarjetas.pagos_de_tarjeta(saved.id)?;

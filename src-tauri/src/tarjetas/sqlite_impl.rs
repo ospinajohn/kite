@@ -1,6 +1,6 @@
 use crate::models::tarjeta::{
-    calcular_resumen, periodo_anterior, periodo_de_consumo, ConsumoTarjeta, ConsumoTarjetaFila,
-    PagoResumen, Tarjeta, TarjetaFila,
+    calcular_resumen, periodo_anterior, periodo_de_consumo, ColorTarjeta, ConsumoTarjeta,
+    ConsumoTarjetaFila, PagoResumen, Tarjeta, TarjetaFila,
 };
 use crate::models::{Movement, MovementOrigin, MovementType};
 use crate::tarjetas::port::{ConfirmacionPagoResumen, TarjetasError, TarjetasPort};
@@ -24,8 +24,9 @@ impl SqliteTarjetasStorage {
         })
     }
 
-    /// Replica el DDL de migrations/006_tarjetas.sql (igual que en gastos
-    /// programados: las migraciones no se aplican solas en runtime).
+    /// Replica el DDL de migrations/006_tarjetas.sql y 007 (igual que en gastos
+    /// programados: las migraciones no se aplican solas en runtime). Una
+    /// instalación nueva ya nace con `ultimos4` y `color`.
     fn init_schema(&self) -> Result<(), TarjetasError> {
         let conn = self.conn.lock().unwrap();
         conn.execute_batch(
@@ -39,7 +40,9 @@ impl SqliteTarjetasStorage {
                 cargo_fijo_mensual_centavos INTEGER NOT NULL DEFAULT 0 CHECK(cargo_fijo_mensual_centavos >= 0),
                 activa INTEGER NOT NULL DEFAULT 1,
                 creado_en TEXT NOT NULL,
-                actualizado_en TEXT NOT NULL
+                actualizado_en TEXT NOT NULL,
+                ultimos4 TEXT CHECK(ultimos4 IS NULL OR (length(ultimos4) = 4 AND ultimos4 GLOB '[0-9][0-9][0-9][0-9]')),
+                color TEXT NOT NULL DEFAULT 'grafito' CHECK(color IN ('grafito', 'azul', 'porcelana'))
             );
             CREATE TABLE IF NOT EXISTS tarjeta_consumos (
                 id TEXT PRIMARY KEY,
@@ -154,6 +157,9 @@ fn row_to_tarjeta_impl(row: &rusqlite::Row) -> Result<Tarjeta, TarjetasError> {
             .map_err(|_| TarjetasError::Integrity("día de vencimiento fuera de rango".into()))?,
         cupo_centavos: row.get("cupo_centavos")?,
         cargo_fijo_mensual_centavos: row.get("cargo_fijo_mensual_centavos")?,
+        ultimos4: row.get("ultimos4")?,
+        color: ColorTarjeta::parse(&row.get::<_, String>("color")?)
+            .map_err(|_| TarjetasError::Integrity("color de tarjeta desconocido".into()))?,
         activa: activa != 0,
         creado_en: parse_timestamp(&row.get::<_, String>("creado_en")?)?,
         actualizado_en: parse_timestamp(&row.get::<_, String>("actualizado_en")?)?,
@@ -197,8 +203,9 @@ impl TarjetasPort for SqliteTarjetasStorage {
             r#"
             INSERT INTO tarjetas (
                 id, nombre, dia_corte, dia_vencimiento, cupo_centavos,
-                cargo_fijo_mensual_centavos, activa, creado_en, actualizado_en
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                cargo_fijo_mensual_centavos, activa, creado_en, actualizado_en,
+                ultimos4, color
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
             "#,
             params![
                 tarjeta.id.to_string(),
@@ -210,6 +217,8 @@ impl TarjetasPort for SqliteTarjetasStorage {
                 i64::from(tarjeta.activa),
                 tarjeta.creado_en.to_rfc3339(),
                 tarjeta.actualizado_en.to_rfc3339(),
+                tarjeta.ultimos4,
+                tarjeta.color.as_str(),
             ],
         )
         .map_err(|e| match e {
@@ -231,7 +240,8 @@ impl TarjetasPort for SqliteTarjetasStorage {
             r#"
             UPDATE tarjetas SET
                 nombre = ?2, dia_corte = ?3, dia_vencimiento = ?4, cupo_centavos = ?5,
-                cargo_fijo_mensual_centavos = ?6, activa = ?7, actualizado_en = ?8
+                cargo_fijo_mensual_centavos = ?6, activa = ?7, actualizado_en = ?8,
+                ultimos4 = ?9, color = ?10
             WHERE id = ?1
             "#,
             params![
@@ -243,6 +253,8 @@ impl TarjetasPort for SqliteTarjetasStorage {
                 tarjeta.cargo_fijo_mensual_centavos,
                 i64::from(tarjeta.activa),
                 tarjeta.actualizado_en.to_rfc3339(),
+                tarjeta.ultimos4,
+                tarjeta.color.as_str(),
             ],
         )?;
         if affected == 0 {
@@ -551,11 +563,36 @@ impl TarjetasPort for SqliteTarjetasStorage {
 
     fn migrate(&self) -> Result<(), TarjetasError> {
         self.init_schema()?;
-        let conn = self.conn.lock().unwrap();
-        let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        if version < 6 {
-            conn.execute("PRAGMA user_version = 6", [])?;
+        let mut conn = self.conn.lock().unwrap();
+        // 007 (rediseño B, S9): una base 006 no tiene `ultimos4` ni `color`.
+        // ADD COLUMN no es idempotente, así que se decide por la existencia
+        // de cada columna (una instalación nueva ya las trae del CREATE).
+        let tx = conn.transaction()?;
+        let tiene = |col: &str| -> Result<bool, rusqlite::Error> {
+            tx.query_row(
+                "SELECT COUNT(*) FROM pragma_table_info('tarjetas') WHERE name = ?1",
+                [col],
+                |row| row.get::<_, i64>(0),
+            )
+            .map(|n| n > 0)
+        };
+        if !tiene("ultimos4")? {
+            tx.execute_batch(
+                "ALTER TABLE tarjetas ADD COLUMN ultimos4 TEXT \
+                 CHECK(ultimos4 IS NULL OR (length(ultimos4) = 4 AND ultimos4 GLOB '[0-9][0-9][0-9][0-9]'));",
+            )?;
         }
+        if !tiene("color")? {
+            tx.execute_batch(
+                "ALTER TABLE tarjetas ADD COLUMN color TEXT NOT NULL DEFAULT 'grafito' \
+                 CHECK(color IN ('grafito', 'azul', 'porcelana'));",
+            )?;
+        }
+        let version: i64 = tx.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if version < 7 {
+            tx.execute("PRAGMA user_version = 7", [])?;
+        }
+        tx.commit()?;
         Ok(())
     }
 }
