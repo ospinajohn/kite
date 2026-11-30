@@ -28,7 +28,10 @@ Rama: `experimento/ui-ux`. Entrega por etapas (una entrega por etapa). Tests: `c
 - T2 [S3-S5, S9] Etapa 2: Pagos con billetera (en la pestaña Tarjetas actual hasta la fusión de la etapa 5), con últimos 4 dígitos y color por tarjeta (migración 007). Ruta: inline. RED: `test_migration_007` y `test_tarjetas_apariencia` no compilaban (faltaban `ColorTarjeta`, `con_apariencia`, parámetros); GREEN: 4 + 7. Risk: item 1 (migración de datos guardados). Verificador independiente: S3, S4, S5 y S9 cumplen, sin bloqueantes; 6 probes sumados como `test_migration_007_probes.rs`. Commits `57371fc` (datos) y `3161439` (billetera). Hecho.
 - T3 [S3,S4,S6] Etapa 3: detalle de tarjeta (resumen principal + «Si pagás menos» visible, misma altura; abierto, compras, historial y cupo alineados). Ruta: inline, en worktree aislado mientras corría el verificador de T2. Verificación manual con mock: alineación medida (fila 1 y columnas), pago parcial envía una sola llamada, claro/oscuro. Risk: item 6 (UI sin runner). Commit `60e12f5`. Hecho.
 - T4 [S3,S7] Etapa 4: registro con tarjeta. Pendiente.
-- T5 [S3,S4,S8] Etapa 5: fusión de pestañas. Pendiente.
+- T5 [S3,S4,S8] Etapa 5: fusión de pestañas, adelantada antes de T4 (L16). Entregas:
+  - T5a: navegación: isla de 4 pestañas + ⚙ Ajustes (día de corte); Movimientos (Lista | Análisis), Pagos (billetera, compromisos, programados) e Inicio (Dashboard + planificación) agrupando las secciones actuales; las llamadas que navegan a pestañas viejas se redirigen. Pendiente.
+  - T5b: Pagos unificado del canvas (billetera, compromisos con filtros, carga fija, programados). Pendiente.
+  - T5c: Inicio del canvas (navegación de quincena, «Para hoy», «Ritmo sugerido», meta). Pendiente.
 
 ## Log
 
@@ -47,3 +50,4 @@ Rama: `experimento/ui-ux`. Entrega por etapas (una entrega por etapa). Tests: `c
 - L13 (T2, verificación independiente): `cargo test --workspace` 283 ok; clippy limpio. Probes sobre bases reales: (a) base 6 con tarjetas, consumos y pagos → sin cambios en los datos, grafito y sin dígitos, versión 7; (b) dos conexiones y tres corridas; (c) base ya en 7 sin cambios; (d) migración cortada a la mitad se completa; (e) a versión 7 ningún otro módulo repite su migración. Dominio: rechaza dígitos no ASCII, espacios internos y más/menos de 4. UI: nombre con HTML se muestra como texto. Notas aplicadas: foco con `var(--blue)` y conteo de resúmenes impagos en la pastilla. Notas no aplicadas: puntos de 8 px (chicos para el tacto), selección por índice al borrar, foco perdido tras re-render.
 - L14 (2026-11-29): el usuario omitió otra vez la revisión del rango amplio desde `e419f77` (ahora con etapas 1 y 2): «Omitir esta vez».
 - L15 (T2+T3): `review assess` desde `5a15712` → riesgo alto, revisión indicada (13 archivos, 2.648 líneas; lentes risk, reliability, readability). El usuario eligió «Omitir esta vez» (declined, solo ese candidato).
+- L16 (2026-11-30): «pero lo demas de la visual no se aplico o si ? por ejemeplo en los mokup que me mostrasten en el canvan tenia menos pestañas. eso se agregara o para que etapa queda». Elección: «Pestañas primero (Recomendado)»: la etapa 5 va antes que la 4.
