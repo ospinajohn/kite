@@ -8464,6 +8464,10 @@
           if (plan) {
             const libreReal = Number(plan.libre_real_centavos) || 0;
             const libreQuincena = Number(plan.libre_quincena_centavos) || 0;
+            // Contrato mixto a propósito: PlanQuincena sale en snake_case, salvo
+            // `resumenesTarjeta` (serde rename, service.rs:149) y sus ítems en
+            // camelCase (`totalCentavos`, service.rs:121). Lo fija el test
+            // test_tarjetas_planificacion.rs:176-184.
             const atrasados =
               (plan.atrasados || []).reduce((a, p) => a + (Number(p.monto_centavos) || 0), 0) +
               (plan.resumenesTarjeta || [])
