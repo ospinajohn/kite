@@ -215,6 +215,7 @@ fn main() {
             kite::app::get_vencimientos,
             kite::app::confirmar_pago_compromiso,
             kite::app::get_planificacion,
+            kite::app::get_linea_quincena,
             kite::app::set_dia_corte,
             kite::app::get_dia_corte,
             kite::app::simular_impacto_deuda,

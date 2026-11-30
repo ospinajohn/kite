@@ -563,22 +563,7 @@ pub async fn get_planificacion(
         .map(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d"))
         .transpose()
         .map_err(|_| "Fecha inválida: se esperaba el formato YYYY-MM-DD".to_string())?;
-    let corte = match state.config().get("dia_corte").map_err(|e| e.to_string())? {
-        Some(valor) => valor
-            .parse::<u32>()
-            .map_err(|_| format!("El día de corte configurado no es válido: {valor}"))?,
-        None => 15,
-    };
-    // 009/FR-T08: se pasa el puerto de tarjetas para que los resúmenes
-    // cerrados impagos resten del libre en la quincena de su vencimiento.
-    let plan = crate::planificacion::service::plan_de_estado_con_tarjetas(
-        state.storage().as_ref(),
-        state.compromisos().as_ref(),
-        Some(state.tarjetas().as_ref()),
-        corte,
-        referencia,
-    )
-    .map_err(|e| e.to_string())?;
+    let plan = plan_con_tarjetas(&state, referencia)?;
     if let Some(hasta) = hasta {
         if hasta != plan.rango.hasta {
             return Err(
@@ -588,6 +573,56 @@ pub async fn get_planificacion(
         }
     }
     Ok(plan)
+}
+
+/// Plan de la quincena que contiene `referencia` (o hoy) con el día de corte
+/// configurado (15 por defecto) y los resúmenes de tarjeta (009/FR-T08: los
+/// cerrados impagos restan del libre en la quincena de su vencimiento).
+fn plan_con_tarjetas(
+    state: &tauri::State<'_, AppState>,
+    referencia: Option<NaiveDate>,
+) -> Result<crate::planificacion::PlanQuincena, String> {
+    let corte = match state.config().get("dia_corte").map_err(|e| e.to_string())? {
+        Some(valor) => valor
+            .parse::<u32>()
+            .map_err(|_| format!("El día de corte configurado no es válido: {valor}"))?,
+        None => 15,
+    };
+    crate::planificacion::service::plan_de_estado_con_tarjetas(
+        state.storage().as_ref(),
+        state.compromisos().as_ref(),
+        Some(state.tarjetas().as_ref()),
+        corte,
+        referencia,
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// Línea de la quincena actual para la gráfica del Dashboard (rediseño B,
+/// etapa 1): saldo día por día desde hoy, que termina en el «Libre real», y
+/// una serie alternativa que además cuenta los gastos programados pendientes.
+#[tauri::command]
+pub async fn get_linea_quincena(
+    state: tauri::State<'_, AppState>,
+) -> Result<crate::planificacion::LineaQuincena, String> {
+    let hoy = chrono::Local::now().date_naive();
+    let plan = plan_con_tarjetas(&state, None)?;
+    let programados: Vec<crate::planificacion::ProgramadoPendiente> = state
+        .gastos_programados()
+        .list_pendientes()
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .map(|g| crate::planificacion::ProgramadoPendiente {
+            concepto: g.concepto,
+            monto_centavos: g.monto_centavos,
+            fecha: g.fecha,
+        })
+        .collect();
+    Ok(crate::planificacion::linea_quincena(
+        &plan,
+        &programados,
+        hoy,
+    ))
 }
 
 /// Valida el día de corte (1..=28, FR-P01/FR-P07). Extraída del comando para

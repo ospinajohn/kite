@@ -3079,7 +3079,20 @@
         display: grid;
         grid-template-columns: 1.15fr 1fr;
         gap: 18px;
-        align-items: start;
+        align-items: stretch;
+      }
+
+      /* Las dos columnas terminan a la misma altura: la última tarjeta de
+         cada una ocupa el espacio que sobra (rediseño B, S4). */
+      #tab-dashboard .main > .left,
+      #tab-dashboard .main > .right {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      #tab-dashboard .main > .left > :last-child,
+      #tab-dashboard .main > .right > :last-child {
+        flex: 1 1 auto;
       }
 
       /* Altura equilibrada entre la tarjeta ancla izquierda y la tarjeta de gráfico derecha */
@@ -3169,6 +3182,371 @@
       .dash-chart-point:hover {
         r: 7 !important;
         stroke-width: 3.5 !important;
+      }
+
+      /* ==========================================================================
+     LÍNEA DE LA QUINCENA (REDISEÑO B, ETAPA 1)
+     Saldo proyectado día por día; vista alternativa «A dónde va la plata».
+     El bloque es oscuro en ambos temas, como el ancla.
+     ========================================================================== */
+      .dash-linea {
+        background: linear-gradient(145deg, #2b2b2b 0%, #1a1a1a 100%);
+        color: #fff;
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      .dash-linea [hidden] {
+        display: none !important;
+      }
+      :root[data-theme='dark'] .dash-linea {
+        background: linear-gradient(145deg, #1a1a1a 0%, #0e0e0e 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .dl-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+      }
+      .dl-headline {
+        margin: 0;
+        max-width: 620px;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #e5e7eb;
+      }
+      .dl-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dl-seg {
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .dl-seg button,
+      .dl-toggle {
+        min-height: 36px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .dl-seg button[aria-pressed='true'] {
+        background: #fff;
+        color: #111;
+      }
+      .dl-toggle {
+        min-height: 44px;
+        border: 1px dashed rgba(255, 255, 255, 0.45);
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .dl-toggle[aria-pressed='true'] {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .dl-check {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #fff;
+        border-radius: 5px;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        line-height: 1;
+      }
+      .dl-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .dl-readout {
+        flex: 0 0 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 16px 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-sizing: border-box;
+      }
+      .dl-k {
+        font-size: 0.75rem;
+        color: #d1d5db;
+      }
+      .dl-date {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #d1d5db;
+        margin-bottom: 6px;
+      }
+      .dl-value {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .dl-sep {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.12);
+        margin: 10px 0 4px;
+      }
+      .dl-event {
+        font-size: 0.875rem;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+      .dl-amount {
+        font-size: 0.875rem;
+        font-weight: 800;
+        color: #fca5a5;
+      }
+      .dl-hint {
+        margin-top: auto;
+        padding-top: 12px;
+        font-size: 0.7rem;
+        color: #d1d5db;
+      }
+      .dl-chart {
+        flex: 1 1 520px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .dl-plot {
+        position: relative;
+        height: 240px;
+      }
+      .dl-plot svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .dl-ylabel {
+        position: absolute;
+        right: 4px;
+        font-size: 11px;
+        color: #9ca3af;
+        transform: translateY(-100%);
+        pointer-events: none;
+      }
+      .dl-label {
+        position: absolute;
+        padding: 3px 7px;
+        border-radius: 7px;
+        background: rgba(17, 17, 17, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: pre;
+        pointer-events: none;
+        transform: translateX(-4px);
+        transition: opacity 0.2s ease;
+      }
+      .dl-label.is-alt {
+        border-style: dashed;
+        color: #e5e7eb;
+      }
+      .dl-cross {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        border-left: 1px dashed rgba(255, 255, 255, 0.6);
+        pointer-events: none;
+        transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .dl-dot {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #1a1a1a;
+        border: 3px solid #60a5fa;
+        box-sizing: border-box;
+        pointer-events: none;
+        transition:
+          left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+          top 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .dl-dot.is-alt {
+        width: 12px;
+        height: 12px;
+        border: 2px dashed #a1a1aa;
+      }
+      .dl-hits {
+        position: absolute;
+        inset: 0;
+        display: grid;
+      }
+      .dl-hits button {
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: crosshair;
+      }
+      .dl-hits button[aria-pressed='true'] {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .dl-hits button:focus-visible {
+        outline: 2px solid #60a5fa;
+        outline-offset: -2px;
+      }
+      .dl-days {
+        display: grid;
+        text-align: center;
+        line-height: 1.25;
+      }
+      .dl-days .wd {
+        font-size: 10px;
+        font-weight: 700;
+        color: #9ca3af;
+      }
+      .dl-days .n {
+        font-size: 12px;
+        font-weight: 600;
+        color: #9ca3af;
+      }
+      .dl-days .is-sel .n,
+      .dl-days .is-hoy .n {
+        font-weight: 800;
+      }
+      .dl-days .is-sel .n {
+        color: #fff;
+      }
+      .dl-reparto {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .dl-bar,
+      .dl-bar-labels {
+        display: flex;
+        gap: 2px;
+      }
+      .dl-bar {
+        height: 56px;
+      }
+      .dl-bar button {
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: filter 0.2s ease;
+      }
+      .dl-bar button:first-child {
+        border-radius: 10px 4px 4px 10px;
+      }
+      .dl-bar button:last-child {
+        border-radius: 4px 10px 10px 4px;
+      }
+      .dl-bar button:only-child {
+        border-radius: 10px;
+      }
+      .dl-bar button:hover {
+        filter: brightness(1.15);
+      }
+      .dl-bar button[aria-pressed='true'] {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      .dl-bar-labels > div {
+        min-width: 0;
+        overflow: hidden;
+      }
+      .dl-bar-labels .k {
+        font-size: 11px;
+        color: #d1d5db;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dl-bar-labels .v {
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .dl-detail {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 0.82rem;
+        color: #d1d5db;
+      }
+      .dl-detail strong {
+        color: #fff;
+        font-size: 0.875rem;
+      }
+      .dl-table {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 14px;
+      }
+      .dl-table summary {
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #d1d5db;
+      }
+      .dl-table table {
+        width: 100%;
+        margin-top: 10px;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      .dl-table th,
+      .dl-table td {
+        padding: 5px 8px 5px 0;
+        text-align: left;
+      }
+      .dl-table th {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        font-weight: 700;
+      }
+      .dl-table .num {
+        text-align: right;
+        font-weight: 700;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dl-cross,
+        .dl-dot,
+        .dl-label,
+        .dl-bar button {
+          transition: none;
+        }
       }
 
       /* ==========================================================================
@@ -5122,6 +5500,72 @@
               </div>
             </div>
 
+            <!-- Línea de la quincena (rediseño B, etapa 1): la llena renderLineaQuincena() -->
+            <section class="dash-linea" id="dash-linea" aria-label="Tu quincena día a día">
+              <div class="dl-head">
+                <p class="dl-headline" id="dl-headline" aria-live="polite">Calculando tu quincena…</p>
+                <div class="dl-actions">
+                  <div class="dl-seg" role="group" aria-label="Vista">
+                    <button type="button" id="dl-v-dia" aria-pressed="true">Día a día</button>
+                    <button type="button" id="dl-v-reparto" aria-pressed="false">
+                      A dónde va la plata
+                    </button>
+                  </div>
+                  <button type="button" class="dl-toggle" id="dl-prog" aria-pressed="false" hidden>
+                    <span class="dl-check" aria-hidden="true"></span>
+                    <span id="dl-prog-label">Contar programados</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="dl-body" id="dl-view-dia">
+                <div class="dl-readout" aria-live="polite">
+                  <div class="dl-date" id="dl-r-date">—</div>
+                  <div class="dl-k">Te quedarían</div>
+                  <div class="dl-value" id="dl-r-value">$ 0</div>
+                  <div class="dl-sep"></div>
+                  <div class="dl-k">Ese día</div>
+                  <div class="dl-event" id="dl-r-event">Sin pagos</div>
+                  <div class="dl-amount" id="dl-r-amount"></div>
+                  <div class="dl-hint">Pasá el mouse o tocá un día.</div>
+                </div>
+                <div class="dl-chart">
+                  <div class="dl-plot" id="dl-plot">
+                    <svg id="dl-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img"></svg>
+                    <div id="dl-ylabels"></div>
+                    <div id="dl-labels"></div>
+                    <span class="dl-cross" id="dl-cross" aria-hidden="true"></span>
+                    <span class="dl-dot is-alt" id="dl-dot-alt" aria-hidden="true" hidden></span>
+                    <span class="dl-dot" id="dl-dot" aria-hidden="true"></span>
+                    <div class="dl-hits" id="dl-hits"></div>
+                  </div>
+                  <div class="dl-days" id="dl-days"></div>
+                </div>
+              </div>
+
+              <div class="dl-reparto" id="dl-view-reparto" hidden>
+                <div class="dl-k" id="dl-bar-title">De tus ingresos de esta quincena</div>
+                <div class="dl-bar" id="dl-bar" role="group" aria-label="Reparto de los ingresos"></div>
+                <div class="dl-bar-labels" id="dl-bar-labels" aria-hidden="true"></div>
+                <div class="dl-detail" id="dl-detail" aria-live="polite"></div>
+              </div>
+
+              <details class="dl-table">
+                <summary>Ver como tabla</summary>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Día</th>
+                      <th scope="col">Pago</th>
+                      <th scope="col" class="num">Monto</th>
+                      <th scope="col" class="num">Te quedan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dl-table-body"></tbody>
+                </table>
+              </details>
+            </section>
+
             <div class="main">
               <div class="left">
                 <section
@@ -5221,32 +5665,6 @@
               </div>
 
               <div class="right">
-                <section class="card card-chart-block">
-                  <div class="head">
-                    <div><h2>Libre estimado este período</h2></div>
-                    <div class="tog" role="group" aria-label="Rango">
-                      <button type="button">Semana</button>
-                      <button class="active" type="button">Quincena</button>
-                      <button type="button">Mes</button>
-                    </div>
-                  </div>
-                  <div class="big num" id="dash-chart-hero-amt">$ 0</div>
-                  <div class="sub" id="dash-chart-sub">
-                    Evolución semanal según tus movimientos registrados
-                  </div>
-                  <div class="dash-chart-container" style="position: relative; width: 100%">
-                    <div id="chart-floating-tooltip" class="chart-tooltip"></div>
-                    <svg
-                      id="dash-real-chart-svg"
-                      class="chart"
-                      viewBox="0 0 460 190"
-                      role="img"
-                      aria-label="Línea de evolución de gastos y disponible por semana"
-                    >
-                      <!-- Renderizado dinámicamente con datos reales por JS -->
-                    </svg>
-                  </div>
-                </section>
 
                 <section
                   class="dark-card"
@@ -7471,35 +7889,12 @@
       // =======================================================================
       // DATOS REALES DESDE SQLITE Y RENDERIZADO INTERACTIVO
       // =======================================================================
-      let chartSemanas = [];
-      let chartTop = 0;
-
       function pad2(n) {
         return String(n).padStart(2, '0');
       }
 
       function fechaISO(y, m, d) {
         return `${y}-${pad2(m + 1)}-${pad2(d)}`;
-      }
-
-      // Semanas naturales del mes en curso: 1-7, 8-14, 15-21, 22-fin
-      function semanasDelMes(hoy) {
-        const y = hoy.getFullYear();
-        const m = hoy.getMonth();
-        const dias = new Date(y, m + 1, 0).getDate();
-        const cortes = [
-          [1, 7],
-          [8, 14],
-          [15, 21],
-          [22, dias],
-        ];
-        return cortes.map(([a, b], i) => ({
-          label: `Sem ${i + 1}`,
-          rango: `${a} al ${b} de ${MESES[m]}`,
-          desde: fechaISO(y, m, a),
-          hasta: fechaISO(y, m, b),
-          gasto: 0,
-        }));
       }
 
       // Techo redondo para que los ejes no muestren cifras quebradas
@@ -7521,158 +7916,458 @@
         return `${Math.round(n)}`;
       }
 
-      function showChartTooltip(text, x, y) {
-        const tooltip = $('chart-floating-tooltip');
-        const stage = tooltip.parentElement;
-        tooltip.textContent = text;
-        tooltip.style.bottom = `${y}px`;
-        tooltip.classList.add('show');
+      // =======================================================================
+      // LÍNEA DE LA QUINCENA (rediseño B, etapa 1)
+      // Saldo proyectado día por día (get_linea_quincena): arranca en lo
+      // disponible, baja con cada pago y termina en el «Libre real». Los
+      // programados solo bajan la serie alternativa («Contar programados»).
+      // Todo texto de datos entra con textContent.
+      // =======================================================================
+      const DL_SEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+      const DL_SEM_LARGO = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      const DL_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const DL_GRISES = ['#71717a', '#5b5b63', '#52525b', '#45454d'];
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const dlState = { linea: null, error: false, sel: 0, prog: false, vista: 'dia', seg: -1 };
 
-        // Calcular posición con protección contra desbordamiento en los bordes
-        requestAnimationFrame(() => {
-          const stageW = stage.clientWidth || 400;
-          const tipW = tooltip.offsetWidth || 180;
-          const halfTip = tipW / 2;
-          const padding = 12;
-
-          let clampedX = Math.max(halfTip + padding, Math.min(x, stageW - halfTip - padding));
-          tooltip.style.left = `${clampedX}px`;
-        });
+      function dlFecha(iso) {
+        const [y, m, d] = String(iso).split('-').map(Number);
+        return new Date(y, m - 1, d);
       }
 
-      function hideChartTooltip() {
-        $('chart-floating-tooltip').classList.remove('show');
+      function dlFechaTexto(iso) {
+        const f = dlFecha(iso);
+        return `${f.getDate()} ${DL_MES[f.getMonth()]}`;
       }
 
-      function smoothPath(pts) {
-        if (pts.length < 2) return pts.length ? `M ${pts[0][0]} ${pts[0][1]}` : '';
-        let d = `M ${pts[0][0]} ${pts[0][1]}`;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const p0 = pts[i - 1] || pts[i];
-          const p1 = pts[i];
-          const p2 = pts[i + 1];
-          const p3 = pts[i + 2] || p2;
-          const t = 0.16;
-          const cp1x = p1[0] + (p2[0] - p0[0]) * t;
-          const cp1y = p1[1] + (p2[1] - p0[1]) * t;
-          const cp2x = p2[0] - (p3[0] - p1[0]) * t;
-          const cp2y = p2[1] - (p3[1] - p1[1]) * t;
-          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0]} ${p2[1]}`;
+      function dlHoyIso() {
+        const h = new Date();
+        return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+      }
+
+      function dlDinero(v) {
+        const n = Math.round(Number(v) || 0);
+        return n < 0 ? `− ${formatMoney(-n)}` : formatMoney(n);
+      }
+
+      // Cifra compacta exacta para la escala: 1.250.000 → «1,25 M» (no «1,3M»).
+      function dlCompacto(v) {
+        const n = Math.abs(Number(v) || 0);
+        if (n >= 1000000) return `${String(Math.round(n / 10000) / 100).replace('.', ',')} M`;
+        if (n >= 1000) return `${String(Math.round(n / 100) / 10).replace('.', ',')} k`;
+        return String(Math.round(n));
+      }
+
+      function dlEventos(dia) {
+        return (dia.eventos || []).filter((e) => dlState.prog || e.tipo !== 'programado');
+      }
+
+      function dlSaldo(dia) {
+        return Number(dlState.prog ? dia.saldoConProgramadosCentavos : dia.saldoCentavos) || 0;
+      }
+
+      function dlNombre(e) {
+        let n = e.tipo === 'tarjeta' ? `Resumen ${e.concepto}` : e.concepto;
+        if (e.tipo === 'programado') n += ' (programado)';
+        else if (e.atrasado) n += ' (atrasado)';
+        return n;
+      }
+
+      function dlTotal(evs) {
+        return evs.reduce((a, e) => a + (Number(e.montoCentavos) || 0), 0);
+      }
+
+      function dlSvg(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      }
+
+      async function cargarLineaQuincena() {
+        try {
+          dlState.linea = await invoke('get_linea_quincena');
+          dlState.error = false;
+        } catch (e) {
+          console.error('Error cargando la línea de la quincena', e);
+          dlState.linea = null;
+          dlState.error = true;
         }
-        return d;
+        renderLineaQuincena();
       }
 
-      function renderCurva(semanas, top) {
-        const svg = $('dash-real-chart-svg');
-        if (!svg) return;
-
-        const left = 48;
-        const right = 430;
-        const topY = 28;
-        const baseY = 145;
-        const n = semanas.length || 4;
-        const maxVal = top > 0 ? top : 100000;
-        const yDe = (valor) => baseY - (valor / maxVal) * (baseY - topY);
-
-        const pts = semanas.map((s, i) => {
-          const x = n <= 1 ? (left + right) / 2 : left + (i * (right - left)) / (n - 1);
-          const y = yDe(s.gasto || 0);
-          return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
-        });
-
-        let markup = '';
-
-        // 1. Líneas de grilla horizontales
-        [0, 0.33, 0.66, 1].forEach((f) => {
-          const y = Math.round(baseY - f * (baseY - topY));
-          const val = Math.round(maxVal * f);
-          markup += `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3" opacity="0.8" />`;
-          if (f > 0) {
-            markup += `<text x="${left - 8}" y="${y + 3.5}" font-size="10" fill="var(--ink-3)" text-anchor="end" font-weight="600">$${formatCompact(val)}</text>`;
-          }
-        });
-
-        // 2. Área y Curva Suave (Garantizada Visible con stroke nítido)
-        if (pts.length > 1) {
-          const splineD = smoothPath(pts);
-          const areaPath = `${splineD} L ${pts[pts.length - 1][0]} ${baseY} L ${pts[0][0]} ${baseY} Z`;
-
-          // Gradiente sutil y línea visible de alto contraste
-          markup += `<path d="${areaPath}" fill="var(--chart-area)" stroke="none" />`;
-          markup += `<path d="${splineD}" fill="none" stroke="var(--chart-line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+      function renderLineaQuincena() {
+        const l = dlState.linea;
+        const vistaDia = $('dl-view-dia');
+        const vistaReparto = $('dl-view-reparto');
+        if (!l || !Array.isArray(l.dias) || !l.dias.length) {
+          $('dl-headline').textContent = dlState.error
+            ? 'No pudimos calcular tu quincena. Probá de nuevo en un momento.'
+            : 'Calculando tu quincena…';
+          vistaDia.hidden = true;
+          vistaReparto.hidden = true;
+          $('dl-prog').hidden = true;
+          return;
         }
+        if (dlState.sel >= l.dias.length) dlState.sel = 0;
 
-        // 3. Eje X y Puntos interactivos con Tooltips
-        pts.forEach(([x, y], i) => {
-          const s = semanas[i];
-          const activa = s.actual;
-          if (activa) {
-            // Línea indicadora vertical de la semana en curso
-            markup += `<line x1="${x}" y1="${topY}" x2="${x}" y2="${baseY}" stroke="var(--chart-line)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.4" />`;
-          }
+        const hayProg = (Number(l.programadosCentavos) || 0) > 0;
+        if (!hayProg) dlState.prog = false;
+        const prog = $('dl-prog');
+        prog.hidden = !hayProg;
+        prog.setAttribute('aria-pressed', String(dlState.prog));
+        prog.querySelector('.dl-check').textContent = dlState.prog ? '✓' : '';
+        $('dl-prog-label').textContent = `Contar programados (${formatMoney(l.programadosCentavos)})`;
 
-          // Punto interactivo
-          markup += `
-            <circle class="dash-chart-point" cx="${x}" cy="${y}" r="${activa ? 6.5 : 4.5}" 
-              fill="${activa ? 'var(--chart-line)' : 'var(--surface)'}" 
-              stroke="${activa ? 'var(--canvas)' : 'var(--chart-line)'}" 
-              stroke-width="2.5" 
-              data-idx="${i}" />
-          `;
-          markup += `
-            <text x="${x}" y="${baseY + 22}" font-size="11" font-weight="${activa ? '700' : '500'}" 
-              fill="${activa ? 'var(--ink)' : 'var(--ink-3)'}" text-anchor="middle">
-              ${s.label}
-            </text>
-          `;
+        const fin = Number(dlState.prog ? l.finConProgramadosCentavos : l.finCentavos) || 0;
+        const dd = dlFecha(l.rango.hasta).getDate();
+        const pagos = l.dias.reduce(
+          (a, d) => a + (d.eventos || []).filter((e) => e.tipo !== 'programado').length,
+          0,
+        );
+        let titular;
+        if (fin < 0) {
+          titular = `No te alcanza: el ${dd} te faltarían ${formatMoney(-fin)}${dlState.prog ? ' contando los programados' : ''}.`;
+        } else if (dlState.prog) {
+          titular = `Con los programados, el ${dd} te quedarían ${formatMoney(fin)}.`;
+        } else if (pagos > 0) {
+          titular = `Te alcanza: después de ${plural(pagos, 'pago', 'pagos')}, el ${dd} te quedan ${formatMoney(fin)}.`;
+        } else {
+          titular = `No tenés pagos agendados: el ${dd} te quedan ${formatMoney(fin)}.`;
+        }
+        $('dl-headline').textContent = titular;
+
+        $('dl-v-dia').setAttribute('aria-pressed', String(dlState.vista === 'dia'));
+        $('dl-v-reparto').setAttribute('aria-pressed', String(dlState.vista === 'reparto'));
+        vistaDia.hidden = dlState.vista !== 'dia';
+        vistaReparto.hidden = dlState.vista !== 'reparto';
+        if (dlState.vista === 'dia') renderDlDia(l);
+        else renderDlReparto(l, fin);
+        renderDlTabla(l);
+      }
+
+      function renderDlDia(l) {
+        const dias = l.dias;
+        const n = dias.length;
+        const W = 1000;
+        const valores = [Number(l.inicioCentavos) || 0];
+        dias.forEach((d) => {
+          valores.push(Number(d.saldoCentavos) || 0);
+          if (dlState.prog) valores.push(Number(d.saldoConProgramadosCentavos) || 0);
+        });
+        // niceMax ya devuelve un techo por defecto cuando todo es cero o negativo.
+        const tope = niceMax(Math.max(...valores));
+        const piso = Math.min(...valores) < 0 ? -niceMax(-Math.min(...valores)) : 0;
+        const y = (v) => 10 + ((tope - v) / (tope - piso)) * 190;
+        const xc = (i) => ((i + 0.5) / n) * W;
+        dlState.escala = { y, n };
+
+        const svg = $('dl-svg');
+        svg.replaceChildren();
+        const ticks = piso < 0 ? [tope, 0, piso] : [tope, tope / 2, 0];
+        const yl = $('dl-ylabels');
+        yl.replaceChildren();
+        ticks.forEach((v) => {
+          svg.appendChild(
+            dlSvg('line', {
+              x1: 0,
+              x2: W,
+              y1: y(v),
+              y2: y(v),
+              stroke: v === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)',
+              'vector-effect': 'non-scaling-stroke',
+            }),
+          );
+          const lab = document.createElement('span');
+          lab.className = 'dl-ylabel';
+          lab.style.top = `${(y(v) / 220) * 100}%`;
+          lab.textContent = v === 0 ? '$ 0' : `${v < 0 ? '− ' : ''}$ ${dlCompacto(v)}`;
+          yl.appendChild(lab);
         });
 
-        svg.innerHTML = markup;
-
-        // Tooltip interactivo al pasar el ratón
-        const tooltip = $('chart-floating-tooltip');
-        const container = svg.closest('.dash-chart-container');
-
-        svg.querySelectorAll('.dash-chart-point').forEach((dot) => {
-          dot.addEventListener('mouseenter', (e) => {
-            const idx = Number(dot.dataset.idx);
-            const s = semanas[idx];
-            if (!s || !tooltip || !container) return;
-
-            const cx = parseFloat(dot.getAttribute('cx'));
-            const cy = parseFloat(dot.getAttribute('cy'));
-            const rect = container.getBoundingClientRect();
-            const pctX = (cx / 460) * rect.width;
-            const pctY = (cy / 190) * rect.height;
-
-            tooltip.innerHTML = `<strong>${s.label}</strong> (${s.rango})<br>${s.gasto > 0 ? 'Gasto: ' + formatMoney(s.gasto) : 'Sin gastos'}${s.actual ? ' · en curso' : ''}`;
-            tooltip.style.left = `${pctX}px`;
-            tooltip.style.top = `${pctY}px`;
-            tooltip.classList.add('show');
-          });
-
-          dot.addEventListener('mouseleave', () => {
-            if (tooltip) tooltip.classList.remove('show');
-          });
+        let d = `M0 ${y(l.inicioCentavos)}`;
+        dias.forEach((dia, i) => {
+          d += ` H${xc(i)} V${y(dia.saldoCentavos)}`;
         });
+        d += ` H${W}`;
+        svg.appendChild(dlSvg('path', { d: `${d} V${y(piso)} H0 Z`, fill: '#60a5fa', 'fill-opacity': 0.13 }));
 
-        svg.querySelectorAll('.curve-point-dot').forEach((dot) => {
-          dot.addEventListener('mouseenter', () => {
-            const s = semanas[Number(dot.dataset.point)];
-            const cx = parseFloat(dot.getAttribute('cx')) || left;
-            const cy = parseFloat(dot.getAttribute('cy')) || baseY;
-            const stageW = $('dash-chart-curve').clientWidth || 540;
-            const posX = (cx / 540) * stageW;
-            const posY = 180 - cy + 16;
-            showChartTooltip(
-              `${s.label} · ${s.rango}: ${formatMoney(s.gasto)}${s.actual ? ' · en curso' : ''}`,
-              posX,
-              posY,
+        if (dlState.prog) {
+          const k = dias.findIndex((x) => x.saldoConProgramadosCentavos !== x.saldoCentavos);
+          if (k >= 0) {
+            const previo = k === 0 ? l.inicioCentavos : dias[k - 1].saldoConProgramadosCentavos;
+            let alt = `M${xc(k)} ${y(previo)} V${y(dias[k].saldoConProgramadosCentavos)}`;
+            for (let i = k + 1; i < n; i++) alt += ` H${xc(i)} V${y(dias[i].saldoConProgramadosCentavos)}`;
+            alt += ` H${W}`;
+            svg.appendChild(
+              dlSvg('path', {
+                d: alt,
+                fill: 'none',
+                stroke: '#a1a1aa',
+                'stroke-width': 2,
+                'stroke-dasharray': '6 6',
+                'vector-effect': 'non-scaling-stroke',
+              }),
             );
-          });
-          dot.addEventListener('mouseleave', hideChartTooltip);
+          }
+        }
+        svg.appendChild(
+          dlSvg('path', {
+            d,
+            fill: 'none',
+            stroke: '#60a5fa',
+            'stroke-width': 2.5,
+            'vector-effect': 'non-scaling-stroke',
+          }),
+        );
+        svg.setAttribute(
+          'aria-label',
+          `Lo que te queda día a día: de ${dlDinero(l.inicioCentavos)} hoy a ${dlDinero(dias[n - 1].saldoCentavos)} el ${dlFecha(l.rango.hasta).getDate()}`,
+        );
+
+        // Etiquetas pegadas a cada escalón. Se miden al colocarlas: si una
+        // choca con otra ya puesta, baja hasta quedar libre.
+        const labels = $('dl-labels');
+        labels.replaceChildren();
+        const puestas = [];
+        const choca = (a, b) =>
+          a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 4 && b.top < a.bottom + 4;
+        dias.forEach((dia, i) => {
+          const evs = dlEventos(dia);
+          if (!evs.length) return;
+          const leftPct = ((i + 0.5) / n) * 100;
+          const lab = document.createElement('span');
+          lab.className = 'dl-label';
+          if (evs.every((e) => e.tipo === 'programado')) lab.classList.add('is-alt');
+          lab.dataset.dia = String(i);
+          const base = evs[0].tipo === 'tarjeta' ? `Resumen ${evs[0].concepto}` : evs[0].concepto;
+          const nombre = base.length > 18 ? `${base.slice(0, 17)}…` : base;
+          const extra = evs.length > 1 ? ` +${evs.length - 1}` : '';
+          lab.textContent = `${nombre}${extra}\n− ${formatMoney(dlTotal(evs))}`;
+          lab.style.left = `${leftPct}%`;
+          if (leftPct > 82) lab.style.transform = 'translateX(calc(-100% + 4px))';
+          const yPct = (y(dlSaldo(dia)) / 220) * 100;
+          let extraPx = 8;
+          lab.style.top = `calc(${yPct}% + ${extraPx}px)`;
+          labels.appendChild(lab);
+          // Con el Dashboard oculto todo mide 0: no se acomoda (se rehace al mostrarlo).
+          const visible = labels.getBoundingClientRect().width > 0;
+          for (let intento = 0; visible && intento < 6; intento++) {
+            const r = lab.getBoundingClientRect();
+            const otra = puestas.find((p) => choca(r, p));
+            if (!otra) break;
+            extraPx += otra.bottom - r.top + 4;
+            lab.style.top = `calc(${yPct}% + ${extraPx}px)`;
+          }
+          puestas.push(lab.getBoundingClientRect());
         });
+
+        // Columnas de día: hit targets del ancho completo de cada día.
+        const hits = $('dl-hits');
+        const fila = $('dl-days');
+        hits.replaceChildren();
+        fila.replaceChildren();
+        hits.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+        fila.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+        const hoyIso = dlHoyIso();
+        dias.forEach((dia, i) => {
+          const f = dlFecha(dia.fecha);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('aria-label', `${DL_SEM_LARGO[f.getDay()]} ${f.getDate()} de ${MESES[f.getMonth()]}`);
+          b.addEventListener('pointerenter', () => dlSeleccionar(i));
+          b.addEventListener('click', () => dlSeleccionar(i));
+          b.addEventListener('focus', () => dlSeleccionar(i));
+          hits.appendChild(b);
+
+          const c = document.createElement('div');
+          if (dia.fecha === hoyIso) c.classList.add('is-hoy');
+          const wd = document.createElement('div');
+          wd.className = 'wd';
+          wd.textContent = dia.fecha === hoyIso ? 'hoy' : DL_SEM[f.getDay()];
+          const num = document.createElement('div');
+          num.className = 'n';
+          num.textContent = String(f.getDate());
+          c.append(wd, num);
+          fila.appendChild(c);
+        });
+        dlSeleccionar(dlState.sel);
       }
+
+      function dlSeleccionar(i) {
+        const l = dlState.linea;
+        if (!l || !dlState.escala) return;
+        dlState.sel = i;
+        const { y, n } = dlState.escala;
+        const dia = l.dias[i];
+        const f = dlFecha(dia.fecha);
+        const leftPct = `${((i + 0.5) / n) * 100}%`;
+        const esHoy = dia.fecha === dlHoyIso();
+        $('dl-r-date').textContent = `${esHoy ? 'Hoy, ' : ''}${DL_SEM_LARGO[f.getDay()]} ${dlFechaTexto(dia.fecha)}`;
+        $('dl-r-value').textContent = dlDinero(dlSaldo(dia));
+        const evs = dlEventos(dia);
+        $('dl-r-event').textContent = evs.length ? evs.map(dlNombre).join(', ') : 'Sin pagos';
+        $('dl-r-amount').textContent = evs.length ? `− ${formatMoney(dlTotal(evs))}` : '';
+
+        $('dl-cross').style.left = leftPct;
+        const dot = $('dl-dot');
+        dot.style.left = leftPct;
+        dot.style.top = `${(y(dia.saldoCentavos) / 220) * 100}%`;
+        const alt = $('dl-dot-alt');
+        const difiere = dlState.prog && dia.saldoConProgramadosCentavos !== dia.saldoCentavos;
+        alt.hidden = !difiere;
+        if (difiere) {
+          alt.style.left = leftPct;
+          alt.style.top = `${(y(dia.saldoConProgramadosCentavos) / 220) * 100}%`;
+        }
+        $('dl-hits')
+          .querySelectorAll('button')
+          .forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        Array.from($('dl-days').children).forEach((c, k) => c.classList.toggle('is-sel', k === i));
+        $('dl-labels')
+          .querySelectorAll('.dl-label')
+          .forEach((lab) => {
+            lab.style.opacity = lab.dataset.dia === String(i) ? '0' : '1';
+          });
+      }
+
+      function renderDlReparto(l, fin) {
+        const ingresos = Number(l.ingresosCentavos) || 0;
+        const bar = $('dl-bar');
+        const etiquetas = $('dl-bar-labels');
+        bar.replaceChildren();
+        etiquetas.replaceChildren();
+        if (ingresos <= 0) {
+          $('dl-bar-title').textContent = 'Todavía no registraste ingresos en esta quincena.';
+          $('dl-detail').textContent = 'Cuando registres un ingreso vas a ver a dónde va cada peso.';
+          return;
+        }
+        $('dl-bar-title').textContent = `De tus ${formatMoney(ingresos)} de esta quincena`;
+        const restantes = Math.max(l.dias.length, 1);
+        const dd = dlFecha(l.rango.hasta).getDate();
+        const partes = [
+          { k: 'Gastos', v: l.gastosCentavos, detalle: 'Lo que ya registraste como gasto en la quincena.' },
+          { k: 'Apartados', v: l.apartadosCentavos, detalle: 'Lo que mandaste a tus metas.' },
+          { k: 'Compromisos', v: l.compromisosCentavos, detalle: 'Pagos agendados que todavía no hiciste, atrasados incluidos.' },
+          { k: 'Tarjetas', v: l.tarjetasCentavos, detalle: 'Resúmenes de tarjeta cerrados sin pagar.' },
+        ];
+        if (dlState.prog)
+          partes.push({ k: 'Programados', v: l.programadosCentavos, detalle: 'Compras programadas que todavía no generaste.', rayado: true });
+        if (fin > 0)
+          partes.push({
+            k: 'Libre',
+            v: fin,
+            detalle: `Lo que podés gastar hasta el ${dd}: unos ${formatMoney(Math.floor(fin / restantes))} por día.`,
+            libre: true,
+          });
+        const visibles = partes.filter((p) => (Number(p.v) || 0) > 0);
+        if (dlState.seg < 0 || dlState.seg >= visibles.length) dlState.seg = visibles.length - 1;
+        let gris = 0;
+        visibles.forEach((p, i) => {
+          const peso = String(Math.max(Math.round((Number(p.v) / ingresos) * 1000), 1));
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.style.flex = `${peso} 1 0`;
+          b.style.background = p.libre
+            ? '#60a5fa'
+            : p.rayado
+              ? 'repeating-linear-gradient(45deg, rgba(161,161,170,0.55) 0 6px, rgba(161,161,170,0.2) 6px 12px)'
+              : DL_GRISES[gris++ % DL_GRISES.length];
+          b.setAttribute('aria-label', `${p.k} ${formatMoney(p.v)}`);
+          const elegir = () => dlElegirSegmento(i, visibles, fin);
+          b.addEventListener('pointerenter', elegir);
+          b.addEventListener('click', elegir);
+          b.addEventListener('focus', elegir);
+          bar.appendChild(b);
+
+          // Tramos angostos (< 9 %) sin texto debajo: el valor vive en el
+          // detalle al pasar el mouse y en la etiqueta accesible del botón.
+          const c = document.createElement('div');
+          c.style.flex = `${peso} 1 0`;
+          if (Number(peso) >= 90) {
+            const k = document.createElement('div');
+            k.className = 'k';
+            k.textContent = p.k;
+            const v = document.createElement('div');
+            v.className = 'v';
+            v.textContent = formatMoney(p.v);
+            c.append(k, v);
+          }
+          etiquetas.appendChild(c);
+        });
+        dlElegirSegmento(dlState.seg, visibles, fin);
+      }
+
+      function dlElegirSegmento(i, visibles, fin) {
+        dlState.seg = i;
+        Array.from($('dl-bar').children).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        const det = $('dl-detail');
+        det.replaceChildren();
+        const p = visibles[i];
+        if (p) {
+          const t = document.createElement('strong');
+          t.textContent = `${p.k} · ${formatMoney(p.v)}`;
+          const s = document.createElement('span');
+          s.textContent = p.detalle;
+          det.append(t, s);
+        }
+        if (fin < 0) {
+          const f = document.createElement('span');
+          f.textContent = `Te faltan ${formatMoney(-fin)}: lo comprometido supera tus ingresos.`;
+          det.appendChild(f);
+        }
+      }
+
+      function renderDlTabla(l) {
+        const body = $('dl-table-body');
+        body.replaceChildren();
+        const celda = (texto, clase) => {
+          const td = document.createElement('td');
+          td.textContent = texto;
+          if (clase) td.className = clase;
+          return td;
+        };
+        l.dias.forEach((dia) => {
+          const evs = dlEventos(dia);
+          if (!evs.length) return;
+          const tr = document.createElement('tr');
+          tr.append(
+            celda(dlFechaTexto(dia.fecha)),
+            celda(evs.map(dlNombre).join(', ')),
+            celda(`− ${formatMoney(dlTotal(evs))}`, 'num'),
+            celda(dlDinero(dlSaldo(dia)), 'num'),
+          );
+          body.appendChild(tr);
+        });
+        if (!body.children.length) {
+          const tr = document.createElement('tr');
+          const td = celda('Sin pagos agendados en lo que queda de la quincena.');
+          td.colSpan = 4;
+          tr.appendChild(td);
+          body.appendChild(tr);
+        }
+      }
+
+      $('dl-v-dia').addEventListener('click', () => {
+        dlState.vista = 'dia';
+        renderLineaQuincena();
+      });
+      $('dl-v-reparto').addEventListener('click', () => {
+        dlState.vista = 'reparto';
+        renderLineaQuincena();
+      });
+      $('dl-prog').addEventListener('click', () => {
+        dlState.prog = !dlState.prog;
+        dlState.seg = -1;
+        renderLineaQuincena();
+      });
+      // Al cambiar el ancho, las etiquetas se vuelven a acomodar.
+      let dlResizeTimer = 0;
+      window.addEventListener('resize', () => {
+        clearTimeout(dlResizeTimer);
+        dlResizeTimer = setTimeout(() => {
+          if (dlState.linea && dlState.vista === 'dia') renderLineaQuincena();
+        }, 150);
+      });
 
       async function renderDashboard() {
         const hoy = new Date();
@@ -7713,92 +8408,6 @@
           tweenFigure($('dash-gastos-total'), -gastos, formatSigned);
           $('dash-ingresos-foot').textContent = plural(ingresosCount, 'registro', 'registros');
           $('dash-gastos-foot').textContent = plural(gastosCount, 'registro', 'registros');
-          $('dash-chart-foot').textContent =
-            `${plural(movimientos.length, 'registro', 'registros')} en el período`;
-
-          // Semanas del mes
-          const semanas = semanasDelMes(hoy);
-          semanas.forEach((s) => {
-            s.actual = hoyISO >= s.desde && hoyISO <= s.hasta;
-            s.gasto = movimientos
-              .filter(
-                (x) =>
-                  (x.tipo === 'gasto' || x.tipo === 'aporte') &&
-                  x.fecha >= s.desde &&
-                  x.fecha <= s.hasta,
-              )
-              .reduce((acc, x) => acc + (Number(x.monto_centavos) || 0), 0);
-          });
-
-          const maxGasto = Math.max(...semanas.map((s) => s.gasto), 0);
-          chartSemanas = semanas;
-          chartTop = niceMax(maxGasto);
-
-          $('dash-chart-sub').textContent = `Del 1 al ${dias} de ${MESES[m]}`;
-
-          if (!movimientos.length) {
-            // Estado vacío compuesto: la portada de la libreta.
-            // Sin ilustraciones: la composición tipográfica con el propio sistema ES la ilustración.
-            $('dash-chart-bars').innerHTML = `
-              <div class="chart-empty-state">
-                <div class="chart-empty-rule"></div>
-                <p class="chart-empty-copy">La primera página está en blanco. Registra tu primer movimiento y la libreta empieza a contar.</p>
-                <button class="btn-submit" id="btn-primer-movimiento" type="button">Registrar primer movimiento</button>
-              </div>
-            `;
-            $('btn-primer-movimiento').addEventListener('click', () => openModalRegistro('gasto'));
-          } else {
-            // Barras
-            const barras = semanas
-              .map((s, idx) => {
-                const h =
-                  maxGasto > 0
-                    ? Math.max(Math.round((s.gasto / maxGasto) * 100), s.gasto > 0 ? 4 : 0)
-                    : 0;
-                return `
-                <div class="chart-bar-col" data-bar-index="${idx}">
-                  <div class="chart-bar-track">
-                    <div class="chart-bar-fill ${s.actual ? 'active' : ''}" style="height: ${h}%;"></div>
-                  </div>
-                </div>
-              `;
-              })
-              .join('');
-
-            const etiquetas = semanas
-              .map(
-                (s, idx) => `
-                <div class="chart-label-col" data-bar-index="${idx}">
-                  <span class="chart-week-label">${s.label}</span>
-                  <span class="chart-week-amount">${s.gasto > 0 ? formatCompact(s.gasto) : '—'}</span>
-                </div>
-              `,
-              )
-              .join('');
-
-            $('dash-chart-bars').innerHTML = `
-            <div class="chart-bars-row">${barras}</div>
-            <div class="chart-labels-row">${etiquetas}</div>
-          `;
-
-            document.querySelectorAll('[data-bar-index]').forEach((col) => {
-              col.addEventListener('mouseenter', () => {
-                const s = semanas[Number(col.dataset.barIndex)];
-                const rect = col.getBoundingClientRect();
-                const parentRect = $('dash-chart-bars').getBoundingClientRect();
-                const posX = rect.left - parentRect.left + rect.width / 2;
-                showChartTooltip(
-                  `${s.label} · ${s.rango}: ${formatMoney(s.gasto)}${s.actual ? ' · en curso' : ''}`,
-                  posX,
-                  120,
-                );
-              });
-              col.addEventListener('mouseleave', hideChartTooltip);
-            });
-          }
-
-          renderCurva(semanas, chartTop);
-
           // Movimientos recientes: 5 más nuevos
           const recientes = [...movimientos]
             .sort((a, b) => {
@@ -7855,7 +8464,11 @@
           if (plan) {
             const libreReal = Number(plan.libre_real_centavos) || 0;
             const libreQuincena = Number(plan.libre_quincena_centavos) || 0;
-            const atrasados = Number(plan.atrasados_centavos) || 0;
+            const atrasados =
+              (plan.atrasados || []).reduce((a, p) => a + (Number(p.monto_centavos) || 0), 0) +
+              (plan.resumenesTarjeta || [])
+                .filter((r) => r.atrasado)
+                .reduce((a, r) => a + (Number(r.totalCentavos) || 0), 0);
             const apartados = Number(plan.apartados_periodo_centavos) || 0;
 
             tweenFigure($('dash-libre-real'), libreReal, formatSigned);
@@ -7871,8 +8484,6 @@
               $('dash-desglose-apartados').textContent = formatSigned(-apartados);
             if ($('dash-desglose-real'))
               $('dash-desglose-real').textContent = formatSigned(libreReal);
-            if ($('dash-chart-hero-amt'))
-              $('dash-chart-hero-amt').textContent = formatMoney(Math.abs(libreReal));
           } else {
             $('dash-libre-real').textContent = formatMoney(0);
             $('dash-libre-foot').textContent = '—';
@@ -7881,6 +8492,9 @@
           console.error('Error cargando planificacion en dashboard', e);
           $('dash-libre-real').textContent = formatMoney(0);
         }
+
+        // Línea de la quincena (rediseño B, etapa 1)
+        await cargarLineaQuincena();
 
         // 2. Compromisos Reales en Próximos Pagos (Vencimientos reales)
         try {
@@ -7963,28 +8577,6 @@
           console.error('Error cargando metas en dashboard', e);
         }
       }
-
-      let chartMode = 'bars'; // 'bars' | 'curve'
-
-      // Alternar modo de gráfica (Barras vs Curva)
-      $('btn-mode-bars').addEventListener('click', () => {
-        chartMode = 'bars';
-        $('btn-mode-bars').classList.add('active');
-        $('btn-mode-curve').classList.remove('active');
-        $('dash-chart-bars').style.display = 'flex';
-        $('dash-chart-curve').classList.remove('active');
-        hideChartTooltip();
-      });
-
-      $('btn-mode-curve').addEventListener('click', () => {
-        chartMode = 'curve';
-        $('btn-mode-curve').classList.add('active');
-        $('btn-mode-bars').classList.remove('active');
-        $('dash-chart-bars').style.display = 'none';
-        $('dash-chart-curve').classList.add('active');
-        hideChartTooltip();
-        renderCurva(chartSemanas, chartTop);
-      });
 
       // =======================================================================
       // NAVEGACIÓN EN ISLA
