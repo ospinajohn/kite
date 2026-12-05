@@ -9782,6 +9782,8 @@
         renderRegMedios();
         const conTarjeta = !!regTarjetaActual();
         $('reg-tarjeta-campos').hidden = !conTarjeta;
+        // Un campo oculto no participa: deshabilitado, el navegador no lo valida.
+        $('reg-cuotas').disabled = !conTarjeta;
         $('reg-categoria-row').hidden = conTarjeta;
         document.querySelector('label[for="modal-reg-monto"]').textContent = conTarjeta
           ? 'Monto total de la compra (COP)'
@@ -9814,9 +9816,11 @@
         const t = regTarjetaActual();
         const cont = $('reg-impacto');
         cont.replaceChildren();
-        if (!t) return;
         const { monto, cuotas, cuota } = regDatosCompra();
-        $('reg-cuota-row').hidden = !(cuotas > 1);
+        const pideCuota = !!t && cuotas > 1;
+        $('reg-cuota-row').hidden = !pideCuota;
+        $('reg-cuota-valor').disabled = !pideCuota;
+        if (!t) return;
         const fila = (k, v, alerta) => {
           const f = document.createElement('div');
           f.className = alerta ? 'reg-impacto-fila is-alert' : 'reg-impacto-fila';
@@ -9868,9 +9872,10 @@
       }
 
       function openModalRegistro(tipo = 'gasto') {
-        regMedio = 'efectivo';
         $('reg-cuotas').value = '1';
         $('reg-cuota-valor').value = '';
+        // Vuelve a efectivo al instante; las tarjetas llegan después.
+        regElegirMedio('efectivo');
         cargarMediosRegistro();
         setModalTipo(tipo);
         $('modal-reg-fecha').value = todayStr();
