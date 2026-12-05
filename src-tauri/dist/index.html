@@ -9689,8 +9689,8 @@
         modalTipoActual = tipo;
         const isExpense = tipo === 'gasto' || tipo === 'aporte';
         // El medio de pago solo aplica a gastos; un ingreso nunca va a tarjeta.
-        $('reg-medio-row').hidden = !isExpense;
-        if (!isExpense) regElegirMedio('efectivo');
+        $('reg-medio-row').hidden = tipo !== 'gasto';
+        if (tipo !== 'gasto') regElegirMedio('efectivo');
         $('switch-btn-gasto').classList.toggle('active', isExpense);
         $('switch-btn-ingreso').classList.toggle('active', !isExpense);
         $('modal-registro-title').textContent = isExpense ? 'Registrar Gasto' : 'Registrar Ingreso';
