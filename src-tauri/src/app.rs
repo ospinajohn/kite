@@ -191,45 +191,61 @@ impl AppState {
     }
 }
 
+/// Registra un gasto o ingreso del formulario. Un error de validación o de
+/// la base se devuelve con su mensaje: antes solo se imprimía y el comando
+/// respondía OK aunque no se hubiera guardado nada.
+pub fn registrar_movimiento(
+    storage: &dyn StoragePort,
+    tipo: MovementType,
+    monto_centavos: i64,
+    concepto: String,
+    fecha: NaiveDate,
+) -> Result<Movement, String> {
+    let movement = Movement::new(
+        tipo,
+        monto_centavos,
+        concepto,
+        fecha,
+        MovementOrigin::Formulario,
+    )
+    .map_err(|e| e.to_string())?;
+    storage
+        .save(movement.clone())
+        .map_err(|e| format!("No se pudo guardar el movimiento: {e}"))?;
+    Ok(movement)
+}
+
 impl AppCommand for AppState {
-    fn handle_new_expense(&self, monto_centavos: i64, concepto: String, fecha: NaiveDate) {
-        let movement = Movement::new(
+    fn handle_new_expense(
+        &self,
+        monto_centavos: i64,
+        concepto: String,
+        fecha: NaiveDate,
+    ) -> Result<(), String> {
+        registrar_movimiento(
+            self.storage.as_ref(),
             MovementType::Gasto,
             monto_centavos,
             concepto,
             fecha,
-            MovementOrigin::Formulario,
-        );
-        match movement {
-            Ok(m) => {
-                if let Err(e) = self.storage.save(m.clone()) {
-                    eprintln!("Error saving expense: {}", e);
-                }
-            }
-            Err(e) => {
-                eprintln!("Validation error: {}", e);
-            }
-        }
+        )
+        .map(|_| ())
     }
 
-    fn handle_new_income(&self, monto_centavos: i64, concepto: String, fecha: NaiveDate) {
-        let movement = Movement::new(
+    fn handle_new_income(
+        &self,
+        monto_centavos: i64,
+        concepto: String,
+        fecha: NaiveDate,
+    ) -> Result<(), String> {
+        registrar_movimiento(
+            self.storage.as_ref(),
             MovementType::Ingreso,
             monto_centavos,
             concepto,
             fecha,
-            MovementOrigin::Formulario,
-        );
-        match movement {
-            Ok(m) => {
-                if let Err(e) = self.storage.save(m.clone()) {
-                    eprintln!("Error saving income: {}", e);
-                }
-            }
-            Err(e) => {
-                eprintln!("Validation error: {}", e);
-            }
-        }
+        )
+        .map(|_| ())
     }
 
     fn handle_parse_message(&self, text: String) {
@@ -333,8 +349,7 @@ pub async fn register_expense(
     fecha: String,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    state.handle_new_expense(monto_centavos, concepto, fecha);
-    Ok(())
+    state.handle_new_expense(monto_centavos, concepto, fecha)
 }
 
 #[tauri::command]
@@ -345,8 +360,7 @@ pub async fn register_income(
     fecha: String,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    state.handle_new_income(monto_centavos, concepto, fecha);
-    Ok(())
+    state.handle_new_income(monto_centavos, concepto, fecha)
 }
 
 #[tauri::command]

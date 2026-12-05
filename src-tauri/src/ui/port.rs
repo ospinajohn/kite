@@ -36,8 +36,18 @@ pub trait UiNotifier: Send + Sync {
 }
 
 pub trait AppCommand: Send + Sync {
-    fn handle_new_expense(&self, monto_centavos: i64, concepto: String, fecha: NaiveDate);
-    fn handle_new_income(&self, monto_centavos: i64, concepto: String, fecha: NaiveDate);
+    fn handle_new_expense(
+        &self,
+        monto_centavos: i64,
+        concepto: String,
+        fecha: NaiveDate,
+    ) -> Result<(), String>;
+    fn handle_new_income(
+        &self,
+        monto_centavos: i64,
+        concepto: String,
+        fecha: NaiveDate,
+    ) -> Result<(), String>;
     fn handle_parse_message(&self, text: String);
     fn handle_confirm_proposal(&self, proposal: ParsedProposal);
     fn handle_open_history(&self, desde: Option<NaiveDate>, hasta: Option<NaiveDate>);
@@ -101,7 +111,8 @@ mod contract_tests {
     pub fn test_ui_flow<C: AppCommand>(cmd: &C, notifier: &MockNotifier) {
         let today = Local::now().date_naive();
 
-        cmd.handle_new_expense(18_000, "Almuerzo".into(), today);
+        cmd.handle_new_expense(18_000, "Almuerzo".into(), today)
+            .unwrap();
         assert!(notifier.saved.lock().unwrap().is_some());
         let saved = notifier.saved.lock().unwrap().take().unwrap();
         assert_eq!(saved.tipo, MovementType::Gasto);
@@ -111,7 +122,8 @@ mod contract_tests {
             1_500_000,
             "Pago quincena".into(),
             NaiveDate::from_ymd_opt(2026, 10, 15).unwrap(),
-        );
+        )
+        .unwrap();
         assert!(notifier.saved.lock().unwrap().is_some());
 
         cmd.handle_parse_message("gasté 12 mil en transporte".into());

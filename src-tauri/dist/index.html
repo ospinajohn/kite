@@ -9976,7 +9976,11 @@
           closeModalRegistro();
           cargarHistorial();
           cargarResumen();
-        } catch (err) {}
+        } catch (err) {
+          // El backend devuelve el motivo (fecha futura, monto, concepto o la
+          // base); el modal queda abierto para corregir.
+          toast(typeof err === 'string' ? err : 'No se pudo guardar el movimiento');
+        }
       });
 
       // =======================================================================
