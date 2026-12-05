@@ -9678,7 +9678,6 @@
         if (e.target === $('modal-ajustes')) cerrarAjustes();
       });
 
-      $('btn-ver-historial-link').addEventListener('click', () => switchTab('historial'));
 
       // =======================================================================
       // MODAL DE REGISTRO UNIFICADO CON HELPER RÁPIDO DE FECHA
@@ -11200,14 +11199,6 @@
         }
       });
 
-      // Tarjeta compacta del Dashboard → pestaña Planificación (C3).
-      $('dash-libre-card').addEventListener('click', () => switchTab('planificacion'));
-      $('dash-libre-card').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          switchTab('planificacion');
-        }
-      });
 
       // =======================================================================
       // GASTOS PROGRAMADOS (feature 008)
