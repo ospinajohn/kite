@@ -478,6 +478,81 @@
         padding: 0 var(--s-6) var(--s-12);
       }
 
+      /* Registro con tarjeta (rediseño B, etapa 4) */
+      .reg-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-2);
+      }
+      .reg-medios {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .reg-medio {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+      }
+      .reg-medio[aria-checked='true'] {
+        border: 2px solid var(--blue);
+        background: var(--accent-soft);
+      }
+      .reg-medio:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .reg-medio-n {
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+      .reg-medio-h {
+        font-size: 0.72rem;
+        color: var(--ink-3);
+      }
+      .reg-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .reg-impacto {
+        border-radius: 14px;
+        background: var(--surface-2);
+        padding: 4px 14px;
+        margin-bottom: 14px;
+      }
+      .reg-impacto:empty {
+        display: none;
+      }
+      .reg-impacto-fila {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        font-size: 0.82rem;
+        color: var(--ink-2);
+        border-bottom: 1px solid var(--line);
+      }
+      .reg-impacto-fila:last-child {
+        border-bottom: 0;
+      }
+      .reg-impacto-fila strong {
+        color: var(--ink);
+        text-align: right;
+      }
+      .reg-impacto-fila.is-alert strong {
+        color: var(--expense);
+      }
+
       /* Inicio (rediseño B, T5c) */
       .inicio-chip {
         min-height: 36px;
@@ -6285,7 +6360,8 @@
          los popups siguen sin recortarse. */
       #modal-consumo-tarjeta,
       #modal-tarjeta,
-      #modal-pago-parcial {
+      #modal-pago-parcial,
+      #modal-registro {
         align-items: flex-start;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -6293,9 +6369,15 @@
 
       #modal-consumo-tarjeta .modal-card,
       #modal-tarjeta .modal-card,
-      #modal-pago-parcial .modal-card {
+      #modal-pago-parcial .modal-card,
+      #modal-registro .modal-card {
         max-height: none;
         margin: auto;
+      }
+
+      /* El registro oculta filas según el medio de pago: `hidden` manda. */
+      #modal-registro [hidden] {
+        display: none !important;
       }
     </style>
   </head>
@@ -7243,6 +7325,12 @@
               </button>
             </div>
 
+            <!-- Rediseño B, etapa 4: medio de pago; con tarjeta se guarda como consumo -->
+            <div class="form-row" id="reg-medio-row">
+              <span class="reg-label" id="reg-medio-label">¿Con qué pagaste?</span>
+              <div class="reg-medios" id="reg-medios" role="radiogroup" aria-labelledby="reg-medio-label"></div>
+            </div>
+
             <div class="form-row">
               <label for="modal-reg-monto">Monto (COP)</label>
               <input
@@ -7256,7 +7344,7 @@
               <p class="monto-preview" id="modal-reg-preview" aria-live="polite">&mdash;</p>
             </div>
 
-            <div class="form-row">
+            <div class="form-row" id="reg-categoria-row">
               <label for="modal-reg-categoria">Categoría</label>
               <select id="modal-reg-categoria">
                 <option value="Alimentación">Alimentación</option>
@@ -7294,11 +7382,24 @@
               </div>
             </div>
 
+            <div id="reg-tarjeta-campos" hidden>
+              <div class="reg-grid">
+                <div class="form-row">
+                  <label for="reg-cuotas">Cuotas</label>
+                  <input type="number" id="reg-cuotas" min="1" max="120" step="1" value="1" />
+                </div>
+                <div class="form-row" id="reg-cuota-row" hidden>
+                  <label for="reg-cuota-valor">Cuota según el banco (COP)</label>
+                  <input type="number" id="reg-cuota-valor" min="1" step="1" placeholder="Ej. 142000" />
+                </div>
+              </div>
+              <div class="reg-impacto" id="reg-impacto" aria-live="polite"></div>
+            </div>
             <div class="modal-foot">
               <button class="btn-cancel" id="btn-cancelar-modal-reg-btn" type="button">
                 Cancelar
               </button>
-              <button class="btn-submit" type="submit">Guardar movimiento</button>
+              <button class="btn-submit" id="btn-guardar-registro" type="submit">Guardar movimiento</button>
             </div>
           </div>
         </form>
@@ -9587,6 +9688,9 @@
       function setModalTipo(tipo) {
         modalTipoActual = tipo;
         const isExpense = tipo === 'gasto' || tipo === 'aporte';
+        // El medio de pago solo aplica a gastos; un ingreso nunca va a tarjeta.
+        $('reg-medio-row').hidden = !isExpense;
+        if (!isExpense) regElegirMedio('efectivo');
         $('switch-btn-gasto').classList.toggle('active', isExpense);
         $('switch-btn-ingreso').classList.toggle('active', !isExpense);
         $('modal-registro-title').textContent = isExpense ? 'Registrar Gasto' : 'Registrar Ingreso';
@@ -9622,12 +9726,158 @@
       conectarPreviewMonetario('gp-monto', 'gp-monto-preview');
       conectarPreviewMonetario('gp-confirm-monto', 'gp-confirm-monto-preview');
 
+      // ---- Medio de pago del registro (rediseño B, etapa 4) ----
+      // «Efectivo o débito» registra un gasto como siempre. Una tarjeta guarda
+      // un consumo (add_consumo_tarjeta, el mismo comando del modal de
+      // consumo): no resta de la quincena, resta pagar el resumen.
+      let regMedio = 'efectivo';
+      let regTarjetas = [];
+
+      function regTarjetaActual() {
+        return regTarjetas.find((t) => t.id === regMedio) || null;
+      }
+
+      function renderRegMedios() {
+        const cont = $('reg-medios');
+        cont.replaceChildren();
+        const opcion = (valor, nombre, pista, color) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'reg-medio';
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', String(regMedio === valor));
+          if (color) {
+            const sw = document.createElement('span');
+            sw.className = `wl-swatch wl-skin-${color}`;
+            sw.setAttribute('aria-hidden', 'true');
+            b.appendChild(sw);
+          }
+          const n = document.createElement('span');
+          n.className = 'reg-medio-n';
+          n.textContent = nombre;
+          const h = document.createElement('span');
+          h.className = 'reg-medio-h';
+          h.textContent = pista;
+          b.append(n, h);
+          b.addEventListener('click', () => regElegirMedio(valor));
+          cont.appendChild(b);
+        };
+        opcion('efectivo', 'Efectivo o débito', 'resta hoy');
+        regTarjetas.forEach((t) => {
+          const disp = t.cupoDisponibleCentavos;
+          const color = ['grafito', 'azul', 'porcelana'].includes(t.color) ? t.color : 'grafito';
+          opcion(
+            t.id,
+            t.ultimos4 ? `${t.nombre} •••• ${t.ultimos4}` : t.nombre,
+            disp != null ? `cupo ${formatMoney(disp)}` : 'sin cupo cargado',
+            color,
+          );
+        });
+      }
+
+      function regElegirMedio(valor) {
+        regMedio = valor;
+        const t = regTarjetaActual();
+        if (!t) regMedio = 'efectivo';
+        renderRegMedios();
+        const conTarjeta = !!regTarjetaActual();
+        $('reg-tarjeta-campos').hidden = !conTarjeta;
+        $('reg-categoria-row').hidden = conTarjeta;
+        document.querySelector('label[for="modal-reg-monto"]').textContent = conTarjeta
+          ? 'Monto total de la compra (COP)'
+          : 'Monto (COP)';
+        $('btn-guardar-registro').textContent = conTarjeta
+          ? `Guardar en ${regTarjetaActual().nombre}`
+          : 'Guardar movimiento';
+        actualizarImpactoRegistro();
+      }
+
+      // Fecha de vencimiento del resumen de un período `YYYY-MM`: el día de
+      // vencimiento posterior al corte (mismo mes o el siguiente).
+      function regVencimientoDe(periodo, diaCorte, diaVenc) {
+        const [y, m] = periodo.split('-').map(Number);
+        const mismoMes = diaVenc > diaCorte;
+        const mes = mismoMes ? m : m === 12 ? 1 : m + 1;
+        const anio = mismoMes || m < 12 ? y : y + 1;
+        return `${anio}-${pad2(mes)}-${pad2(diaVenc)}`;
+      }
+
+      // Lee monto, cuotas y cuota; con 1 cuota la cuota es el monto.
+      function regDatosCompra() {
+        const monto = parseInt($('modal-reg-monto').value, 10);
+        const cuotas = parseInt($('reg-cuotas').value, 10);
+        const cuota = cuotas === 1 ? monto : parseInt($('reg-cuota-valor').value, 10);
+        return { monto, cuotas, cuota };
+      }
+
+      function actualizarImpactoRegistro() {
+        const t = regTarjetaActual();
+        const cont = $('reg-impacto');
+        cont.replaceChildren();
+        if (!t) return;
+        const { monto, cuotas, cuota } = regDatosCompra();
+        $('reg-cuota-row').hidden = !(cuotas > 1);
+        const fila = (k, v, alerta) => {
+          const f = document.createElement('div');
+          f.className = alerta ? 'reg-impacto-fila is-alert' : 'reg-impacto-fila';
+          const a = document.createElement('span');
+          a.textContent = k;
+          const b = document.createElement('strong');
+          b.textContent = v;
+          f.append(a, b);
+          cont.appendChild(f);
+        };
+        fila('Esta quincena', 'No resta nada');
+        const fecha = $('modal-reg-fecha').value;
+        if (fecha) {
+          const periodo = periodoPrimeraCuotaTarjeta(fecha, Number(t.diaCorte));
+          const venc = regVencimientoDe(periodo, Number(t.diaCorte), Number(t.diaVencimiento));
+          fila('Primera cuota', `Resumen de ${tdNombrePeriodo(periodo)} · vence ${dlFechaTexto(venc)}`);
+        }
+        if (!Number.isFinite(monto) || monto <= 0 || !Number.isFinite(cuotas) || cuotas < 1) return;
+        if (!Number.isFinite(cuota) || cuota <= 0) {
+          fila('Interés derivado', 'Cargá la cuota del banco');
+        } else {
+          const interes = cuota * cuotas - monto;
+          if (interes < -cuotas) fila('Interés derivado', 'La cuota no cubre la compra', true);
+          else if (interes > cuotas) fila('Interés derivado', `${formatMoney(interes)} (${formatMoney(cuota)} × ${cuotas} − ${formatMoney(monto)})`);
+          else fila('Interés derivado', 'Sin interés');
+        }
+        if (t.cupoDisponibleCentavos != null) {
+          const despues = Number(t.cupoDisponibleCentavos) - monto;
+          fila(
+            `Cupo de ${t.nombre} después`,
+            despues >= 0 ? `${formatMoney(despues)} disponible` : `Te pasás por ${formatMoney(-despues)}`,
+            despues < 0,
+          );
+        }
+      }
+
+      ['modal-reg-monto', 'reg-cuotas', 'reg-cuota-valor', 'modal-reg-fecha'].forEach((id) =>
+        $(id).addEventListener('input', actualizarImpactoRegistro),
+      );
+
+      async function cargarMediosRegistro() {
+        try {
+          const res = await invoke('get_tarjetas');
+          regTarjetas = ((res && res.tarjetas) || []).filter((t) => t.activa !== false);
+        } catch (e) {
+          regTarjetas = [];
+        }
+        regElegirMedio(regMedio);
+      }
+
       function openModalRegistro(tipo = 'gasto') {
+        regMedio = 'efectivo';
+        $('reg-cuotas').value = '1';
+        $('reg-cuota-valor').value = '';
+        cargarMediosRegistro();
         setModalTipo(tipo);
         $('modal-reg-fecha').value = todayStr();
         $('chip-date-today').classList.add('active');
         $('chip-date-yesterday').classList.remove('active');
         $('modal-reg-monto').value = '';
+        actualizarImpactoRegistro();
         $('modal-reg-concepto').value = '';
         actualizarPreviewMonto();
         $('modal-registro').classList.add('open');
@@ -9674,6 +9924,42 @@
         const concepto = $('modal-reg-concepto').value.trim();
         const fecha = $('modal-reg-fecha').value;
         if (!monto || !concepto || !fecha) return;
+
+        // Compra con tarjeta: se guarda como consumo, con las mismas reglas
+        // que el modal de consumo de la tarjeta.
+        const tarjeta = modalTipoActual === 'gasto' ? regTarjetaActual() : null;
+        if (tarjeta) {
+          const { cuotas, cuota } = regDatosCompra();
+          if (!Number.isFinite(cuotas) || cuotas < 1 || cuotas > 120) {
+            toast('Las cuotas deben estar entre 1 y 120');
+            return;
+          }
+          if (!Number.isFinite(cuota) || cuota <= 0) {
+            toast('Ingresá el valor de la cuota que te da el banco');
+            return;
+          }
+          if (cuota * cuotas + cuotas < monto) {
+            toast('Las cuotas no cubren la compra: revisá el valor de la cuota');
+            return;
+          }
+          try {
+            await invoke('add_consumo_tarjeta', {
+              tarjetaId: tarjeta.id,
+              concepto,
+              montoCentavos: monto,
+              fecha,
+              cuotas,
+              cuotaCentavos: cuota,
+            });
+            toast(`Compra guardada en ${tarjeta.nombre}: no resta de esta quincena`);
+            closeModalRegistro();
+            cargarTarjetas();
+            renderDashboard();
+          } catch (err) {
+            toast(typeof err === 'string' ? err : 'No se pudo guardar la compra');
+          }
+          return;
+        }
 
         try {
           if (modalTipoActual === 'gasto') {
