@@ -49,7 +49,7 @@ Todo lo que antes navegaba a una pestaña vieja («Ver todos», «Ver historial�
 
 - Tarjetas apiladas en vertical; la elegida baja al frente con animación. Respeta «reducir movimiento».
 - Cada tarjeta muestra lo que debés pagar (o lo que llevás), sus últimos 4 dígitos y la barra de cupo.
-- Colores **solo de Kite**: Grafito, Azul Kite y Porcelana, elegidos en el formulario.
+- Color de la cara: la paleta de Kite (Grafito, Azul Kite, Porcelana) o el color del plástico real (Negro, Morado, Rojo, Verde, Azul marino, Dorado, Plateado, Naranja, Fucsia), elegido en el formulario. Solo pinta la cara de la tarjeta; el texto cumple AA sobre cada color (feature `odd/tasks/colores-tarjeta.md`, migración 009).
 - Cupo sobre el 80%: pastilla invertida «⚠ Cupo casi lleno». La advertencia va por forma, nunca con un color nuevo.
 - Detalle: el resumen a pagar como bloque principal con «Pagar total», y **«Si pagás menos»** al lado, a la misma altura, mostrando antes de confirmar el saldo que pasa al mes siguiente y los intereses. Debajo, el resumen abierto (borde punteado), las compras con su avance de cuotas, el historial pagado y el cupo.
 
@@ -64,7 +64,7 @@ Todo lo que antes navegaba a una pestaña vieja («Ver todos», «Ver historial�
 
 | Regla | Origen |
 | --- | --- |
-| Solo la paleta de Kite: neutros, bloque grafito y un acento azul. Sin dorado ni ámbar. | Pedido del líder (2026-11-29) |
+| Solo la paleta de Kite: neutros, bloque grafito y un acento azul. Sin dorado ni ámbar. Excepción: la cara de una tarjeta puede llevar el color de su plástico real. | Pedido del líder (2026-11-29); excepción elegida por el líder (2026-12-06) |
 | Advertencias por forma (ícono, texto, pastilla invertida), no por un tono nuevo. | Guía de color usada en el diseño |
 | Columnas que comparten borde superior e inferior por fila; sin secciones desalineadas. | Pedido del líder (2026-11-29) |
 | Todo dato del usuario entra con `textContent`; nada con `innerHTML`. | Seguridad |

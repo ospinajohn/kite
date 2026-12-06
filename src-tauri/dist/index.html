@@ -3895,7 +3895,9 @@
       /* ==========================================================================
      BILLETERA DE TARJETAS (REDISEÑO B, ETAPA 2)
      Apilado vertical: las de atrás muestran su franja superior; la elegida
-     baja al frente. Solo colores de Kite (S3): grafito, azul y porcelana.
+     baja al frente. La cara de la tarjeta puede llevar el color de su
+     plástico real (feature colores-tarjeta); el resto de la billetera usa la
+     paleta de Kite. Todo texto de la cara cumple AA (≥ 4.5:1) sobre su color.
      ========================================================================== */
       .wl {
         display: flex;
@@ -3988,6 +3990,87 @@
         --wl-fill: #2563eb;
         --wl-pill: #eff6ff;
         --wl-on: #fff;
+      }
+      .wl-skin-morado {
+        background: linear-gradient(145deg, #7a2bd1 0%, #55179a 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #55179a;
+      }
+      .wl-skin-rojo {
+        background: linear-gradient(145deg, #c42a3b 0%, #8c1424 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #8c1424;
+      }
+      .wl-skin-verde {
+        background: linear-gradient(145deg, #14835a 0%, #0b5a3d 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #0b5a3d;
+      }
+      .wl-skin-marino {
+        background: linear-gradient(145deg, #1f3b70 0%, #11254b 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #11254b;
+      }
+      .wl-skin-negro {
+        background: linear-gradient(145deg, #161616 0%, #000000 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #000000;
+      }
+      .wl-skin-fucsia {
+        background: linear-gradient(145deg, #cf2a83 0%, #9a1159 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        --wl-track: rgba(255, 255, 255, 0.22);
+        --wl-fill: #fff;
+        --wl-pill: rgba(255, 255, 255, 0.18);
+        --wl-on: #9a1159;
+      }
+      .wl-skin-dorado {
+        background: linear-gradient(145deg, #dcb867 0%, #ac8634 100%);
+        color: #1c1404;
+        border: 1px solid #b8954a;
+        --wl-track: rgba(0, 0, 0, 0.14);
+        --wl-fill: #1c1404;
+        --wl-pill: rgba(0, 0, 0, 0.1);
+        --wl-on: #dcb867;
+      }
+      .wl-skin-plateado {
+        background: linear-gradient(145deg, #e6e9ed 0%, #b3bac4 100%);
+        color: #111111;
+        border: 1px solid #c3c9d1;
+        --wl-track: rgba(0, 0, 0, 0.14);
+        --wl-fill: #111111;
+        --wl-pill: rgba(0, 0, 0, 0.1);
+        --wl-on: #e6e9ed;
+      }
+      .wl-skin-naranja {
+        background: linear-gradient(145deg, #f2843a 0%, #cf5d1d 100%);
+        color: #1c0d02;
+        border: 1px solid #d9692a;
+        --wl-track: rgba(0, 0, 0, 0.14);
+        --wl-fill: #1c0d02;
+        --wl-pill: rgba(0, 0, 0, 0.1);
+        --wl-on: #f2843a;
       }
       .wl-kite {
         position: absolute;
@@ -4253,16 +4336,23 @@
         padding: 0;
       }
       .wl-colores-opts {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
       }
+      @media (max-width: 560px) {
+        .wl-colores-opts {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
       .wl-color-opt {
-        display: inline-flex;
+        display: flex;
+        min-width: 0;
+        white-space: nowrap;
         align-items: center;
         gap: 8px;
         min-height: 44px;
-        padding: 0 12px;
+        padding: 0 10px;
         border-radius: 12px;
         border: 1px solid var(--line);
         font-size: 0.82rem;
@@ -4282,6 +4372,7 @@
         outline-offset: 2px;
       }
       .wl-swatch {
+        flex: none;
         width: 22px;
         height: 14px;
         border-radius: 4px;
@@ -7961,7 +8052,7 @@
               <small class="panel-note">Solo para reconocerla en la billetera. Kite nunca pide el número completo.</small>
             </div>
             <fieldset class="form-row wl-colores">
-              <legend>Color en la billetera</legend>
+              <legend>Color de la tarjeta</legend>
               <div class="wl-colores-opts">
                 <label class="wl-color-opt">
                   <input type="radio" name="tarjeta-color" value="grafito" checked />
@@ -7974,6 +8065,42 @@
                 <label class="wl-color-opt">
                   <input type="radio" name="tarjeta-color" value="porcelana" />
                   <span class="wl-swatch wl-skin-porcelana" aria-hidden="true"></span>Porcelana
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="negro" />
+                  <span class="wl-swatch wl-skin-negro" aria-hidden="true"></span>Negro
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="morado" />
+                  <span class="wl-swatch wl-skin-morado" aria-hidden="true"></span>Morado
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="rojo" />
+                  <span class="wl-swatch wl-skin-rojo" aria-hidden="true"></span>Rojo
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="verde" />
+                  <span class="wl-swatch wl-skin-verde" aria-hidden="true"></span>Verde
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="marino" />
+                  <span class="wl-swatch wl-skin-marino" aria-hidden="true"></span>Azul marino
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="dorado" />
+                  <span class="wl-swatch wl-skin-dorado" aria-hidden="true"></span>Dorado
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="plateado" />
+                  <span class="wl-swatch wl-skin-plateado" aria-hidden="true"></span>Plateado
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="naranja" />
+                  <span class="wl-swatch wl-skin-naranja" aria-hidden="true"></span>Naranja
+                </label>
+                <label class="wl-color-opt">
+                  <input type="radio" name="tarjeta-color" value="fucsia" />
+                  <span class="wl-swatch wl-skin-fucsia" aria-hidden="true"></span>Fucsia
                 </label>
               </div>
             </fieldset>
@@ -9841,6 +9968,22 @@
       // «Efectivo o débito» registra un gasto como siempre. Una tarjeta guarda
       // un consumo (add_consumo_tarjeta, el mismo comando del modal de
       // consumo): no resta de la quincena, resta pagar el resumen.
+      // Colores de la cara de la tarjeta: las mismas claves que acepta el
+      // backend (feature colores-tarjeta, S2).
+      const COLORES_TARJETA = [
+        'grafito',
+        'azul',
+        'porcelana',
+        'negro',
+        'morado',
+        'rojo',
+        'verde',
+        'marino',
+        'dorado',
+        'plateado',
+        'naranja',
+        'fucsia',
+      ];
       let regMedio = 'efectivo';
       let regTarjetas = [];
 
@@ -9876,7 +10019,7 @@
         opcion('efectivo', 'Efectivo o débito', 'resta hoy');
         regTarjetas.forEach((t) => {
           const disp = t.cupoDisponibleCentavos;
-          const color = ['grafito', 'azul', 'porcelana'].includes(t.color) ? t.color : 'grafito';
+          const color = COLORES_TARJETA.includes(t.color) ? t.color : 'grafito';
           opcion(
             t.id,
             t.ultimos4 ? `${t.nombre} •••• ${t.ultimos4}` : t.nombre,
@@ -12214,7 +12357,7 @@
               : dias === 0
                 ? 'vence hoy'
                 : `vence en ${plural(dias, 'día', 'días')}`;
-        const color = ['grafito', 'azul', 'porcelana'].includes(t.color) ? t.color : 'grafito';
+        const color = COLORES_TARJETA.includes(t.color) ? t.color : 'grafito';
         return { cupo, usado, pct, impago, abierto, dias, cuando, color, warn: pct !== null && pct >= 80 };
       }
 
