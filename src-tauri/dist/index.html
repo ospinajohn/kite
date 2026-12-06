@@ -478,6 +478,17 @@
         padding: 0 var(--s-6) var(--s-12);
       }
 
+      .tx-cat {
+        margin-left: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+        white-space: nowrap;
+      }
+
       /* Registro con tarjeta (rediseño B, etapa 4) */
       .reg-label {
         font-size: 0.82rem;
@@ -6376,7 +6387,8 @@
       }
 
       /* El registro oculta filas según el medio de pago: `hidden` manda. */
-      #modal-registro [hidden] {
+      #modal-registro [hidden],
+      #modal-editar-tx [hidden] {
         display: none !important;
       }
     </style>
@@ -7347,13 +7359,13 @@
             <div class="form-row" id="reg-categoria-row">
               <label for="modal-reg-categoria">Categoría</label>
               <select id="modal-reg-categoria">
-                <option value="Alimentación">Alimentación</option>
-                <option value="Transporte">Transporte</option>
-                <option value="Vivienda">Vivienda & Servicios</option>
-                <option value="Ocio">Ocio & Café</option>
-                <option value="Salud">Salud</option>
-                <option value="Ingreso">Nómina / Trabajo</option>
-                <option value="Otro">Otro</option>
+                <option value="alimentacion">Alimentación</option>
+                <option value="transporte">Transporte</option>
+                <option value="vivienda">Vivienda y servicios</option>
+                <option value="ocio">Ocio</option>
+                <option value="salud">Salud</option>
+                <option value="otro">Otro</option>
+                <option value="">Sin categoría</option>
               </select>
             </div>
 
@@ -7482,6 +7494,19 @@
                 maxlength="200"
                 required
               />
+            </div>
+
+            <div class="form-row" id="edit-tx-categoria-row">
+              <label for="edit-tx-categoria">Categoría</label>
+              <select id="edit-tx-categoria">
+                <option value="alimentacion">Alimentación</option>
+                <option value="transporte">Transporte</option>
+                <option value="vivienda">Vivienda y servicios</option>
+                <option value="ocio">Ocio</option>
+                <option value="salud">Salud</option>
+                <option value="otro">Otro</option>
+                <option value="">Sin categoría</option>
+              </select>
             </div>
 
             <div class="form-row">
@@ -9458,7 +9483,7 @@
                   return `
                     <div class="tx-row" onclick="switchTab('historial')">
                       <div class="tx-left">
-                        <div class="tx-icon-box ${isIncome ? 'income' : ''}">${getOutlineIcon(mov.concepto)}</div>
+                        <div class="tx-icon-box ${isIncome ? 'income' : ''}">${getOutlineIcon(mov.categoria || mov.concepto)}</div>
                         <div class="tx-details">
                           <span class="tx-concept">${mov.concepto}</span>
                           <span class="tx-date-category">${fechaCorta(mov.fecha)} · ${mov.origen === 'mensaje' ? 'Rápido' : 'Manual'}</span>
@@ -9684,11 +9709,41 @@
       // =======================================================================
       let modalTipoActual = 'gasto';
 
+      // Categorías (feature categorías, S2/S6): las mismas claves que guarda el
+      // backend. Un movimiento viejo sin categoría se deduce del concepto con
+      // estas mismas claves, así una categoría nunca aparece con dos nombres.
+      const CATEGORIAS = {
+        alimentacion: 'Alimentación',
+        transporte: 'Transporte',
+        vivienda: 'Vivienda y servicios',
+        ocio: 'Ocio',
+        salud: 'Salud',
+        ingreso: 'Ingreso',
+        otro: 'Otro',
+      };
+      function categoriaNombre(clave) {
+        return CATEGORIAS[clave] || '';
+      }
+      function categoriaDeducida(m) {
+        if (m.categoria && CATEGORIAS[m.categoria]) return m.categoria;
+        if (m.tipo === 'ingreso') return 'ingreso';
+        const c = (m.concepto || '').toLowerCase();
+        const tiene = (...xs) => xs.some((x) => c.includes(x));
+        if (tiene('alim', 'comida', 'mercado', 'cena', 'almuerzo', 'desayuno')) return 'alimentacion';
+        if (tiene('arriendo', 'alquiler', 'internet', 'servicios', 'luz', 'agua')) return 'vivienda';
+        if (tiene('transporte', 'gasolina', 'taxi', 'uber', 'bus', 'peaje')) return 'transporte';
+        if (tiene('netflix', 'ocio', 'cine', 'café', 'spotify')) return 'ocio';
+        if (tiene('salud', 'farmacia', 'médico', 'medico', 'eps')) return 'salud';
+        return 'otro';
+      }
+
       function setModalTipo(tipo) {
         modalTipoActual = tipo;
         const isExpense = tipo === 'gasto' || tipo === 'aporte';
         // El medio de pago solo aplica a gastos; un ingreso nunca va a tarjeta.
         $('reg-medio-row').hidden = tipo !== 'gasto';
+        // La categoría elegible es de gasto; un ingreso se guarda como «ingreso».
+        $('reg-categoria-row').hidden = tipo !== 'gasto' || !!regTarjetaActual();
         if (tipo !== 'gasto') regElegirMedio('efectivo');
         $('switch-btn-gasto').classList.toggle('active', isExpense);
         $('switch-btn-ingreso').classList.toggle('active', !isExpense);
@@ -9783,7 +9838,7 @@
         $('reg-tarjeta-campos').hidden = !conTarjeta;
         // Un campo oculto no participa: deshabilitado, el navegador no lo valida.
         $('reg-cuotas').disabled = !conTarjeta;
-        $('reg-categoria-row').hidden = conTarjeta;
+        $('reg-categoria-row').hidden = conTarjeta || modalTipoActual !== 'gasto';
         document.querySelector('label[for="modal-reg-monto"]').textContent = conTarjeta
           ? 'Monto total de la compra (COP)'
           : 'Monto (COP)';
@@ -9873,6 +9928,7 @@
       function openModalRegistro(tipo = 'gasto') {
         $('reg-cuotas').value = '1';
         $('reg-cuota-valor').value = '';
+        $('modal-reg-categoria').value = 'alimentacion';
         // Vuelve a efectivo al instante; las tarjetas llegan después.
         regElegirMedio('efectivo');
         cargarMediosRegistro();
@@ -9967,10 +10023,11 @@
 
         try {
           if (modalTipoActual === 'gasto') {
-            await invoke('register_expense', { montoCentavos: monto, concepto, fecha });
+            const categoria = $('modal-reg-categoria').value || null;
+            await invoke('register_expense', { montoCentavos: monto, concepto, fecha, categoria });
             toast('Gasto registrado con éxito');
           } else {
-            await invoke('register_income', { montoCentavos: monto, concepto, fecha });
+            await invoke('register_income', { montoCentavos: monto, concepto, fecha, categoria: 'ingreso' });
             toast('Ingreso registrado con éxito');
           }
           closeModalRegistro();
@@ -10072,8 +10129,9 @@
                   <tr class="table-row" onclick="abrirDetalleTx('${m.id}')" title="Ver detalle">
                     <td class="table-cell-concept">
                       <div class="tx-left">
-                        <div class="tx-icon-box ${iconClass}">${isAporte ? '◎' : getOutlineIcon(m.concepto)}</div>
+                        <div class="tx-icon-box ${iconClass}">${isAporte ? '◎' : getOutlineIcon(m.categoria || m.concepto)}</div>
                         <span class="table-concept-name">${escapeHtml(m.concepto)}</span>
+                        ${m.categoria ? `<span class="tx-cat">${escapeHtml(categoriaNombre(m.categoria))}</span>` : ''}
                       </div>
                     </td>
                     <td class="table-date"></td>
@@ -10247,6 +10305,14 @@
             <span class="detail-key">Origen</span>
             <span class="detail-value">${origenTxt}</span>
           </div>
+          ${
+            m.tipo === 'aporte'
+              ? ''
+              : `<div class="detail-row">
+            <span class="detail-key">Categoría</span>
+            <span class="detail-value">${escapeHtml(categoriaNombre(m.categoria) || 'Sin categoría')}</span>
+          </div>`
+          }
         `;
 
         $('modal-detalle-tx').classList.add('open');
@@ -10317,6 +10383,10 @@
         actualizadoresPreviewMonetario['edit-tx-monto']();
         $('edit-tx-concepto').value = m.concepto;
         $('edit-tx-fecha').value = m.fecha;
+        // Solo un gasto elige categoría; un ingreso queda en «ingreso» y un
+        // apartado no lleva.
+        $('edit-tx-categoria-row').hidden = m.tipo !== 'gasto';
+        $('edit-tx-categoria').value = m.tipo === 'gasto' ? m.categoria || '' : '';
         if ($('edit-tx-origen-display')) {
           $('edit-tx-origen-display').textContent =
             m.origen === 'mensaje' ? 'Registro rápido (NLP)' : 'Formulario';
@@ -10352,7 +10422,10 @@
             await invoke('edit_apartado', { id, montoCentavos: monto, concepto, fecha });
             toast('Apartado actualizado');
           } else {
-            await invoke('edit_movement', { id, montoCentavos: monto, concepto, fecha });
+            const tipo = $('edit-tx-tipo').value;
+            // Gasto: la elegida (vacío borra). Ingreso: «ingreso».
+            const categoria = tipo === 'gasto' ? $('edit-tx-categoria').value : 'ingreso';
+            await invoke('edit_movement', { id, montoCentavos: monto, concepto, fecha, categoria });
             toast('Movimiento actualizado');
           }
           cerrarEditarTx();
@@ -10365,7 +10438,7 @@
             cargarMetas();
           }
         } catch (err) {
-          toast('Error al actualizar');
+          toast(typeof err === 'string' ? err : 'Error al actualizar');
         }
       });
 
@@ -10433,39 +10506,9 @@
           // Agrupación y render de Categorías
           const catMap = new Map();
           gastosList.forEach((g) => {
-            let cat = (g.categoria || '').trim();
-            if (!cat) {
-              const c = (g.concepto || '').toLowerCase();
-              if (
-                c.includes('alim') ||
-                c.includes('comida') ||
-                c.includes('mercado') ||
-                c.includes('cena')
-              )
-                cat = 'Alimentación';
-              else if (
-                c.includes('arriendo') ||
-                c.includes('alquiler') ||
-                c.includes('internet') ||
-                c.includes('servicios')
-              )
-                cat = 'Vivienda & Servicios';
-              else if (
-                c.includes('transporte') ||
-                c.includes('gas') ||
-                c.includes('taxi') ||
-                c.includes('uber')
-              )
-                cat = 'Transporte';
-              else if (
-                c.includes('netflix') ||
-                c.includes('ocio') ||
-                c.includes('cine') ||
-                c.includes('café')
-              )
-                cat = 'Ocio & Suscripciones';
-              else cat = 'Otros Gastos';
-            }
+            // Un apartado no es una categoría de gasto: va a su propio grupo.
+            const cat =
+              g.tipo === 'aporte' ? 'Apartados a metas' : categoriaNombre(categoriaDeducida(g));
             catMap.set(cat, (catMap.get(cat) || 0) + Number(g.monto_centavos || 0));
           });
 
