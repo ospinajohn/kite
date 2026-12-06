@@ -4173,7 +4173,10 @@
         position: absolute;
         inset: 0;
         border-radius: inherit;
+        /* Gloss finish (default): fine grain, a diagonal reflection band and the top-left light. */
         background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+          linear-gradient(118deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.13) 44%, rgba(255, 255, 255, 0.03) 52%, rgba(255, 255, 255, 0) 64%),
           radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 58%),
           linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.14) 100%);
         pointer-events: none;
@@ -4300,14 +4303,56 @@
         --wl-pill: rgba(0, 0, 0, 0.1);
         --wl-on: #f2843a;
       }
-      .wl-kite {
+      /* Card finishes: metal for gold/silver, matte for black/graphite,
+         gloss (the base ::before highlight) for the rest. Layers live in
+         ::before so they stay under the text. */
+      .wl-skin-dorado::before,
+      .wl-skin-plateado::before {
+        background:
+          linear-gradient(115deg, rgba(255, 255, 255, 0) 18%, rgba(255, 255, 255, 0.34) 40%, rgba(255, 255, 255, 0) 60%),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, rgba(0, 0, 0, 0.035) 1px 3px),
+          linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 50%);
+      }
+      .wl-skin-negro::before,
+      .wl-skin-grafito::before {
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+          radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 58%);
+      }
+      .wl-skin-negro .wl-shine,
+      .wl-skin-grafito .wl-shine {
+        display: none;
+      }
+      .wl-skin-dorado .wl-shine,
+      .wl-skin-plateado .wl-shine {
+        background: linear-gradient(
+          100deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.32) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+      }
+      .wl-patron {
         position: absolute;
-        right: -34px;
-        bottom: -58px;
-        width: 200px;
-        height: 260px;
-        opacity: 0.09;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         pointer-events: none;
+        opacity: 0.22;
+        /* Fades out on the left so the chip and the digits stay clean. */
+        -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 62%);
+        mask-image: linear-gradient(90deg, transparent 30%, #000 62%);
+      }
+      .wl-patron path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 0.6;
+      }
+      .wl-mark {
+        width: 22px;
+        height: 28px;
+        flex-shrink: 0;
+        opacity: 0.72;
       }
       .wl-shine {
         position: absolute;
@@ -4404,51 +4449,21 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         letter-spacing: 0.06em;
       }
-      .wl-mid {
-        position: relative;
-        margin-top: auto;
-      }
-      .wl-k {
-        display: block;
-        font-size: 12px;
-        font-weight: 600;
-        opacity: 0.72;
-      }
-      .wl-big {
-        display: block;
-        font-size: 32px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.15;
-        font-variant-numeric: tabular-nums;
-      }
       .wl-foot {
         position: relative;
-        margin-top: 16px;
-      }
-      .wl-foot-row {
+        margin-top: auto;
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        font-size: 11.5px;
+        font-size: 17px;
         font-weight: 600;
-        opacity: 0.88;
-        margin-bottom: 7px;
+        opacity: 0.9;
       }
       .wl-digits {
         letter-spacing: 0.1em;
       }
-      .wl-bar {
-        display: block;
-        height: 3.5px;
-        border-radius: 999px;
-        background: var(--wl-track);
-        overflow: hidden;
-      }
-      .wl-bar > span {
-        display: block;
-        height: 100%;
-        border-radius: 999px;
-        background: var(--wl-fill);
+      .wl-digits.is-empty {
+        opacity: 0.45;
       }
       .wl-dots {
         display: flex;
@@ -7527,12 +7542,12 @@
             <div class="top-title pagos-cabecera">
               <div>
                 <h1>Pagos</h1>
-                <p>Tarjetas, compromisos y compras programadas. Acá se configuran; lo del día se paga desde Inicio.</p>
+                <p>Tarjetas, compromisos y compras programadas. Los compromisos del día se pagan desde Inicio.</p>
               </div>
               <div class="pagos-acciones">
-                <button class="btn-sm-action" id="btn-nueva-tarjeta" type="button">+ Tarjeta</button>
+                <button class="btn-submit" id="btn-nueva-tarjeta" type="button">+ Tarjeta</button>
                 <button class="btn-sm-action" id="btn-pagos-nuevo-gp" type="button">+ Gasto programado</button>
-                <button class="btn-submit" id="btn-nuevo-compromiso" type="button">+ Compromiso</button>
+                <button class="btn-sm-action" id="btn-nuevo-compromiso" type="button">+ Compromiso</button>
               </div>
             </div>
 
@@ -12866,36 +12881,65 @@
         return svg;
       }
 
+      // Guilloché pattern (option C): only on gloss colours, except porcelain.
+      const WL_SIN_PATRON = new Set(['dorado', 'plateado', 'negro', 'grafito', 'porcelana']);
+
+      /** Deterministic fine-line pattern derived from the card id: same card, same drawing. */
+      function wlPatron(id) {
+        let h = 2166136261;
+        for (const c of String(id)) {
+          h ^= c.charCodeAt(0);
+          h = Math.imul(h, 16777619);
+        }
+        let seed = h >>> 0;
+        const r = () => {
+          seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6d2b79f5) >>> 0;
+          return (seed % 10000) / 10000;
+        };
+        const cy = 90 + r() * 70;
+        const amp = 18 + r() * 24;
+        const freq = ((1.2 + r() * 2.2) * Math.PI * 2) / 340;
+        const rot = -20 + r() * 40;
+        const lineas = 14 + Math.floor(r() * 8);
+        const drift = 0.18 + r() * 0.3;
+        const fase = r() * 6.28;
+        const svg = dlSvg('svg', {
+          class: 'wl-patron',
+          viewBox: '0 0 340 214',
+          preserveAspectRatio: 'none',
+          'aria-hidden': 'true',
+        });
+        const g = dlSvg('g', { transform: `rotate(${rot.toFixed(1)} 170 107)` });
+        for (let k = 0; k < lineas; k++) {
+          let d = '';
+          for (let x = -60; x <= 400; x += 4) {
+            const y =
+              cy +
+              amp * Math.sin(freq * x + fase + k * drift) * Math.cos(freq * 0.37 * x + k * 0.09) +
+              (k - lineas / 2) * 2.2;
+            d += `${x === -60 ? 'M' : 'L'}${x} ${y.toFixed(1)}`;
+          }
+          g.appendChild(dlSvg('path', { d }));
+        }
+        svg.appendChild(g);
+        return svg;
+      }
+
       function wlCara(t) {
         const d = wlDatos(t);
         const face = wlEl('span', `wl-face wl-skin-${d.color}`);
-        const kite = dlSvg('svg', {
-          class: 'wl-kite',
-          viewBox: '0 0 100 130',
-          fill: 'none',
-          stroke: 'currentColor',
-          'stroke-width': 1.2,
-          'aria-hidden': 'true',
-        });
-        kite.appendChild(dlSvg('path', { d: 'M50 2 L98 46 L50 128 L2 46 Z' }));
-        kite.appendChild(dlSvg('path', { d: 'M50 2 V128 M2 46 H98' }));
-        face.appendChild(kite);
+        if (!WL_SIN_PATRON.has(d.color)) face.appendChild(wlPatron(t.id));
         face.appendChild(wlEl('span', 'wl-shine'));
 
         const top = wlEl('span', 'wl-top');
         top.appendChild(wlEl('span', 'wl-name', t.nombre));
-        const pill = wlEl('span', 'wl-pill');
         if (d.warn) {
+          const pill = wlEl('span', 'wl-pill');
           pill.classList.add('is-warn');
           pill.appendChild(wlIconoAlerta());
           pill.appendChild(wlEl('span', '', 'Cupo casi lleno'));
-        } else if (d.impago > 0) {
-          const cuantos = Number(t.badge) || 0;
-          pill.textContent = cuantos > 1 ? `${cuantos} por pagar` : 'Por pagar';
-        } else {
-          pill.textContent = 'Al día';
+          top.appendChild(pill);
         }
-        top.appendChild(pill);
         face.appendChild(top);
 
         const hw = wlEl('span', 'wl-hardware');
@@ -12912,23 +12956,28 @@
         hw.appendChild(nfcSvg);
         face.appendChild(hw);
 
-        const mid = wlEl('span', 'wl-mid');
-        mid.appendChild(wlEl('span', 'wl-k', d.impago > 0 ? 'Resumen por pagar' : 'Lo que llevás'));
-        mid.appendChild(wlEl('span', 'wl-big', formatMoney(d.impago > 0 ? d.impago : d.abierto)));
-        face.appendChild(mid);
-
+        // The face shows identity only; amounts and quota live in the panel.
+        // Without saved digits it shows a dimmed masked row, never invented numbers.
         const foot = wlEl('span', 'wl-foot');
-        const fila = wlEl('span', 'wl-foot-row');
-        fila.appendChild(wlEl('span', 'wl-digits', t.ultimos4 ? `•••• ${t.ultimos4}` : `Corte ${t.diaCorte}`));
-        fila.appendChild(wlEl('span', '', d.pct !== null ? `Cupo ${d.pct}%` : 'Sin cupo cargado'));
-        foot.appendChild(fila);
-        if (d.pct !== null) {
-          const bar = wlEl('span', 'wl-bar');
-          const fill = wlEl('span');
-          fill.style.width = `${d.pct}%`;
-          bar.appendChild(fill);
-          foot.appendChild(bar);
+        const digits = wlEl('span', 'wl-digits', t.ultimos4 ? `•••• ${t.ultimos4}` : '•••• ••••');
+        if (!t.ultimos4) {
+          digits.classList.add('is-empty');
+          digits.setAttribute('aria-hidden', 'true');
         }
+        foot.appendChild(digits);
+        // Kite seal where a real card carries its network logo.
+        const mark = dlSvg('svg', {
+          class: 'wl-mark',
+          viewBox: '0 0 100 130',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': 7,
+          'stroke-linejoin': 'round',
+          'aria-hidden': 'true',
+        });
+        mark.appendChild(dlSvg('path', { d: 'M50 6 L94 46 L50 124 L6 46 Z' }));
+        mark.appendChild(dlSvg('path', { d: 'M50 6 V124 M6 46 H94', 'stroke-width': 4 }));
+        foot.appendChild(mark);
         face.appendChild(foot);
         return face;
       }
@@ -13074,7 +13123,7 @@
         wlRefs.cajaPagar.k.textContent = 'Resumen a pagar';
         wlRefs.cajaPagar.v.textContent = formatMoney(d.impago);
         wlRefs.cajaPagar.n.textContent =
-          d.impago > 0 ? 'Ya resta del libre' : 'Nada cerrado sin pagar';
+          d.impago > 0 ? 'Ya se descuenta de tu libre' : 'Nada cerrado sin pagar';
         wlRefs.cajaAbierto.k.textContent = 'Próximo resumen (abierto)';
         wlRefs.cajaAbierto.v.textContent = formatMoney(d.abierto);
         wlRefs.cajaAbierto.n.textContent = t.proximoCorte
@@ -13086,7 +13135,7 @@
           const disponible = Math.max(0, d.cupo - d.usado);
           wlRefs.cupoTxt.textContent = `Usado ${formatMoney(d.usado)} de ${formatMoney(d.cupo)}`;
           wlRefs.cupoPct.textContent = d.warn
-            ? `Disponible ${formatMoney(disponible)} · >80%`
+            ? `Disponible ${formatMoney(disponible)} · casi lleno`
             : `Disponible ${formatMoney(disponible)}`;
           wlRefs.cupoFill.style.width = `${d.pct}%`;
           wlRefs.cupoBar.setAttribute(
@@ -13107,9 +13156,9 @@
           wlRefs = null;
           cont.innerHTML = `
             <div style="padding: 18px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 12px; margin-top: 6px;">
-              <p style="font-size: 0.95rem; font-weight: 600; margin: 0 0 6px;">Todavía no tenés tarjetas</p>
+              <p style="font-size: 0.95rem; font-weight: 600; margin: 0 0 6px;">Todavía no tienes tarjetas</p>
               <p style="font-size: 0.84rem; color: var(--ink-3); margin: 0 0 10px;">
-                Cargá una tarjeta con su día de corte y vencimiento: la app arma el resumen de cada
+                Agrega una tarjeta con su día de corte y vencimiento: la app arma el resumen de cada
                 mes y el único gasto real es el pago del resumen.
               </p>
               <button class="btn-sm-action primary" type="button" data-action="nueva-tarjeta">
