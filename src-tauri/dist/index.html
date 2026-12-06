@@ -3868,6 +3868,90 @@
         background: linear-gradient(145deg, #1a1a1a 0%, #0e0e0e 100%);
         border: 1px solid rgba(255, 255, 255, 0.1);
       }
+
+      /* Opción A: Modo claro 100% claro para la gráfica de Inicio y Meta activa */
+      :root:not([data-theme='dark']) .dash-linea {
+        background: #ffffff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+      }
+      :root:not([data-theme='dark']) .dl-headline {
+        color: var(--ink);
+      }
+      :root:not([data-theme='dark']) .dl-seg {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+      }
+      :root:not([data-theme='dark']) .dl-seg button,
+      :root:not([data-theme='dark']) .dl-toggle {
+        color: var(--ink-2);
+      }
+      :root:not([data-theme='dark']) .dl-seg button[aria-pressed='true'] {
+        background: #111827;
+        color: #ffffff;
+      }
+      :root:not([data-theme='dark']) .dl-toggle {
+        border-color: rgba(17, 24, 39, 0.25);
+        color: var(--ink);
+      }
+      :root:not([data-theme='dark']) .dl-toggle[aria-pressed='true'] {
+        background: rgba(17, 24, 39, 0.06);
+      }
+      :root:not([data-theme='dark']) .dl-readout,
+      :root:not([data-theme='dark']) .dl-detail {
+        background: var(--surface-2);
+        border-color: var(--line);
+        color: var(--ink-2);
+      }
+      :root:not([data-theme='dark']) .dl-detail strong,
+      :root:not([data-theme='dark']) .dl-value,
+      :root:not([data-theme='dark']) .dl-event {
+        color: var(--ink);
+      }
+      :root:not([data-theme='dark']) .dl-k,
+      :root:not([data-theme='dark']) .dl-date,
+      :root:not([data-theme='dark']) .dl-hint,
+      :root:not([data-theme='dark']) .dl-days,
+      :root:not([data-theme='dark']) .dl-table summary,
+      :root:not([data-theme='dark']) #dl-ylabels {
+        color: var(--ink-3);
+      }
+      :root:not([data-theme='dark']) .dl-sep,
+      :root:not([data-theme='dark']) .dl-table {
+        border-color: var(--line);
+      }
+      :root:not([data-theme='dark']) #dl-svg line,
+      :root:not([data-theme='dark']) #dl-wf-svg line {
+        stroke: rgba(17, 24, 39, 0.14);
+      }
+      :root:not([data-theme='dark']) #dl-wf-svg text {
+        fill: var(--ink);
+      }
+      :root:not([data-theme='dark']) #dash-meta-card {
+        background: #ffffff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+      }
+      :root:not([data-theme='dark']) #dash-meta-card .inicio-meta-eyebrow,
+      :root:not([data-theme='dark']) #dash-meta-card .inicio-meta-link,
+      :root:not([data-theme='dark']) #dash-meta-card .inicio-meta-objetivo {
+        color: var(--ink-3);
+      }
+      :root:not([data-theme='dark']) #dash-meta-card .inicio-meta-link:hover,
+      :root:not([data-theme='dark']) #dash-meta-card #dash-meta-nombre,
+      :root:not([data-theme='dark']) #dash-meta-card .inicio-meta-ahorrado {
+        color: var(--ink);
+      }
+      :root:not([data-theme='dark']) #dash-meta-card .ring span {
+        background: #ffffff;
+        color: var(--ink);
+      }
+      :root:not([data-theme='dark']) #dash-meta-card #dash-meta-apartar {
+        background: #111827;
+        color: #ffffff;
+      }
       .dl-head {
         display: flex;
         flex-wrap: wrap;
