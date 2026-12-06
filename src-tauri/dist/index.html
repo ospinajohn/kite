@@ -596,6 +596,81 @@
         flex: 1 1 250px;
         min-width: 0;
       }
+      #dash-meta-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        gap: 16px;
+      }
+      .inicio-meta-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .inicio-meta-eyebrow {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-3);
+        margin: 0;
+      }
+      .inicio-meta-link {
+        border: 0;
+        background: transparent;
+        color: var(--ink-3);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 2px 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 140ms ease;
+      }
+      .inicio-meta-link:hover {
+        color: var(--ink);
+      }
+      .inicio-meta-body {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .inicio-meta-info {
+        flex: 1;
+        min-width: 0;
+      }
+      #dash-meta-card #dash-meta-nombre {
+        font-size: 1.08rem;
+        font-weight: 750;
+        color: var(--ink);
+        margin: 0 0 6px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      .inicio-meta-ahorrado {
+        display: block;
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .inicio-meta-objetivo {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.8rem;
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
+      #dash-meta-card .ring {
+        width: 66px;
+        height: 66px;
+        flex-shrink: 0;
+      }
+      #dash-meta-card #dash-meta-apartar {
+        width: 100%;
+        justify-content: center;
+      }
       .inicio-ritmo {
         display: flex;
         flex-direction: column;
@@ -751,6 +826,113 @@
       .pagos-side .comp-item .btn-submit {
         margin-left: auto;
         white-space: nowrap;
+      }
+
+      /* Gastos programados — tarjeta lateral limpia y alineada */
+      #card-gastos-programados .gp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+      #card-gastos-programados .gp-head h2 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 1rem;
+        line-height: 1.2;
+      }
+      #card-gastos-programados .gp-sub {
+        margin: 0 0 14px;
+        font-size: 0.78rem;
+        color: var(--ink-3);
+      }
+      #gp-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .gp-item {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface-2);
+        transition: border-color 140ms ease;
+      }
+      .gp-item:hover {
+        border-color: var(--line-strong);
+      }
+      .gp-item-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .gp-item-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .gp-item-amount {
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: var(--ink);
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .gp-item-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--ink-3);
+      }
+      .gp-pill {
+        font-size: 0.7rem;
+        font-weight: 700;
+        white-space: nowrap;
+        padding: 2px 8px;
+        border-radius: 999px;
+        line-height: 1.4;
+      }
+      .gp-item-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .gp-item-actions-sec {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .gp-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 0.8rem;
+        color: var(--ink-3);
+      }
+      .gp-footer strong {
+        color: var(--ink);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
       }
       #tab-pagos.is-detalle .pagos-cabecera,
       #tab-pagos.is-detalle .pagos-tarjetas,
@@ -3798,6 +3980,33 @@
         flex-direction: column;
         gap: 14px;
       }
+      .dl-cascada {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .dl-wf-wrap {
+        width: 100%;
+        min-height: 210px;
+      }
+      #dl-wf-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 250px;
+        overflow: visible;
+      }
+      .dl-wf-col {
+        cursor: pointer;
+        transition: opacity 140ms ease;
+      }
+      .dl-wf-col:hover,
+      .dl-wf-col.is-active {
+        opacity: 1;
+      }
+      .dl-wf-col.is-dim {
+        opacity: 0.55;
+      }
       .dl-bar,
       .dl-bar-labels {
         display: flex;
@@ -3954,15 +4163,34 @@
         transition:
           translate 0.25s ease,
           box-shadow 0.25s ease;
-        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+          0 -2px 10px rgba(0, 0, 0, 0.14);
+      }
+      .wl-face::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background:
+          radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 58%),
+          linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.14) 100%);
+        pointer-events: none;
       }
       .wl-card[aria-pressed='true'] .wl-face {
         box-shadow:
-          0 20px 44px rgba(0, 0, 0, 0.24),
-          0 4px 10px rgba(0, 0, 0, 0.1);
+          inset 0 1px 0 rgba(255, 255, 255, 0.34),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+          0 24px 48px rgba(0, 0, 0, 0.36),
+          0 6px 14px rgba(0, 0, 0, 0.18);
       }
       .wl-card[aria-pressed='false']:hover .wl-face {
         translate: 0 -8px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.32),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+          0 14px 28px rgba(0, 0, 0, 0.28);
       }
       .wl-skin-grafito {
         background: linear-gradient(145deg, #2b2b2b 0%, #1a1a1a 100%);
@@ -4119,12 +4347,14 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 11px;
-        font-weight: 800;
+        font-size: 10.5px;
+        font-weight: 700;
         white-space: nowrap;
-        padding: 4px 9px;
+        padding: 3px 9px;
         border-radius: 999px;
         background: var(--wl-pill);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(8px);
       }
       .wl-pill.is-warn {
         background: currentColor;
@@ -4134,6 +4364,45 @@
       }
       .wl-pill.is-warn svg {
         stroke: var(--wl-on);
+      }
+      .wl-hardware {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        opacity: 0.85;
+      }
+      .wl-chip {
+        width: 34px;
+        height: 24px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1));
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .wl-skin-porcelana .wl-chip,
+      .wl-skin-dorado .wl-chip,
+      .wl-skin-plateado .wl-chip {
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.04));
+        border-color: rgba(0, 0, 0, 0.22);
+      }
+      .wl-chip svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .wl-nfc {
+        width: 16px;
+        height: 16px;
+        opacity: 0.72;
+        flex-shrink: 0;
+      }
+      .wl-digits {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        letter-spacing: 0.06em;
       }
       .wl-mid {
         position: relative;
@@ -4155,21 +4424,22 @@
       }
       .wl-foot {
         position: relative;
-        margin-top: 14px;
+        margin-top: 16px;
       }
       .wl-foot-row {
         display: flex;
         justify-content: space-between;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
-        margin-bottom: 6px;
+        opacity: 0.88;
+        margin-bottom: 7px;
       }
       .wl-digits {
         letter-spacing: 0.1em;
       }
       .wl-bar {
         display: block;
-        height: 5px;
+        height: 3.5px;
         border-radius: 999px;
         background: var(--wl-track);
         overflow: hidden;
@@ -4337,25 +4607,26 @@
       }
       .wl-colores-opts {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
       }
-      @media (max-width: 560px) {
+      @media (max-width: 440px) {
         .wl-colores-opts {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
       .wl-color-opt {
         display: flex;
         min-width: 0;
+        overflow: hidden;
         white-space: nowrap;
         align-items: center;
-        gap: 8px;
-        min-height: 44px;
+        gap: 7px;
+        min-height: 40px;
         padding: 0 10px;
-        border-radius: 12px;
+        border-radius: 11px;
         border: 1px solid var(--line);
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 600;
         cursor: pointer;
       }
@@ -4373,8 +4644,8 @@
       }
       .wl-swatch {
         flex: none;
-        width: 22px;
-        height: 14px;
+        width: 18px;
+        height: 12px;
         border-radius: 4px;
       }
       @keyframes wlIn {
@@ -6667,6 +6938,7 @@
                 <div class="dl-actions">
                   <div class="dl-seg" role="group" aria-label="Vista">
                     <button type="button" id="dl-v-dia" aria-pressed="true">Día a día</button>
+                    <button type="button" id="dl-v-cascada" aria-pressed="false">Cascada</button>
                     <button type="button" id="dl-v-reparto" aria-pressed="false">
                       A dónde va la plata
                     </button>
@@ -6710,6 +6982,14 @@
                 <div class="dl-detail" id="dl-detail" aria-live="polite"></div>
               </div>
 
+              <div class="dl-cascada" id="dl-view-cascada" hidden>
+                <div class="dl-k" id="dl-wf-title">Cómo llegás a tu libre de la quincena</div>
+                <div class="dl-wf-wrap">
+                  <svg id="dl-wf-svg" viewBox="0 0 1000 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica en cascada de la quincena"></svg>
+                </div>
+                <div class="dl-detail" id="dl-wf-detail" aria-live="polite"></div>
+              </div>
+
               <details class="dl-table">
                 <summary>Ver como tabla</summary>
                 <table>
@@ -6740,33 +7020,35 @@
                 <p class="sub" id="dash-ritmo-nota"></p>
               </section>
                 <section class="dark-card" id="dash-meta-card" aria-label="Meta de ahorro">
-                  <div>
-                    <h3 id="dash-meta-title">Plan de ahorro · Meta activa</h3>
-                    <p id="dash-meta-nombre">Cargando...</p>
-                    <p style="margin-top: 6px" id="dash-meta-montos-wrap">
-                      <span class="num" style="font-weight: 700" id="dash-meta-ahorrado">$ 0</span>
-                      de <span class="num" id="dash-meta-objetivo">$ 0</span> · faltan
-                      <span class="num" id="dash-meta-faltante">$ 0</span>
-                    </p>
-                    <p
-                      style="margin-top: 6px; color: #10b981; font-weight: 600"
-                      id="dash-meta-estado"
+                  <div class="inicio-meta-head">
+                    <span class="inicio-meta-eyebrow" id="dash-meta-title">Meta activa</span>
+                    <button class="inicio-meta-link" id="dash-meta-ver" type="button">Ver metas →</button>
+                  </div>
+                  <div class="inicio-meta-body">
+                    <div class="inicio-meta-info">
+                      <p id="dash-meta-nombre">Cargando...</p>
+                      <div id="dash-meta-montos-wrap">
+                        <span class="num inicio-meta-ahorrado" id="dash-meta-ahorrado">$ 0</span>
+                        <span class="inicio-meta-objetivo">
+                          de <span class="num" id="dash-meta-objetivo">$ 0</span>
+                        </span>
+                        <span id="dash-meta-faltante" hidden>$ 0</span>
+                      </div>
+                      <p
+                        style="margin: 6px 0 0; font-size: 0.78rem; color: #10b981; font-weight: 600; display: none"
+                        id="dash-meta-estado"
+                      ></p>
+                    </div>
+                    <div
+                      class="ring"
+                      id="dash-meta-ring-wrap"
+                      role="img"
+                      aria-label="Progreso de meta"
                     >
-                      Estado: al día
-                    </p>
-                    <div class="inicio-meta-acciones">
-                      <button class="inicio-meta-btn" id="dash-meta-apartar" type="button">Apartar dinero</button>
-                      <button class="inicio-meta-btn is-ghost" id="dash-meta-ver" type="button">Ver metas</button>
+                      <span id="dash-meta-pct">0%</span>
                     </div>
                   </div>
-                  <div
-                    class="ring"
-                    id="dash-meta-ring-wrap"
-                    role="img"
-                    aria-label="Progreso de meta"
-                  >
-                    <span id="dash-meta-pct">0%</span>
-                  </div>
+                  <button class="inicio-meta-btn" id="dash-meta-apartar" type="button">Apartar dinero</button>
                 </section>
             </div>
           </main>
@@ -7373,32 +7655,26 @@
                 </section>
                 <!-- Gastos programados (feature 008) -->
                 <section class="card" id="card-gastos-programados">
-                  <div class="head">
-                    <div>
-                      <h2>
-                        Gastos programados<span
-                          class="compromiso-badge"
-                          id="gp-badge"
-                          style="display: none"
-                        ></span>
-                      </h2>
-                      <span class="sub">Compras futuras de una sola vez — solo como aviso</span>
-                    </div>
+                  <div class="gp-head">
+                    <h2>
+                      Gastos programados<span
+                        class="compromiso-badge"
+                        id="gp-badge"
+                        style="display: none"
+                      ></span>
+                    </h2>
                     <button
-                      class="btn-sm-action primary"
+                      class="btn-sm-action"
                       id="btn-abrir-gp"
                       type="button"
                       style="flex-shrink: 0"
                     >
-                      + Programar gasto
+                      + Nuevo
                     </button>
                   </div>
-                  <p class="panel-note" style="margin: 0 0 4px">
-                    No descuenta del «Libre de la quincena» ni del libre real hasta que generás el
-                    gasto.
-                  </p>
+                  <p class="gp-sub">Solo aviso · no descuenta del libre</p>
                   <div id="gp-lista"></div>
-                  <p class="panel-note" id="gp-total" style="margin: 10px 0 0"></p>
+                  <div class="gp-footer" id="gp-total" style="display: none"></div>
                 </section>
               </aside>
             </div>
@@ -9155,10 +9431,13 @@
         $('dl-headline').textContent = titular;
 
         $('dl-v-dia').setAttribute('aria-pressed', String(dlState.vista === 'dia'));
+        $('dl-v-cascada').setAttribute('aria-pressed', String(dlState.vista === 'cascada'));
         $('dl-v-reparto').setAttribute('aria-pressed', String(dlState.vista === 'reparto'));
         vistaDia.hidden = dlState.vista !== 'dia';
+        $('dl-view-cascada').hidden = dlState.vista !== 'cascada';
         vistaReparto.hidden = dlState.vista !== 'reparto';
         if (dlState.vista === 'dia') renderDlDia(l);
+        else if (dlState.vista === 'cascada') renderDlCascada(l, fin);
         else renderDlReparto(l, fin);
         renderDlTabla(l);
       }
@@ -9435,6 +9714,198 @@
         }
       }
 
+      function renderDlCascada(l, fin) {
+        const svg = $('dl-wf-svg');
+        const det = $('dl-wf-detail');
+        svg.replaceChildren();
+        det.replaceChildren();
+
+        const ingresos = Number(l.ingresosCentavos) || 0;
+        const salidas = [
+          { k: 'Gastos', v: Number(l.gastosCentavos) || 0, detalle: 'Gastos ya registrados en la quincena.' },
+          { k: 'Apartados', v: Number(l.apartadosCentavos) || 0, detalle: 'Dinero apartado para tus metas.' },
+          { k: 'Compromisos', v: Number(l.compromisosCentavos) || 0, detalle: 'Compromisos pendientes y atrasados.' },
+          { k: 'Tarjetas', v: Number(l.tarjetasCentavos) || 0, detalle: 'Resúmenes de tarjeta cerrados por pagar.' },
+        ];
+        if (dlState.prog) {
+          salidas.push({
+            k: 'Programados',
+            v: Number(l.programadosCentavos) || 0,
+            detalle: 'Gastos programados que todavía no generaste.',
+            rayado: true,
+          });
+        }
+
+        const pasos = [];
+        let acc = ingresos;
+        pasos.push({
+          k: 'Ingresos',
+          tipo: 'inicio',
+          delta: ingresos,
+          desde: 0,
+          hasta: ingresos,
+          detalle: 'Total de ingresos registrados en esta quincena.',
+        });
+        salidas.forEach((s) => {
+          if (s.v <= 0) return;
+          const desde = acc;
+          acc -= s.v;
+          pasos.push({
+            k: s.k,
+            tipo: 'salida',
+            delta: -s.v,
+            desde,
+            hasta: acc,
+            detalle: s.detalle,
+            rayado: s.rayado,
+          });
+        });
+        pasos.push({
+          k: fin < 0 ? 'Faltante' : 'Libre',
+          tipo: fin < 0 ? 'deficit' : 'libre',
+          delta: fin,
+          desde: 0,
+          hasta: fin,
+          detalle:
+            fin < 0
+              ? `Lo comprometido supera tus ingresos por ${formatMoney(-fin)}.`
+              : `Saldo libre estimado para cerrar la quincena.`,
+        });
+
+        const todosVals = [0];
+        pasos.forEach((p) => {
+          todosVals.push(p.desde, p.hasta);
+        });
+        const maxV = niceMax(Math.max(...todosVals, 1));
+        const minRaw = Math.min(...todosVals, 0);
+        const minV = minRaw < 0 ? -niceMax(-minRaw) : 0;
+
+        const W = 1000;
+        const topPad = 32;
+        const botPad = 42;
+        const H = 240;
+        const plotH = H - topPad - botPad;
+        const yOf = (v) => topPad + ((maxV - v) / (maxV - minV)) * plotH;
+        const yZero = yOf(0);
+
+        svg.appendChild(
+          dlSvg('line', {
+            x1: 24,
+            x2: W - 24,
+            y1: yZero,
+            y2: yZero,
+            stroke: 'rgba(255,255,255,0.22)',
+            'stroke-width': 1,
+          }),
+        );
+
+        const n = pasos.length;
+        const innerW = W - 64;
+        const stepW = innerW / n;
+        const barW = Math.min(92, Math.max(44, stepW * 0.54));
+
+        const elegir = (idx) => {
+          svg.querySelectorAll('.dl-wf-col').forEach((g, k) => {
+            g.classList.toggle('is-active', k === idx);
+            g.classList.toggle('is-dim', k !== idx);
+          });
+          const p = pasos[idx];
+          det.replaceChildren();
+          const t = document.createElement('strong');
+          const signo = p.tipo === 'salida' ? '− ' : p.delta < 0 ? '− ' : '';
+          t.textContent = `${p.k} · ${signo}${formatMoney(Math.abs(p.delta))}`;
+          const s = document.createElement('span');
+          s.textContent =
+            p.tipo === 'salida'
+              ? `${p.detalle} Saldo tras este bloque: ${dlDinero(p.hasta)}.`
+              : p.detalle;
+          det.append(t, s);
+        };
+
+        pasos.forEach((p, i) => {
+          const cx = 32 + stepW * i + stepW / 2;
+          const x = cx - barW / 2;
+          const y1 = yOf(Math.max(p.desde, p.hasta));
+          const y2 = yOf(Math.min(p.desde, p.hasta));
+          const h = Math.max(y2 - y1, 4);
+
+          if (i > 0 && i < n - 1) {
+            const prevCx = 32 + stepW * (i - 1) + stepW / 2;
+            const yConn = yOf(p.desde);
+            svg.appendChild(
+              dlSvg('line', {
+                x1: prevCx + barW / 2 + 2,
+                x2: x - 2,
+                y1: yConn,
+                y2: yConn,
+                stroke: 'rgba(255,255,255,0.18)',
+                'stroke-dasharray': '3 3',
+                'stroke-width': 1,
+              }),
+            );
+          }
+
+          const g = dlSvg('g', {
+            class: 'dl-wf-col',
+            tabindex: '0',
+            role: 'button',
+            'aria-label': `${p.k} ${formatMoney(Math.abs(p.delta))}`,
+          });
+
+          const fill =
+            p.tipo === 'inicio'
+              ? '#10b981'
+              : p.tipo === 'libre'
+                ? '#60a5fa'
+                : p.tipo === 'deficit'
+                  ? '#ef4444'
+                  : p.rayado
+                    ? 'rgba(161,161,170,0.45)'
+                    : '#f43f5e';
+
+          g.appendChild(
+            dlSvg('rect', {
+              x,
+              y: y1,
+              width: barW,
+              height: h,
+              rx: 6,
+              fill,
+            }),
+          );
+
+          const valText = dlSvg('text', {
+            x: cx,
+            y: Math.max(16, y1 - 8),
+            'text-anchor': 'middle',
+            fill: 'rgba(255,255,255,0.9)',
+            'font-size': '12',
+            'font-weight': '700',
+          });
+          const pref = p.tipo === 'salida' ? '−' : p.delta < 0 ? '−' : '';
+          valText.textContent = `${pref}${dlCompacto(Math.abs(p.delta))}`;
+          g.appendChild(valText);
+
+          const lbl = dlSvg('text', {
+            x: cx,
+            y: H - 14,
+            'text-anchor': 'middle',
+            fill: 'rgba(255,255,255,0.68)',
+            'font-size': '12',
+            'font-weight': '600',
+          });
+          lbl.textContent = p.k;
+          g.appendChild(lbl);
+
+          g.addEventListener('pointerenter', () => elegir(i));
+          g.addEventListener('click', () => elegir(i));
+          g.addEventListener('focus', () => elegir(i));
+          svg.appendChild(g);
+        });
+
+        elegir(n - 1);
+      }
+
       function renderDlTabla(l) {
         const body = $('dl-table-body');
         body.replaceChildren();
@@ -9468,6 +9939,10 @@
       $('dash-rango-chip').addEventListener('click', () => switchTab('planificacion'));
       $('dl-v-dia').addEventListener('click', () => {
         dlState.vista = 'dia';
+        renderLineaQuincena();
+      });
+      $('dl-v-cascada').addEventListener('click', () => {
+        dlState.vista = 'cascada';
         renderLineaQuincena();
       });
       $('dl-v-reparto').addEventListener('click', () => {
@@ -9724,10 +10199,10 @@
           dashMetaActiva = activas.length ? activas[0].meta : null;
           $('dash-meta-apartar').textContent = dashMetaActiva ? 'Apartar dinero' : 'Crear una meta';
           if (!activas.length) {
-            $('dash-meta-nombre').textContent = 'Sin metas de ahorro activas';
+            $('dash-meta-nombre').textContent = 'Sin metas activas';
             $('dash-meta-montos-wrap').style.display = 'none';
-            $('dash-meta-estado').textContent =
-              'Crea una meta con «+ Nueva meta» para apartar dinero';
+            $('dash-meta-estado').style.display = 'block';
+            $('dash-meta-estado').textContent = 'Creá una meta para empezar a apartar.';
             $('dash-meta-estado').style.color = 'var(--ink-3)';
             $('dash-meta-pct').textContent = '0%';
             $('dash-meta-ring-wrap').style.background = 'conic-gradient(var(--line) 0% 100%)';
@@ -9739,7 +10214,7 @@
             const faltante = Math.max(0, objetivo - acumulado);
             const pct = objetivo > 0 ? Math.min(100, Math.round((acumulado / objetivo) * 100)) : 0;
 
-            $('dash-meta-nombre').textContent = `${m.nombre} — ${pct}% completado`;
+            $('dash-meta-nombre').textContent = m.nombre;
             $('dash-meta-montos-wrap').style.display = 'block';
             $('dash-meta-ahorrado').textContent = formatMoney(acumulado);
             $('dash-meta-objetivo').textContent = formatMoney(objetivo);
@@ -9747,9 +10222,13 @@
             $('dash-meta-pct').textContent = `${pct}%`;
             $('dash-meta-ring-wrap').style.background =
               `conic-gradient(#10b981 0% ${pct}%, var(--line) ${pct}% 100%)`;
-            $('dash-meta-estado').textContent =
-              pct >= 100 ? '¡Meta completada!' : 'Estado: en progreso';
-            $('dash-meta-estado').style.color = pct >= 100 ? '#10b981' : 'var(--blue)';
+            if (pct >= 100) {
+              $('dash-meta-estado').style.display = 'block';
+              $('dash-meta-estado').textContent = '¡Meta completada!';
+              $('dash-meta-estado').style.color = '#10b981';
+            } else {
+              $('dash-meta-estado').style.display = 'none';
+            }
           }
         } catch (e) {
           console.error('Error cargando metas en dashboard', e);
@@ -11541,16 +12020,22 @@
         badge.style.display = cantidad > 0 ? 'inline-block' : 'none';
 
         const total = Number(res && res.totalPendienteCentavos) || 0;
-        $('gp-total').textContent =
-          `Total pendiente (informativo): ${formatMoney(total)} — no descuenta del libre`;
+        const totalEl = $('gp-total');
+        if (lista.length) {
+          totalEl.style.display = 'flex';
+          totalEl.innerHTML = `<span>Total informativo</span><strong>${formatMoney(total)}</strong>`;
+        } else {
+          totalEl.style.display = 'none';
+          totalEl.innerHTML = '';
+        }
 
         const cont = $('gp-lista');
         if (!lista.length) {
           cont.innerHTML = `
             <div style="padding: 18px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 12px; margin-top: 6px;">
-              <p style="font-size: 0.95rem; font-weight: 600; margin: 0 0 6px;">No tenés gastos programados</p>
-              <p style="font-size: 0.84rem; color: var(--ink-3); margin: 0;">
-                Usá «+ Programar gasto» para anotar una compra futura: te avisamos 3 días antes y el día que llega.
+              <p style="font-size: 0.92rem; font-weight: 600; margin: 0 0 6px;">Sin gastos programados</p>
+              <p style="font-size: 0.8rem; color: var(--ink-3); margin: 0;">
+                Usá «+ Nuevo» para anotar una compra futura: te avisamos 3 días antes y el día que llega.
               </p>
             </div>`;
           return;
@@ -11560,17 +12045,21 @@
           .map((g) => {
             const info = infoEstadoGp(g);
             return `
-            <div class="comp-item${info.clase}">
-              <div class="comp-item-main">
-                <div class="comp-item-concepto">${escapeHtml(g.concepto)}</div>
-                <div class="comp-item-detalle">Programado para ${fmtFechaCorta(g.fecha)}</div>
+            <div class="gp-item${info.clase}">
+              <div class="gp-item-top">
+                <div class="gp-item-title">${escapeHtml(g.concepto)}</div>
+                <div class="gp-item-amount">− ${formatMoney(g.montoCentavos)}</div>
               </div>
-              <span style="font-size: 11px; font-weight: 700; white-space: nowrap; padding: 3px 9px; border-radius: 999px; border: 1px solid ${info.color}; color: ${info.color}; background: ${info.bg};">${info.texto}</span>
-              <div class="comp-item-monto">− ${formatMoney(g.montoCentavos)}</div>
-              <div class="comp-card-actions">
+              <div class="gp-item-meta">
+                <span>${fmtFechaCorta(g.fecha)}</span>
+                <span class="gp-pill" style="border: 1px solid ${info.color}; color: ${info.color}; background: ${info.bg};">${info.texto}</span>
+              </div>
+              <div class="gp-item-actions">
                 <button class="btn-sm-action primary" type="button" onclick="abrirConfirmarGastoProgramado('${escapeHtml(g.id)}')">Generar gasto</button>
-                <button class="btn-sm-action" type="button" onclick="abrirEditarGastoProgramado('${escapeHtml(g.id)}')">Editar</button>
-                <button class="btn-sm-action danger" type="button" onclick="descartarGastoProgramado('${escapeHtml(g.id)}')">Descartar</button>
+                <div class="gp-item-actions-sec">
+                  <button class="btn-sm-action" type="button" onclick="abrirEditarGastoProgramado('${escapeHtml(g.id)}')">Editar</button>
+                  <button class="btn-sm-action danger" type="button" onclick="descartarGastoProgramado('${escapeHtml(g.id)}')">Descartar</button>
+                </div>
               </div>
             </div>`;
           })
@@ -12402,13 +12891,26 @@
           pill.appendChild(wlEl('span', '', 'Cupo casi lleno'));
         } else if (d.impago > 0) {
           const cuantos = Number(t.badge) || 0;
-          const que = cuantos > 1 ? `${cuantos} por pagar` : 'Por pagar';
-          pill.textContent = d.cuando ? `${que} · ${d.cuando}` : que;
+          pill.textContent = cuantos > 1 ? `${cuantos} por pagar` : 'Por pagar';
         } else {
           pill.textContent = 'Al día';
         }
         top.appendChild(pill);
         face.appendChild(top);
+
+        const hw = wlEl('span', 'wl-hardware');
+        hw.setAttribute('aria-hidden', 'true');
+        const chip = wlEl('span', 'wl-chip');
+        const chipSvg = dlSvg('svg', { viewBox: '0 0 34 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 0.9, opacity: 0.55 });
+        chipSvg.appendChild(dlSvg('path', { d: 'M12 1 V23 M22 1 V23 M1 8 H12 M22 8 H33 M1 16 H12 M22 16 H33 M12 12 H22' }));
+        chip.appendChild(chipSvg);
+        hw.appendChild(chip);
+        const nfcSvg = dlSvg('svg', { class: 'wl-nfc', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' });
+        nfcSvg.appendChild(dlSvg('path', { d: 'M8.5 9.5a4 4 0 0 1 0 5' }));
+        nfcSvg.appendChild(dlSvg('path', { d: 'M12 7a7.5 7.5 0 0 1 0 10' }));
+        nfcSvg.appendChild(dlSvg('path', { d: 'M15.5 4.5a11 11 0 0 1 0 15' }));
+        hw.appendChild(nfcSvg);
+        face.appendChild(hw);
 
         const mid = wlEl('span', 'wl-mid');
         mid.appendChild(wlEl('span', 'wl-k', d.impago > 0 ? 'Resumen por pagar' : 'Lo que llevás'));
@@ -12465,13 +12967,9 @@
           dots.appendChild(p);
           return p;
         });
-        if (n < 2) dots.querySelectorAll('.wl-dot').forEach((p) => (p.hidden = true));
-        const agregar = wlEl('button', 'wl-add', '+ Agregar tarjeta');
-        agregar.type = 'button';
-        agregar.dataset.action = 'nueva-tarjeta';
-        agregar.addEventListener('click', () => manejarAccionTarjeta(agregar));
-        dots.appendChild(agregar);
-        izq.appendChild(dots);
+        if (n >= 2) {
+          izq.appendChild(dots);
+        }
         wl.appendChild(izq);
 
         const panel = wlEl('div', 'wl-panel');
@@ -12505,19 +13003,23 @@
         const cupoBar = wlEl('div', 'wl-cupo-bar');
         cupoBar.setAttribute('role', 'img');
         const cupoFill = wlEl('span');
-        cupoBar.append(cupoFill, wlEl('i'));
-        const cupoNota = wlEl('div', 'wl-cupo-note', 'La marca es el aviso del 80%.');
-        cupo.append(cupoRow, cupoBar, cupoNota);
+        const cupoMark = wlEl('i');
+        cupoMark.title = 'Aviso del 80%';
+        cupoBar.append(cupoFill, cupoMark);
+        cupo.append(cupoRow, cupoBar);
 
         const acciones = wlEl('div', 'wl-actions');
         const ver = wlEl('button', 'btn-submit', 'Ver resúmenes y pagar');
         ver.type = 'button';
         ver.dataset.action = 'abrir-tarjeta';
+        const detalle = wlEl('button', 'btn-cancel', 'Ver detalle');
+        detalle.type = 'button';
+        detalle.dataset.action = 'abrir-tarjeta';
         const editar = wlEl('button', 'btn-cancel', 'Editar');
         editar.type = 'button';
         editar.dataset.action = 'editar-tarjeta';
-        [ver, editar].forEach((b) => b.addEventListener('click', () => manejarAccionTarjeta(b)));
-        acciones.append(ver, editar);
+        [ver, detalle, editar].forEach((b) => b.addEventListener('click', () => manejarAccionTarjeta(b)));
+        acciones.append(ver, detalle, editar);
 
         panel.append(head, boxes, cupo, acciones);
         wl.appendChild(panel);
@@ -12535,6 +13037,7 @@
           cupoBar,
           cupoFill,
           ver,
+          detalle,
           editar,
         };
         return wl;
@@ -12564,15 +13067,15 @@
         wlRefs.fechas.textContent = `Corte día ${t.diaCorte} · vence día ${t.diaVencimiento}${
           t.ultimos4 ? ` · •••• ${t.ultimos4}` : ''
         }`;
-        wlRefs.estado.textContent =
-          d.impago > 0 ? `Cerrado · ${d.cuando || 'por pagar'}` : 'Abierto · nada por pagar';
+        const cuandoCap = d.cuando ? d.cuando[0].toUpperCase() + d.cuando.slice(1) : 'Por pagar';
+        wlRefs.estado.textContent = d.impago > 0 ? cuandoCap : 'Al día';
         wlRefs.estado.classList.toggle('is-due', d.impago > 0);
 
         wlRefs.cajaPagar.k.textContent = 'Resumen a pagar';
         wlRefs.cajaPagar.v.textContent = formatMoney(d.impago);
         wlRefs.cajaPagar.n.textContent =
-          d.impago > 0 ? `${d.cuando} · ya resta del libre` : 'Nada cerrado sin pagar';
-        wlRefs.cajaAbierto.k.textContent = 'Lo que llevás (abierto)';
+          d.impago > 0 ? 'Ya resta del libre' : 'Nada cerrado sin pagar';
+        wlRefs.cajaAbierto.k.textContent = 'Próximo resumen (abierto)';
         wlRefs.cajaAbierto.v.textContent = formatMoney(d.abierto);
         wlRefs.cajaAbierto.n.textContent = t.proximoCorte
           ? `Cierra el ${dlFechaTexto(t.proximoCorte)}`
@@ -12580,16 +13083,21 @@
 
         wlRefs.cupo.hidden = d.pct === null;
         if (d.pct !== null) {
-          wlRefs.cupoTxt.textContent = `Cupo usado ${formatMoney(d.usado)} de ${formatMoney(d.cupo)}`;
-          wlRefs.cupoPct.textContent = d.warn ? `${d.pct}% · pasó el aviso del 80%` : `${d.pct}%`;
+          const disponible = Math.max(0, d.cupo - d.usado);
+          wlRefs.cupoTxt.textContent = `Usado ${formatMoney(d.usado)} de ${formatMoney(d.cupo)}`;
+          wlRefs.cupoPct.textContent = d.warn
+            ? `Disponible ${formatMoney(disponible)} · >80%`
+            : `Disponible ${formatMoney(disponible)}`;
           wlRefs.cupoFill.style.width = `${d.pct}%`;
           wlRefs.cupoBar.setAttribute(
             'aria-label',
-            `Cupo usado ${d.pct} por ciento${d.warn ? ', casi lleno' : ''}`,
+            `Cupo usado ${d.pct} por ciento, disponible ${formatMoney(disponible)}${d.warn ? ', casi lleno' : ''}`,
           );
         }
         wlRefs.ver.dataset.id = t.id;
-        wlRefs.ver.textContent = d.impago > 0 ? `Pagar ${formatMoney(d.impago)}` : 'Ver resúmenes y compras';
+        wlRefs.ver.textContent = d.impago > 0 ? `Pagar ${formatMoney(d.impago)}` : 'Ver resúmenes';
+        wlRefs.detalle.dataset.id = t.id;
+        wlRefs.detalle.hidden = d.impago <= 0;
         wlRefs.editar.dataset.id = t.id;
       }
 
