@@ -20,7 +20,15 @@ fn storage() -> (TempDir, SqliteStorage) {
 fn un_gasto_valido_se_guarda() {
     let (_d, s) = storage();
     let hoy = Local::now().date_naive();
-    let m = registrar_movimiento(&s, MovementType::Gasto, 25_000, "Almuerzo".into(), hoy).unwrap();
+    let m = registrar_movimiento(
+        &s,
+        MovementType::Gasto,
+        25_000,
+        "Almuerzo".into(),
+        hoy,
+        None,
+    )
+    .unwrap();
     assert_eq!(m.monto_centavos, 25_000);
     let todos = s.query(Some(hoy), Some(hoy)).unwrap();
     assert_eq!(todos.len(), 1);
@@ -31,7 +39,15 @@ fn un_gasto_valido_se_guarda() {
 fn un_ingreso_valido_se_guarda() {
     let (_d, s) = storage();
     let hoy = Local::now().date_naive();
-    registrar_movimiento(&s, MovementType::Ingreso, 3_200_000, "Nómina".into(), hoy).unwrap();
+    registrar_movimiento(
+        &s,
+        MovementType::Ingreso,
+        3_200_000,
+        "Nómina".into(),
+        hoy,
+        None,
+    )
+    .unwrap();
     assert_eq!(
         s.query(Some(hoy), Some(hoy)).unwrap()[0].tipo,
         MovementType::Ingreso
@@ -42,8 +58,15 @@ fn un_ingreso_valido_se_guarda() {
 fn una_fecha_futura_devuelve_el_error_y_no_guarda() {
     let (_d, s) = storage();
     let manana = Local::now().date_naive() + Duration::days(1);
-    let err = registrar_movimiento(&s, MovementType::Gasto, 25_000, "Almuerzo".into(), manana)
-        .unwrap_err();
+    let err = registrar_movimiento(
+        &s,
+        MovementType::Gasto,
+        25_000,
+        "Almuerzo".into(),
+        manana,
+        None,
+    )
+    .unwrap_err();
     assert!(err.starts_with("Fecha inválida"), "mensaje: {err}");
     assert!(s.query(None, None).unwrap().is_empty());
 }
@@ -52,10 +75,11 @@ fn una_fecha_futura_devuelve_el_error_y_no_guarda() {
 fn monto_y_concepto_invalidos_devuelven_el_error() {
     let (_d, s) = storage();
     let hoy = Local::now().date_naive();
-    let err = registrar_movimiento(&s, MovementType::Gasto, 0, "Almuerzo".into(), hoy).unwrap_err();
-    assert!(err.starts_with("Monto inválido"), "mensaje: {err}");
     let err =
-        registrar_movimiento(&s, MovementType::Ingreso, 1_000, "   ".into(), hoy).unwrap_err();
+        registrar_movimiento(&s, MovementType::Gasto, 0, "Almuerzo".into(), hoy, None).unwrap_err();
+    assert!(err.starts_with("Monto inválido"), "mensaje: {err}");
+    let err = registrar_movimiento(&s, MovementType::Ingreso, 1_000, "   ".into(), hoy, None)
+        .unwrap_err();
     assert!(err.starts_with("Concepto inválido"), "mensaje: {err}");
     assert!(s.query(None, None).unwrap().is_empty());
 }

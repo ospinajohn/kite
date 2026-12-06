@@ -1,4 +1,4 @@
-use crate::models::{Movement, MovementOrigin, MovementType, PeriodSummary};
+use crate::models::{CategoriaMovimiento, Movement, MovementOrigin, MovementType, PeriodSummary};
 use crate::storage::port::{StorageError, StoragePort};
 use chrono::{DateTime, Local, NaiveDate};
 use rusqlite::{params, Connection, OptionalExtension};
@@ -57,6 +57,11 @@ impl SqliteStorage {
                         rusqlite::types::Type::Text,
                     )
                 })?,
+            categoria: row
+                .get::<_, Option<String>>("categoria")?
+                .map(|c| CategoriaMovimiento::parse(&c))
+                .transpose()
+                .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?,
             creado_en: DateTime::parse_from_rfc3339(&creado_en_str)
                 .map_err(|_| {
                     rusqlite::Error::InvalidColumnType(
@@ -104,6 +109,12 @@ impl SqliteStorage {
                 .map(|s| Uuid::parse_str(&s))
                 .transpose()
                 .map_err(|_| StorageError::Integrity("Invalid meta_id".into()))?,
+            categoria: row
+                .get::<_, Option<String>>("categoria")
+                .map_err(StorageError::Database)?
+                .map(|c| CategoriaMovimiento::parse(&c))
+                .transpose()
+                .map_err(|_| StorageError::Integrity("Invalid categoria".into()))?,
             creado_en: DateTime::parse_from_rfc3339(&creado_en_str)
                 .map_err(|_| StorageError::Integrity("Invalid created_at format".into()))?
                 .with_timezone(&Local),
@@ -128,8 +139,8 @@ impl StoragePort for SqliteStorage {
 
         tx.execute(
             r#"
-            INSERT INTO movements (id, tipo, monto_centavos, concepto, fecha, origen, meta_id, creado_en, actualizado_en)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+            INSERT INTO movements (id, tipo, monto_centavos, concepto, fecha, origen, meta_id, creado_en, actualizado_en, categoria)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
             "#,
             params![
                 id_str,
@@ -140,7 +151,8 @@ impl StoragePort for SqliteStorage {
                 origen_str,
                 movement.meta_id.map(|id| id.to_string()),
                 creado_en_str,
-                actualizado_en_str
+                actualizado_en_str,
+                movement.categoria.map(|c| c.as_str())
             ],
         )?;
 
@@ -159,7 +171,7 @@ impl StoragePort for SqliteStorage {
         let rows = tx.execute(
             r#"
             UPDATE movements
-            SET monto_centavos = ?1, concepto = ?2, fecha = ?3, actualizado_en = ?4
+            SET monto_centavos = ?1, concepto = ?2, fecha = ?3, actualizado_en = ?4, categoria = ?7
             WHERE id = ?5 AND tipo = ?6
             "#,
             params![
@@ -168,7 +180,8 @@ impl StoragePort for SqliteStorage {
                 fecha_str,
                 actualizado_en_str,
                 movement.id.to_string(),
-                tipo_str
+                tipo_str,
+                movement.categoria.map(|c| c.as_str())
             ],
         )?;
 
@@ -405,6 +418,26 @@ impl StoragePort for SqliteStorage {
                 "#,
             )?;
         }
+
+        // 008 (categorías, S3): `categoria` opcional con la lista fija. ADD
+        // COLUMN no es idempotente: se decide por la existencia de la columna.
+        let tx = conn.transaction()?;
+        let tiene: i64 = tx.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('movements') WHERE name = 'categoria'",
+            [],
+            |row| row.get(0),
+        )?;
+        if tiene == 0 {
+            tx.execute_batch(
+                "ALTER TABLE movements ADD COLUMN categoria TEXT CHECK(categoria IS NULL OR \
+                 categoria IN ('alimentacion','transporte','vivienda','ocio','salud','ingreso','otro'));",
+            )?;
+        }
+        let version: i64 = tx.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if version < 8 {
+            tx.execute("PRAGMA user_version = 8", [])?;
+        }
+        tx.commit()?;
         Ok(())
     }
 }

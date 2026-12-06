@@ -3,7 +3,9 @@ use crate::config::ConfigPort;
 use crate::gastos_programados::port::GastosProgramadosPort;
 use crate::metas::port::MetasPort;
 use crate::metas::{domain::EstadoMeta, service::recalcular_estado_meta};
-use crate::models::{Frecuencia, Movement, MovementOrigin, MovementType, Quincena};
+use crate::models::{
+    CategoriaMovimiento, Frecuencia, Movement, MovementOrigin, MovementType, Quincena,
+};
 use crate::parser::port::{ParsedProposal, ParserPort};
 use crate::simulacion_deuda::{
     simular_impacto, DeudaSimulada, DuracionSimulacion, ResultadoSimulacion,
@@ -194,13 +196,18 @@ impl AppState {
 /// Registra un gasto o ingreso del formulario. Un error de validación o de
 /// la base se devuelve con su mensaje: antes solo se imprimía y el comando
 /// respondía OK aunque no se hubiera guardado nada.
+/// `categoria` (feature categorías, S4) es opcional: vacío o ausente es
+/// «sin categoría»; tiene que corresponder al tipo.
 pub fn registrar_movimiento(
     storage: &dyn StoragePort,
     tipo: MovementType,
     monto_centavos: i64,
     concepto: String,
     fecha: NaiveDate,
+    categoria: Option<String>,
 ) -> Result<Movement, String> {
+    let categoria =
+        CategoriaMovimiento::parse_opcional(categoria.as_deref()).map_err(|e| e.to_string())?;
     let movement = Movement::new(
         tipo,
         monto_centavos,
@@ -208,11 +215,41 @@ pub fn registrar_movimiento(
         fecha,
         MovementOrigin::Formulario,
     )
+    .and_then(|m| m.con_categoria(categoria))
     .map_err(|e| e.to_string())?;
     storage
         .save(movement.clone())
         .map_err(|e| format!("No se pudo guardar el movimiento: {e}"))?;
     Ok(movement)
+}
+
+/// Edita monto, concepto, fecha y categoría (S5). `categoria`: `None`
+/// conserva la actual, vacío la borra. Los errores llegan a la UI (antes la
+/// edición también los perdía).
+pub fn editar_movimiento(
+    storage: &dyn StoragePort,
+    id: Uuid,
+    monto_centavos: i64,
+    concepto: String,
+    fecha: NaiveDate,
+    categoria: Option<String>,
+) -> Result<Movement, String> {
+    let actual = storage
+        .get_by_id(id)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "Movimiento no encontrado".to_string())?;
+    let nueva_categoria = match categoria {
+        None => actual.categoria,
+        Some(c) => CategoriaMovimiento::parse_opcional(Some(&c)).map_err(|e| e.to_string())?,
+    };
+    let editado = actual
+        .update(monto_centavos, concepto, fecha)
+        .and_then(|m| m.con_categoria(nueva_categoria))
+        .map_err(|e| e.to_string())?;
+    storage
+        .update(editado.clone())
+        .map_err(|e| format!("No se pudo guardar el movimiento: {e}"))?;
+    Ok(editado)
 }
 
 impl AppCommand for AppState {
@@ -228,6 +265,7 @@ impl AppCommand for AppState {
             monto_centavos,
             concepto,
             fecha,
+            None,
         )
         .map(|_| ())
     }
@@ -244,6 +282,7 @@ impl AppCommand for AppState {
             monto_centavos,
             concepto,
             fecha,
+            None,
         )
         .map(|_| ())
     }
@@ -313,21 +352,16 @@ impl AppCommand for AppState {
         monto_centavos: i64,
         concepto: String,
         fecha: NaiveDate,
-    ) {
-        if let Ok(Some(movement)) = self.storage.get_by_id(id) {
-            match movement.update(monto_centavos, concepto, fecha) {
-                Ok(updated) => {
-                    if let Err(e) = self.storage.update(updated.clone()) {
-                        eprintln!("Error updating movement: {}", e);
-                    }
-                }
-                Err(e) => {
-                    eprintln!("Validation error: {}", e);
-                }
-            }
-        } else {
-            eprintln!("Movement not found");
-        }
+    ) -> Result<(), String> {
+        editar_movimiento(
+            self.storage.as_ref(),
+            id,
+            monto_centavos,
+            concepto,
+            fecha,
+            None,
+        )
+        .map(|_| ())
     }
 
     fn handle_delete_movement(&self, id: Uuid) {
@@ -347,9 +381,18 @@ pub async fn register_expense(
     monto_centavos: i64,
     concepto: String,
     fecha: String,
+    categoria: Option<String>,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    state.handle_new_expense(monto_centavos, concepto, fecha)
+    registrar_movimiento(
+        state.storage.as_ref(),
+        MovementType::Gasto,
+        monto_centavos,
+        concepto,
+        fecha,
+        categoria,
+    )
+    .map(|_| ())
 }
 
 #[tauri::command]
@@ -358,9 +401,18 @@ pub async fn register_income(
     monto_centavos: i64,
     concepto: String,
     fecha: String,
+    categoria: Option<String>,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    state.handle_new_income(monto_centavos, concepto, fecha)
+    registrar_movimiento(
+        state.storage.as_ref(),
+        MovementType::Ingreso,
+        monto_centavos,
+        concepto,
+        fecha,
+        categoria,
+    )
+    .map(|_| ())
 }
 
 #[tauri::command]
@@ -419,11 +471,19 @@ pub async fn edit_movement(
     monto_centavos: i64,
     concepto: String,
     fecha: String,
+    categoria: Option<String>,
 ) -> Result<(), String> {
     let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    state.handle_edit_movement(id, monto_centavos, concepto, fecha);
-    Ok(())
+    editar_movimiento(
+        state.storage.as_ref(),
+        id,
+        monto_centavos,
+        concepto,
+        fecha,
+        categoria,
+    )
+    .map(|_| ())
 }
 
 #[tauri::command]

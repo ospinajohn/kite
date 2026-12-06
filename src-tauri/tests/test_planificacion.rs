@@ -39,6 +39,7 @@ fn mov(tipo: MovementType, monto: i64, fecha: NaiveDate) -> Movement {
         meta_id: None,
         creado_en: Local::now(),
         actualizado_en: Local::now(),
+        categoria: None,
     }
 }
 

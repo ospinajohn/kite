@@ -247,8 +247,8 @@ fn migracion_004_conserva_todos_los_datos_de_una_base_v3() {
 
     assert_eq!(
         user_version(&db),
-        4,
-        "la migración 004 debe dejar user_version=4"
+        8,
+        "storage.migrate aplica 004 y luego 008: termina en user_version=8"
     );
     verificar_movimientos_conservados(&storage);
 
@@ -358,12 +358,12 @@ fn migracion_004_es_idempotente() {
         // Segunda llamada sobre la misma conexión: no debe tocar nada.
         storage.migrate().unwrap();
     }
-    assert_eq!(user_version(&db), 4);
+    assert_eq!(user_version(&db), 8);
 
     // Tercera migración tras cerrar y reabrir: los datos siguen exactos.
     let storage = SqliteStorage::new(&db).unwrap();
     storage.migrate().unwrap();
-    assert_eq!(user_version(&db), 4);
+    assert_eq!(user_version(&db), 8);
     verificar_movimientos_conservados(&storage);
 
     let comps = SqliteCompromisosStorage::new(&db).unwrap();
@@ -385,7 +385,7 @@ fn instalacion_nueva_queda_directamente_en_version_4() {
 
     let storage = SqliteStorage::new(&db).unwrap();
     storage.migrate().unwrap();
-    assert_eq!(user_version(&db), 4);
+    assert_eq!(user_version(&db), 8);
 
     // movements acepta 'aporte' y meta_id desde el primer día.
     let meta_id = Uuid::new_v4();

@@ -35,19 +35,19 @@ fn instalacion_nueva_queda_en_version_5_y_es_idempotente() {
     let db = dir.path().join("kite.db");
     let movements = SqliteStorage::new(&db).unwrap();
     movements.migrate().unwrap();
-    assert_eq!(user_version(&db), 4);
+    assert_eq!(user_version(&db), 8);
 
     let gastos = SqliteGastosProgramadosStorage::new(&db).unwrap();
     gastos.migrate().unwrap();
     assert_eq!(
         user_version(&db),
-        5,
+        8,
         "la migración 005 debe dejar user_version=5"
     );
 
     // Segunda llamada idempotente y la tabla queda operativa.
     gastos.migrate().unwrap();
-    assert_eq!(user_version(&db), 5);
+    assert_eq!(user_version(&db), 8);
     let saved = gastos
         .save(
             GastoProgramado::new("Auriculares".into(), 8_000_000, Local::now().date_naive())
@@ -60,7 +60,7 @@ fn instalacion_nueva_queda_en_version_5_y_es_idempotente() {
     drop(gastos);
     let gastos2 = SqliteGastosProgramadosStorage::new(&db).unwrap();
     gastos2.migrate().unwrap();
-    assert_eq!(user_version(&db), 5);
+    assert_eq!(user_version(&db), 8);
     assert_eq!(gastos2.list_pendientes().unwrap().len(), 1);
 }
 
@@ -85,11 +85,11 @@ fn migracion_sobre_base_v4_conserva_datos_y_sube_a_5() {
         movements.save(m.clone()).unwrap();
         movimiento_id = m.id;
     }
-    assert_eq!(user_version(&db), 4);
+    assert_eq!(user_version(&db), 8);
 
     let gastos = SqliteGastosProgramadosStorage::new(&db).unwrap();
     gastos.migrate().unwrap();
-    assert_eq!(user_version(&db), 5);
+    assert_eq!(user_version(&db), 8);
 
     // FR-G08: sin pérdida de datos existentes.
     let movements = SqliteStorage::new(&db).unwrap();
@@ -101,7 +101,7 @@ fn migracion_sobre_base_v4_conserva_datos_y_sube_a_5() {
 
     // Idempotente sobre la base existente.
     gastos.migrate().unwrap();
-    assert_eq!(user_version(&db), 5);
+    assert_eq!(user_version(&db), 8);
     assert_eq!(movements.query(None, None).unwrap().len(), 1);
 }
 

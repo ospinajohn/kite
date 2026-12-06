@@ -90,7 +90,7 @@ fn instalacion_nueva_llega_a_7_y_guarda_la_apariencia() {
     let tarjetas = SqliteTarjetasStorage::new(&db).unwrap();
     tarjetas.migrate().unwrap();
     tarjetas.migrate().unwrap();
-    assert_eq!(user_version(&db), 7);
+    assert_eq!(user_version(&db), 8);
 
     let nueva = Tarjeta::new("Master".into(), 25, 10, Some(2_000_000), None)
         .unwrap()

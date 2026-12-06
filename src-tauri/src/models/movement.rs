@@ -35,6 +35,58 @@ pub enum MovementOrigin {
     Mensaje,
 }
 
+/// Categoría de un movimiento (feature categorías, S2): lista fija, guardada
+/// como clave estable; la UI muestra el nombre.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CategoriaMovimiento {
+    Alimentacion,
+    Transporte,
+    Vivienda,
+    Ocio,
+    Salud,
+    Ingreso,
+    Otro,
+}
+
+impl CategoriaMovimiento {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            CategoriaMovimiento::Alimentacion => "alimentacion",
+            CategoriaMovimiento::Transporte => "transporte",
+            CategoriaMovimiento::Vivienda => "vivienda",
+            CategoriaMovimiento::Ocio => "ocio",
+            CategoriaMovimiento::Salud => "salud",
+            CategoriaMovimiento::Ingreso => "ingreso",
+            CategoriaMovimiento::Otro => "otro",
+        }
+    }
+
+    /// Acepta la clave sin importar mayúsculas ni espacios alrededor.
+    pub fn parse(valor: &str) -> Result<Self, MovementError> {
+        match valor.trim().to_lowercase().as_str() {
+            "alimentacion" => Ok(CategoriaMovimiento::Alimentacion),
+            "transporte" => Ok(CategoriaMovimiento::Transporte),
+            "vivienda" => Ok(CategoriaMovimiento::Vivienda),
+            "ocio" => Ok(CategoriaMovimiento::Ocio),
+            "salud" => Ok(CategoriaMovimiento::Salud),
+            "ingreso" => Ok(CategoriaMovimiento::Ingreso),
+            "otro" => Ok(CategoriaMovimiento::Otro),
+            _ => Err(MovementError::InvalidCategory(
+                "Elegí alimentacion, transporte, vivienda, ocio, salud, ingreso u otro".into(),
+            )),
+        }
+    }
+
+    /// Texto opcional del formulario: vacío es «sin categoría».
+    pub fn parse_opcional(valor: Option<&str>) -> Result<Option<Self>, MovementError> {
+        match valor.map(str::trim) {
+            None | Some("") => Ok(None),
+            Some(v) => Self::parse(v).map(Some),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Movement {
     pub id: Uuid,
@@ -47,6 +99,9 @@ pub struct Movement {
     pub meta_id: Option<Uuid>,
     pub creado_en: DateTime<Local>,
     pub actualizado_en: DateTime<Local>,
+    /// Categoría opcional (S2); los movimientos viejos no tienen.
+    #[serde(default)]
+    pub categoria: Option<CategoriaMovimiento>,
 }
 
 impl Movement {
@@ -91,6 +146,7 @@ impl Movement {
             meta_id: None,
             creado_en: now,
             actualizado_en: now,
+            categoria: None,
         })
     }
 
@@ -151,7 +207,37 @@ impl Movement {
             meta_id: self.meta_id,
             creado_en: self.creado_en,
             actualizado_en: Local::now(),
+            categoria: self.categoria,
         })
+    }
+
+    /// Asigna la categoría validando que corresponda al tipo (S4): un gasto
+    /// no es «ingreso», un ingreso solo es «ingreso» y un apartado no lleva.
+    pub fn con_categoria(
+        self,
+        categoria: Option<CategoriaMovimiento>,
+    ) -> Result<Self, MovementError> {
+        if let Some(c) = categoria {
+            match (self.tipo, c) {
+                (MovementType::Gasto, CategoriaMovimiento::Ingreso) => {
+                    return Err(MovementError::InvalidCategory(
+                        "Un gasto no puede tener la categoría ingreso".into(),
+                    ))
+                }
+                (MovementType::Ingreso, c) if c != CategoriaMovimiento::Ingreso => {
+                    return Err(MovementError::InvalidCategory(
+                        "Un ingreso solo puede tener la categoría ingreso".into(),
+                    ))
+                }
+                (MovementType::Aporte, _) => {
+                    return Err(MovementError::InvalidCategory(
+                        "Un apartado no lleva categoría".into(),
+                    ))
+                }
+                _ => {}
+            }
+        }
+        Ok(Self { categoria, ..self })
     }
 
     pub fn format_monto(&self) -> String {
@@ -189,6 +275,8 @@ pub enum MovementError {
     InvalidConcept(String),
     #[error("Fecha inválida: {0}")]
     InvalidDate(String),
+    #[error("Categoría inválida: {0}")]
+    InvalidCategory(String),
 }
 
 impl fmt::Display for Movement {

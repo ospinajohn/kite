@@ -1,7 +1,7 @@
 use crate::metas::domain::{EstadoMeta, Meta, MetaFila, MetasError};
 use crate::metas::port::MetasPort;
 use crate::metas::service::recalcular_estado;
-use crate::models::{Movement, MovementOrigin, MovementType};
+use crate::models::{CategoriaMovimiento, Movement, MovementOrigin, MovementType};
 use chrono::{DateTime, Local, NaiveDate};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
@@ -119,6 +119,11 @@ fn row_to_movement_impl(row: &rusqlite::Row) -> Result<Movement, MetasError> {
             .map_err(|_| MetasError::Migration("meta_id inválido".into()))?,
         creado_en: parse_timestamp(&creado_en_str)?,
         actualizado_en: parse_timestamp(&actualizado_en_str)?,
+        categoria: row
+            .get::<_, Option<String>>("categoria")?
+            .map(|c| CategoriaMovimiento::parse(&c))
+            .transpose()
+            .map_err(|_| MetasError::Migration("categoría inválida".into()))?,
     })
 }
 

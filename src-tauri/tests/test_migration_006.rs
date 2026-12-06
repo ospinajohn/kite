@@ -40,19 +40,19 @@ fn instalacion_nueva_queda_en_version_6_y_es_idempotente() {
     let dir = tempdir().unwrap();
     let db = dir.path().join("kite.db");
     let (_movements, _gastos) = base_005(&db);
-    assert_eq!(user_version(&db), 5);
+    assert_eq!(user_version(&db), 8);
 
     let tarjetas = SqliteTarjetasStorage::new(&db).unwrap();
     tarjetas.migrate().unwrap();
     assert_eq!(
         user_version(&db),
-        7,
-        "tarjetas.migrate aplica 006 y luego 007: termina en user_version=7"
+        8,
+        "storage.migrate deja la 008 y tarjetas.migrate no baja la versión: user_version=8"
     );
 
     // Segunda llamada idempotente y las tablas quedan operativas.
     tarjetas.migrate().unwrap();
-    assert_eq!(user_version(&db), 7);
+    assert_eq!(user_version(&db), 8);
     let t = tarjetas
         .save_tarjeta(Tarjeta::new("Visa".into(), 15, 5, Some(500_000_000), None).unwrap())
         .unwrap();
@@ -62,7 +62,7 @@ fn instalacion_nueva_queda_en_version_6_y_es_idempotente() {
     drop(tarjetas);
     let tarjetas2 = SqliteTarjetasStorage::new(&db).unwrap();
     tarjetas2.migrate().unwrap();
-    assert_eq!(user_version(&db), 7);
+    assert_eq!(user_version(&db), 8);
     assert_eq!(tarjetas2.list_tarjetas().unwrap().len(), 1);
 }
 
@@ -92,11 +92,11 @@ fn migracion_sobre_base_001_005_conserva_datos_y_sube_a_6() {
             )
             .unwrap();
     }
-    assert_eq!(user_version(&db), 5);
+    assert_eq!(user_version(&db), 8);
 
     let tarjetas = SqliteTarjetasStorage::new(&db).unwrap();
     tarjetas.migrate().unwrap();
-    assert_eq!(user_version(&db), 7);
+    assert_eq!(user_version(&db), 8);
 
     // FR-T11: sin pérdida de datos existentes.
     let movements = SqliteStorage::new(&db).unwrap();
@@ -109,7 +109,7 @@ fn migracion_sobre_base_001_005_conserva_datos_y_sube_a_6() {
 
     // Idempotente sobre la base migrada.
     tarjetas.migrate().unwrap();
-    assert_eq!(user_version(&db), 7);
+    assert_eq!(user_version(&db), 8);
     assert_eq!(movements.query(None, None).unwrap().len(), 1);
 }
 

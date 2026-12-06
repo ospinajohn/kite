@@ -58,7 +58,7 @@ pub trait AppCommand: Send + Sync {
         monto_centavos: i64,
         concepto: String,
         fecha: NaiveDate,
-    );
+    ) -> Result<(), String>;
     fn handle_delete_movement(&self, id: Uuid);
     fn shutdown(&self);
 }
@@ -146,7 +146,8 @@ mod contract_tests {
         assert_eq!(sum.gastos_centavos, 30_000);
 
         let id = movs[0].id;
-        cmd.handle_edit_movement(id, 19_000, "Almuerzo corregido".into(), today);
+        cmd.handle_edit_movement(id, 19_000, "Almuerzo corregido".into(), today)
+            .unwrap();
         cmd.handle_open_summary(None, None);
         let sum2 = notifier.summaries.lock().unwrap().pop().unwrap();
         assert_eq!(sum2.gastos_centavos, 31_000);

@@ -31,6 +31,7 @@ fn mov(tipo: MovementType, monto: i64, fecha: NaiveDate) -> Movement {
         meta_id: None,
         creado_en: Local::now(),
         actualizado_en: Local::now(),
+        categoria: None,
     }
 }
 
@@ -66,7 +67,13 @@ fn escenario_descuenta_deuda_simulada_del_libre_base() {
         mov(MovementType::Ingreso, 1_500_000, d(2026, 11, 1)),
         mov(MovementType::Gasto, 300_000, d(2026, 11, 5)),
     ];
-    let comp = compromiso_base("Arriendo", 500_000, 10, d(2026, 10, 1), Duracion::Indefinido);
+    let comp = compromiso_base(
+        "Arriendo",
+        500_000,
+        10,
+        d(2026, 10, 1),
+        Duracion::Indefinido,
+    );
     let vencs = vec![Vencimiento {
         periodo_key: "2026-11".into(),
         fecha: d(2026, 11, 10),
@@ -97,7 +104,13 @@ fn escenario_marca_conflicto_y_negativo_cuando_no_alcanza() {
         mov(MovementType::Ingreso, 1_500_000, d(2026, 11, 1)),
         mov(MovementType::Gasto, 300_000, d(2026, 11, 5)),
     ];
-    let comp = compromiso_base("Arriendo", 500_000, 10, d(2026, 10, 1), Duracion::Indefinido);
+    let comp = compromiso_base(
+        "Arriendo",
+        500_000,
+        10,
+        d(2026, 10, 1),
+        Duracion::Indefinido,
+    );
     let vencs = vec![Vencimiento {
         periodo_key: "2026-11".into(),
         fecha: d(2026, 11, 10),
@@ -123,8 +136,15 @@ fn escenario_incluye_atrasados_en_base_y_descuenta_simulado() {
         mov(MovementType::Ingreso, 1_500_000, d(2026, 11, 1)),
         mov(MovementType::Gasto, 300_000, d(2026, 11, 5)),
     ];
-    let comp_periodo = compromiso_base("Arriendo", 500_000, 10, d(2026, 10, 1), Duracion::Indefinido);
-    let comp_atrasado = compromiso_base("Servicio", 100_000, 20, d(2026, 9, 1), Duracion::Indefinido);
+    let comp_periodo = compromiso_base(
+        "Arriendo",
+        500_000,
+        10,
+        d(2026, 10, 1),
+        Duracion::Indefinido,
+    );
+    let comp_atrasado =
+        compromiso_base("Servicio", 100_000, 20, d(2026, 9, 1), Duracion::Indefinido);
     let res = calcular_escenario(
         cal,
         &movimientos,
@@ -232,8 +252,16 @@ fn meta_activa(
         monto_objetivo_centavos: objetivo,
         fecha_objetivo,
         estado: EstadoMeta::Activa,
-        creado_en: creado.and_hms_opt(10, 0, 0).unwrap().and_local_timezone(Local).unwrap(),
-        actualizado_en: creado.and_hms_opt(10, 0, 0).unwrap().and_local_timezone(Local).unwrap(),
+        creado_en: creado
+            .and_hms_opt(10, 0, 0)
+            .unwrap()
+            .and_local_timezone(Local)
+            .unwrap(),
+        actualizado_en: creado
+            .and_hms_opt(10, 0, 0)
+            .unwrap()
+            .and_local_timezone(Local)
+            .unwrap(),
     };
     MetaUI {
         meta,
