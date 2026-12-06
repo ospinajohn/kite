@@ -15,5 +15,7 @@ CREATE TABLE IF NOT EXISTS deseos (
 );
 CREATE INDEX IF NOT EXISTS idx_deseos_estado_orden ON deseos(estado, orden);
 
--- Sube la versión solo si es menor (nunca la baja).
+-- La aplicación sube la versión a 10 solo si es menor (nunca la baja).
+-- Este archivo es documentación: ejecutado a mano fija la versión en 10,
+-- así que no correrlo sobre una base de versión mayor.
 PRAGMA user_version = 10;
