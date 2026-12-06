@@ -208,6 +208,12 @@ pub fn registrar_movimiento(
 ) -> Result<Movement, String> {
     let categoria =
         CategoriaMovimiento::parse_opcional(categoria.as_deref()).map_err(|e| e.to_string())?;
+    // S4: un ingreso siempre es «ingreso», aunque llegue sin categoría
+    // (el registro escribiendo no la manda).
+    let categoria = match (tipo, categoria) {
+        (MovementType::Ingreso, None) => Some(CategoriaMovimiento::Ingreso),
+        (_, c) => c,
+    };
     let movement = Movement::new(
         tipo,
         monto_centavos,

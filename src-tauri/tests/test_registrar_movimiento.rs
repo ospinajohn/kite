@@ -83,3 +83,38 @@ fn monto_y_concepto_invalidos_devuelven_el_error() {
     assert!(err.starts_with("Concepto inválido"), "mensaje: {err}");
     assert!(s.query(None, None).unwrap().is_empty());
 }
+
+/// S4: un ingreso guarda la categoría `ingreso` aunque quien lo registra no la
+/// mande (el registro escribiendo llega sin categoría).
+#[test]
+fn un_ingreso_sin_categoria_se_guarda_como_ingreso() {
+    let (_d, s) = storage();
+    let hoy = Local::now().date_naive();
+    for categoria in [None, Some(String::new())] {
+        let m = registrar_movimiento(
+            &s,
+            MovementType::Ingreso,
+            100_000,
+            "Freelance".into(),
+            hoy,
+            categoria,
+        )
+        .unwrap();
+        assert_eq!(m.categoria, Some(kite::models::CategoriaMovimiento::Ingreso));
+    }
+    assert!(s
+        .query(Some(hoy), Some(hoy))
+        .unwrap()
+        .iter()
+        .all(|m| m.categoria == Some(kite::models::CategoriaMovimiento::Ingreso)));
+}
+
+/// Lo que ya funcionaba: un gasto sin categoría sigue quedando sin categoría.
+#[test]
+fn un_gasto_sin_categoria_sigue_sin_categoria() {
+    let (_d, s) = storage();
+    let hoy = Local::now().date_naive();
+    let m = registrar_movimiento(&s, MovementType::Gasto, 5_000, "Café".into(), hoy, None)
+        .unwrap();
+    assert_eq!(m.categoria, None);
+}
