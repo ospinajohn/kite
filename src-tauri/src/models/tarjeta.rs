@@ -32,8 +32,10 @@ pub enum TarjetaError {
     InvalidColor(String),
 }
 
-/// Color de la tarjeta en la billetera (rediseño B, S9): solo la paleta de
-/// Kite. Se guarda en minúsculas; por defecto «grafito».
+/// Color de la cara de la tarjeta (rediseño B, S9; colores reales, S2): la
+/// paleta de Kite más los colores de plásticos reales. Solo pinta la cara de
+/// la tarjeta, nunca el resto de la app. Se guarda en minúsculas; por defecto
+/// «grafito».
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ColorTarjeta {
@@ -41,6 +43,15 @@ pub enum ColorTarjeta {
     Grafito,
     Azul,
     Porcelana,
+    Morado,
+    Rojo,
+    Verde,
+    Marino,
+    Negro,
+    Dorado,
+    Plateado,
+    Naranja,
+    Fucsia,
 }
 
 impl ColorTarjeta {
@@ -49,17 +60,45 @@ impl ColorTarjeta {
             ColorTarjeta::Grafito => "grafito",
             ColorTarjeta::Azul => "azul",
             ColorTarjeta::Porcelana => "porcelana",
+            ColorTarjeta::Morado => "morado",
+            ColorTarjeta::Rojo => "rojo",
+            ColorTarjeta::Verde => "verde",
+            ColorTarjeta::Marino => "marino",
+            ColorTarjeta::Negro => "negro",
+            ColorTarjeta::Dorado => "dorado",
+            ColorTarjeta::Plateado => "plateado",
+            ColorTarjeta::Naranja => "naranja",
+            ColorTarjeta::Fucsia => "fucsia",
         }
     }
 
     /// Acepta mayúsculas y espacios alrededor; cualquier otro valor es error.
+    /// La columna vieja `color` solo acepta la paleta de Kite: un color real
+    /// se guarda ahí como «grafito» (la cara se lee de `tono`, migración 009).
+    pub fn color_heredado(&self) -> &'static str {
+        match self {
+            ColorTarjeta::Azul => "azul",
+            ColorTarjeta::Porcelana => "porcelana",
+            _ => "grafito",
+        }
+    }
+
     pub fn parse(valor: &str) -> Result<Self, TarjetaError> {
         match valor.trim().to_lowercase().as_str() {
             "grafito" => Ok(ColorTarjeta::Grafito),
             "azul" => Ok(ColorTarjeta::Azul),
             "porcelana" => Ok(ColorTarjeta::Porcelana),
+            "morado" => Ok(ColorTarjeta::Morado),
+            "rojo" => Ok(ColorTarjeta::Rojo),
+            "verde" => Ok(ColorTarjeta::Verde),
+            "marino" => Ok(ColorTarjeta::Marino),
+            "negro" => Ok(ColorTarjeta::Negro),
+            "dorado" => Ok(ColorTarjeta::Dorado),
+            "plateado" => Ok(ColorTarjeta::Plateado),
+            "naranja" => Ok(ColorTarjeta::Naranja),
+            "fucsia" => Ok(ColorTarjeta::Fucsia),
             _ => Err(TarjetaError::InvalidColor(
-                "Elegí grafito, azul o porcelana".into(),
+                "Elegí grafito, azul, porcelana, morado, rojo, verde, marino, negro, dorado, plateado, naranja o fucsia".into(),
             )),
         }
     }

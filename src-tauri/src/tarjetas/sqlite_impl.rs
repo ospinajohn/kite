@@ -42,7 +42,8 @@ impl SqliteTarjetasStorage {
                 creado_en TEXT NOT NULL,
                 actualizado_en TEXT NOT NULL,
                 ultimos4 TEXT CHECK(ultimos4 IS NULL OR (length(ultimos4) = 4 AND ultimos4 GLOB '[0-9][0-9][0-9][0-9]')),
-                color TEXT NOT NULL DEFAULT 'grafito' CHECK(color IN ('grafito', 'azul', 'porcelana'))
+                color TEXT NOT NULL DEFAULT 'grafito' CHECK(color IN ('grafito', 'azul', 'porcelana')),
+                tono TEXT NOT NULL DEFAULT 'grafito' CHECK(tono IN ('grafito', 'azul', 'porcelana', 'morado', 'rojo', 'verde', 'marino', 'negro', 'dorado', 'plateado', 'naranja', 'fucsia'))
             );
             CREATE TABLE IF NOT EXISTS tarjeta_consumos (
                 id TEXT PRIMARY KEY,
@@ -158,7 +159,7 @@ fn row_to_tarjeta_impl(row: &rusqlite::Row) -> Result<Tarjeta, TarjetasError> {
         cupo_centavos: row.get("cupo_centavos")?,
         cargo_fijo_mensual_centavos: row.get("cargo_fijo_mensual_centavos")?,
         ultimos4: row.get("ultimos4")?,
-        color: ColorTarjeta::parse(&row.get::<_, String>("color")?)
+        color: ColorTarjeta::parse(&row.get::<_, String>("tono")?)
             .map_err(|_| TarjetasError::Integrity("color de tarjeta desconocido".into()))?,
         activa: activa != 0,
         creado_en: parse_timestamp(&row.get::<_, String>("creado_en")?)?,
@@ -204,8 +205,8 @@ impl TarjetasPort for SqliteTarjetasStorage {
             INSERT INTO tarjetas (
                 id, nombre, dia_corte, dia_vencimiento, cupo_centavos,
                 cargo_fijo_mensual_centavos, activa, creado_en, actualizado_en,
-                ultimos4, color
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+                ultimos4, color, tono
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
             "#,
             params![
                 tarjeta.id.to_string(),
@@ -218,6 +219,7 @@ impl TarjetasPort for SqliteTarjetasStorage {
                 tarjeta.creado_en.to_rfc3339(),
                 tarjeta.actualizado_en.to_rfc3339(),
                 tarjeta.ultimos4,
+                tarjeta.color.color_heredado(),
                 tarjeta.color.as_str(),
             ],
         )
@@ -241,7 +243,7 @@ impl TarjetasPort for SqliteTarjetasStorage {
             UPDATE tarjetas SET
                 nombre = ?2, dia_corte = ?3, dia_vencimiento = ?4, cupo_centavos = ?5,
                 cargo_fijo_mensual_centavos = ?6, activa = ?7, actualizado_en = ?8,
-                ultimos4 = ?9, color = ?10
+                ultimos4 = ?9, color = ?10, tono = ?11
             WHERE id = ?1
             "#,
             params![
@@ -254,6 +256,7 @@ impl TarjetasPort for SqliteTarjetasStorage {
                 i64::from(tarjeta.activa),
                 tarjeta.actualizado_en.to_rfc3339(),
                 tarjeta.ultimos4,
+                tarjeta.color.color_heredado(),
                 tarjeta.color.as_str(),
             ],
         )?;
@@ -588,9 +591,18 @@ impl TarjetasPort for SqliteTarjetasStorage {
                  CHECK(color IN ('grafito', 'azul', 'porcelana'));",
             )?;
         }
+        // 009 (colores reales, S3): el CHECK de `color` no se puede ampliar sin
+        // reconstruir la tabla, y borrarla dispararía el borrado en cascada de
+        // compras y pagos. Columna nueva `tono` con la lista ampliada; el color
+        // actual se copia una sola vez, al crearla.
+        if !tiene("tono")? {
+            tx.execute_batch(
+                "ALTER TABLE tarjetas ADD COLUMN tono TEXT NOT NULL DEFAULT 'grafito'                  CHECK(tono IN ('grafito', 'azul', 'porcelana', 'morado', 'rojo', 'verde', 'marino', 'negro', 'dorado', 'plateado', 'naranja', 'fucsia'));                  UPDATE tarjetas SET tono = color;",
+            )?;
+        }
         let version: i64 = tx.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        if version < 7 {
-            tx.execute("PRAGMA user_version = 7", [])?;
+        if version < 9 {
+            tx.execute("PRAGMA user_version = 9", [])?;
         }
         tx.commit()?;
         Ok(())

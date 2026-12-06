@@ -143,7 +143,7 @@ fn probe_a_base_006_con_consumos_y_pagos_no_pierde_datos() {
     base_006_completa(&db);
     let antes = volcado(&db);
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(
         volcado(&db),
         antes,
@@ -186,7 +186,7 @@ fn probe_b_migrar_dos_veces_y_con_otra_conexion() {
     b.migrate().unwrap();
     a.migrate().unwrap();
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(volcado(&db), antes);
     let cols = columnas(&db);
     assert_eq!(cols.iter().filter(|c| *c == "ultimos4").count(), 1);
@@ -217,7 +217,7 @@ fn probe_c_base_ya_en_7_es_no_op() {
     let (s0, d0) = (schema(&db), volcado(&db));
     arrancar(&db);
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(schema(&db), s0);
     assert_eq!(volcado(&db), d0);
     let t = SqliteTarjetasStorage::new(&db).unwrap();
@@ -241,7 +241,7 @@ fn probe_d_migracion_a_medias_se_completa() {
     assert_eq!(uv(&db), 6);
     let antes = volcado(&db);
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(volcado(&db), antes);
     let cols = columnas(&db);
     assert!(cols.contains(&"color".to_string()));

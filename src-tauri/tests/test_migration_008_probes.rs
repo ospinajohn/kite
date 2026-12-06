@@ -221,7 +221,8 @@ fn volcado(db: &Path) -> Vec<Vec<String>> {
         "SELECT * FROM compromisos_pagos ORDER BY id",
         "SELECT * FROM configuracion ORDER BY clave",
         "SELECT * FROM gastos_programados ORDER BY id",
-        "SELECT * FROM tarjetas ORDER BY id",
+        // Columnas de antes de la 009 (`tono` la cubre test_migration_009).
+        "SELECT id,nombre,dia_corte,dia_vencimiento,cupo_centavos,cargo_fijo_mensual_centavos,activa,creado_en,actualizado_en,ultimos4,color FROM tarjetas ORDER BY id",
         "SELECT * FROM tarjeta_consumos ORDER BY id",
         "SELECT * FROM tarjeta_pagos ORDER BY id",
     ]
@@ -267,7 +268,7 @@ fn probe_a_base_7_completa_arranca_sin_cambiar_datos() {
     base_7(&db);
     let antes = volcado(&db);
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(volcado(&db), antes, "ningún dato cambia");
     assert_eq!(fk_rotas(&db), 0);
     assert_eq!(columnas_categoria(&db), 1);
@@ -342,7 +343,7 @@ fn probe_b_base_3_aplica_004_y_008() {
         "SELECT id,tipo,monto_centavos,concepto,fecha,origen,creado_en,actualizado_en FROM movements ORDER BY id",
     );
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     let c = Connection::open(&db).unwrap();
     assert_eq!(
         filas(&c, "SELECT id,tipo,monto_centavos,concepto,fecha,origen,creado_en,actualizado_en FROM movements ORDER BY id"),
@@ -382,7 +383,7 @@ fn probe_c_dos_arranques_y_otra_conexion_son_idempotentes() {
     let (s0, d0) = (schema(&db), volcado(&db));
     arrancar(&db);
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(schema(&db), s0);
     assert_eq!(volcado(&db), d0);
     assert_eq!(columnas_categoria(&db), 1);
@@ -403,7 +404,7 @@ fn probe_d_columna_presente_y_version_7_se_completa() {
     assert_eq!(uv(&db), 7);
     let antes = volcado(&db);
     arrancar(&db);
-    assert_eq!(uv(&db), 8);
+    assert_eq!(uv(&db), 9);
     assert_eq!(volcado(&db), antes);
     assert_eq!(columnas_categoria(&db), 1);
 }

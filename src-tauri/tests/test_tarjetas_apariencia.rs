@@ -72,11 +72,33 @@ fn color_acepta_la_paleta_y_rechaza_el_resto() {
             .color,
         ColorTarjeta::Porcelana
     );
-    let err = visa().con_apariencia(None, Some("dorado")).unwrap_err();
+    let err = visa()
+        .con_apariencia(None, Some("amarillo neón"))
+        .unwrap_err();
     assert_eq!(
         err.to_string(),
-        "Color inválido: Elegí grafito, azul o porcelana"
+        "Color inválido: Elegí grafito, azul, porcelana, morado, rojo, verde, marino, negro, dorado, plateado, naranja o fucsia"
     );
+}
+
+/// Colores reales de tarjeta (S2): los nueve nuevos se aceptan con su clave.
+#[test]
+fn color_acepta_los_colores_reales_de_tarjeta() {
+    for (clave, esperado) in [
+        ("morado", ColorTarjeta::Morado),
+        ("rojo", ColorTarjeta::Rojo),
+        ("verde", ColorTarjeta::Verde),
+        ("marino", ColorTarjeta::Marino),
+        ("negro", ColorTarjeta::Negro),
+        ("Dorado", ColorTarjeta::Dorado),
+        ("plateado", ColorTarjeta::Plateado),
+        ("naranja", ColorTarjeta::Naranja),
+        (" fucsia ", ColorTarjeta::Fucsia),
+    ] {
+        let t = visa().con_apariencia(None, Some(clave)).unwrap();
+        assert_eq!(t.color, esperado);
+        assert_eq!(t.color.as_str(), clave.trim().to_lowercase());
+    }
 }
 
 #[test]

@@ -57,8 +57,8 @@ fn base_006_sube_a_7_y_conserva_la_tarjeta_con_valores_por_defecto() {
     tarjetas.migrate().unwrap();
     assert_eq!(
         user_version(&db),
-        7,
-        "la migración 007 debe dejar user_version=7"
+        9,
+        "tarjetas.migrate aplica la 007 y la 009: user_version=9"
     );
 
     let todas = tarjetas.list_tarjetas().unwrap();
@@ -77,7 +77,7 @@ fn base_006_sube_a_7_y_conserva_la_tarjeta_con_valores_por_defecto() {
     drop(tarjetas);
     let otra = SqliteTarjetasStorage::new(&db).unwrap();
     otra.migrate().unwrap();
-    assert_eq!(user_version(&db), 7);
+    assert_eq!(user_version(&db), 9);
     assert_eq!(otra.list_tarjetas().unwrap().len(), 1);
 }
 
@@ -90,7 +90,7 @@ fn instalacion_nueva_llega_a_7_y_guarda_la_apariencia() {
     let tarjetas = SqliteTarjetasStorage::new(&db).unwrap();
     tarjetas.migrate().unwrap();
     tarjetas.migrate().unwrap();
-    assert_eq!(user_version(&db), 8);
+    assert_eq!(user_version(&db), 9);
 
     let nueva = Tarjeta::new("Master".into(), 25, 10, Some(2_000_000), None)
         .unwrap()
