@@ -72,7 +72,6 @@ impl ColorTarjeta {
         }
     }
 
-    /// Acepta mayúsculas y espacios alrededor; cualquier otro valor es error.
     /// La columna vieja `color` solo acepta la paleta de Kite: un color real
     /// se guarda ahí como «grafito» (la cara se lee de `tono`, migración 009).
     pub fn color_heredado(&self) -> &'static str {
@@ -83,6 +82,7 @@ impl ColorTarjeta {
         }
     }
 
+    /// Acepta mayúsculas y espacios alrededor; cualquier otro valor es error.
     pub fn parse(valor: &str) -> Result<Self, TarjetaError> {
         match valor.trim().to_lowercase().as_str() {
             "grafito" => Ok(ColorTarjeta::Grafito),
