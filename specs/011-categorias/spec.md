@@ -13,7 +13,7 @@ Cada gasto guarda su categoría. Antes el selector «Categoría» del registro e
 
 | Dónde | Qué cambia |
 | --- | --- |
-| **Registro rápido** | Un gasto con efectivo o débito guarda la categoría elegida (Alimentación por defecto). Un ingreso se guarda como «Ingreso» sin preguntar, también cuando se registra escribiendo. Con tarjeta no se pide (es una compra de la tarjeta, no un movimiento). |
+| **Registro rápido** | Un gasto con efectivo o débito guarda la categoría elegida. Se sugiere sola mientras escribís el concepto («bus» → Transporte, con las mismas palabras que Análisis; Alimentación si no reconoce ninguna) y deja de cambiar cuando la elegís a mano. Un ingreso se guarda como «Ingreso» sin preguntar, también cuando se registra escribiendo. Con tarjeta no se pide (es una compra de la tarjeta, no un movimiento). |
 | **Movimientos › Lista** | Cada movimiento muestra su categoría como etiqueta; el detalle también. |
 | **Editar un gasto** | Selector para cambiar o quitar la categoría. Ingresos y apartados no lo muestran. |
 | **Movimientos › Análisis** | Agrupa por categoría. Un movimiento viejo sin categoría se deduce del concepto con **los mismos nombres** («Uber» cae en Transporte); los apartados tienen su propio grupo. |

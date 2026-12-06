@@ -737,6 +737,21 @@
       .pagos-side .logo-mark {
         display: none;
       }
+      .pagos-side .comp-item {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+      .pagos-side .comp-item-main {
+        flex: 1 1 100%;
+      }
+      .pagos-side .comp-item-concepto {
+        overflow-wrap: anywhere;
+        line-height: 1.3;
+      }
+      .pagos-side .comp-item .btn-submit {
+        margin-left: auto;
+        white-space: nowrap;
+      }
       #tab-pagos.is-detalle .pagos-cabecera,
       #tab-pagos.is-detalle .pagos-tarjetas,
       #tab-pagos.is-detalle .pagos-resto {
@@ -3290,12 +3305,17 @@
         align-items: flex-start;
         gap: 10px;
       }
+      .comp-card-v2-top > div:first-child {
+        min-width: 0;
+        flex: 1;
+      }
 
       .comp-card-v2-title {
         font-size: 1.05rem;
         font-weight: 700;
         color: var(--ink);
         letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
       }
 
       .comp-card-v2-amount {
@@ -3304,6 +3324,8 @@
         color: var(--ink);
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .comp-card-v2-meta {
@@ -9655,6 +9677,8 @@
           b.setAttribute('role', 'tab');
           b.setAttribute('aria-selected', String(v === vista));
           b.setAttribute('aria-controls', `tab-${v}`);
+          b.tabIndex = v === vista ? 0 : -1;
+          b.dataset.vista = v;
           b.textContent = cfg.nombres[v];
           b.addEventListener('click', () => switchTab(v));
           cont.appendChild(b);
@@ -9674,6 +9698,7 @@
           const active = btn.dataset.tab === grupo;
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.tabIndex = active ? 0 : -1;
         });
         renderSubnav(grupo, vista);
         document.querySelectorAll('.tab-content').forEach((c) => {
@@ -9682,9 +9707,41 @@
         if (NAV_CARGADORES[vista]) NAV_CARGADORES[vista]();
       }
 
+      function wireTablistArrows(tablist, selector, onSelect) {
+        if (!tablist) return;
+        tablist.addEventListener('keydown', (e) => {
+          const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+          if (!keys.includes(e.key)) return;
+          const tabs = Array.from(tablist.querySelectorAll(selector));
+          if (tabs.length < 2) return;
+          const current = tabs.indexOf(document.activeElement);
+          if (current === -1) return;
+          e.preventDefault();
+          let next = current;
+          if (e.key === 'ArrowRight') next = (current + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          onSelect(tabs[next]);
+          const updated = Array.from(tablist.querySelectorAll(selector));
+          if (updated[next]) updated[next].focus();
+        });
+      }
+
       document.querySelectorAll('.island-tab-btn').forEach((btn) => {
+        btn.tabIndex = btn.classList.contains('active') ? 0 : -1;
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+      wireTablistArrows(
+        document.querySelector('.island-tabs'),
+        '.island-tab-btn',
+        (tab) => switchTab(tab.dataset.tab),
+      );
+      wireTablistArrows(
+        $('subnav'),
+        '.subnav-btn',
+        (tab) => switchTab(tab.dataset.vista),
+      );
 
       // Ajustes (⚙): el día de corte vive acá; se lee al abrir para mostrar el actual.
       function abrirAjustes() {
@@ -9925,10 +9982,26 @@
         regElegirMedio(regMedio);
       }
 
+      // La categoría se sugiere desde el concepto («bus» → Transporte) con las
+      // mismas palabras que usa Análisis, hasta que se elige a mano.
+      let regCategoriaElegida = false;
+      $('modal-reg-categoria').addEventListener('change', () => {
+        regCategoriaElegida = true;
+      });
+      $('modal-reg-concepto').addEventListener('input', () => {
+        if (regCategoriaElegida) return;
+        const sugerida = categoriaDeducida({
+          tipo: 'gasto',
+          concepto: $('modal-reg-concepto').value,
+        });
+        $('modal-reg-categoria').value = sugerida === 'otro' ? 'alimentacion' : sugerida;
+      });
+
       function openModalRegistro(tipo = 'gasto') {
         $('reg-cuotas').value = '1';
         $('reg-cuota-valor').value = '';
         $('modal-reg-categoria').value = 'alimentacion';
+        regCategoriaElegida = false;
         // Vuelve a efectivo al instante; las tarjetas llegan después.
         regElegirMedio('efectivo');
         cargarMediosRegistro();
