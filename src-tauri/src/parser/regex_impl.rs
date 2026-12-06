@@ -11,6 +11,8 @@ static PATTERNS: LazyLock<Vec<(Regex, MovementType)>> = LazyLock::new(|| {
         (Regex::new(r"(?i)^\s*gast[ée]\s+(?:ayer\s+)?(?P<monto>[\d.,_]+)\s*(?P<mag>mil|k|mill[oó]n(es)?|m)?\s+en\s+(?P<concepto>.+)$").unwrap(), MovementType::Gasto),
         // Gasto simple con "ayer" opcional: "gasté ayer 12.000 en transporte"
         (Regex::new(r"(?i)^\s*gast[ée]\s+(?:ayer\s+)?(?P<monto>[\d.,_]+)\s+en\s+(?P<concepto>.+)$").unwrap(), MovementType::Gasto),
+        // Pago con "ayer" opcional: "pagué 85 mil de internet" o "pagué 40.000 en gasolina"
+        (Regex::new(r"(?i)^\s*pagu[ée]\s+(?:ayer\s+)?(?P<monto>[\d.,_]+)\s*(?P<mag>mil|k|mill[oó]n(es)?|m)?\s+(?:de|en)\s+(?P<concepto>.+)$").unwrap(), MovementType::Gasto),
         // Ingreso con "ayer" opcional: "recibí ayer 1.500.000 de pago quincena"
         (Regex::new(r"(?i)^\s*recib[ií]\s+(?:ayer\s+)?(?P<monto>[\d.,_]+)\s*(?P<mag>mil|k|mill[oó]n(es)?|m)?\s+de\s+(?P<concepto>.+)$").unwrap(), MovementType::Ingreso),
         // Préstamo con "ayer" opcional: "le presté ayer 50 mil a carlos"
@@ -147,6 +149,8 @@ impl ParserPort for RegexParser {
             "gasté 12.000 en transporte",
             "recibí 1.500.000 de pago quincena",
             "le presté 50 mil a carlos",
+            "pagué 85 mil de internet",
+            "tenis 420.000 en 3 cuotas con visa",
         ]
     }
 }

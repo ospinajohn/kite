@@ -171,3 +171,22 @@ fn una_propuesta_invalida_devuelve_el_error_y_no_guarda() {
     assert!(registrar_propuesta(&s, p).is_err());
     assert!(s.query(None, None).unwrap().is_empty());
 }
+
+// ---- «pagué», el ejemplo que muestra el Registro rápido ----
+
+#[test]
+fn pague_es_un_gasto() {
+    let p = RegexParser::new()
+        .parse("pagué 85 mil de internet")
+        .unwrap()
+        .unwrap();
+    assert_eq!(p.tipo, MovementType::Gasto);
+    assert_eq!(p.monto_centavos, 85_000);
+    assert_eq!(p.concepto, "internet");
+    let p = RegexParser::new()
+        .parse("pague 40.000 en gasolina con visa")
+        .unwrap()
+        .unwrap();
+    assert_eq!(p.concepto, "gasolina");
+    assert_eq!(p.tarjeta_texto.as_deref(), Some("visa"));
+}
