@@ -73,7 +73,7 @@ impl CategoriaMovimiento {
             "ingreso" => Ok(CategoriaMovimiento::Ingreso),
             "otro" => Ok(CategoriaMovimiento::Otro),
             _ => Err(MovementError::InvalidCategory(
-                "Elegí alimentacion, transporte, vivienda, ocio, salud, ingreso u otro".into(),
+                "Elige alimentacion, transporte, vivienda, ocio, salud, ingreso u otro".into(),
             )),
         }
     }

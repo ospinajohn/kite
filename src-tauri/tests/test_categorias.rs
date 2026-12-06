@@ -29,7 +29,7 @@ fn las_claves_y_los_errores_de_categoria() {
     let err = CategoriaMovimiento::parse("comida").unwrap_err();
     assert_eq!(
         err.to_string(),
-        "Categoría inválida: Elegí alimentacion, transporte, vivienda, ocio, salud, ingreso u otro"
+        "Categoría inválida: Elige alimentacion, transporte, vivienda, ocio, salud, ingreso u otro"
     );
 }
 

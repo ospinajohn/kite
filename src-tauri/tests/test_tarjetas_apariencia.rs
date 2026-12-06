@@ -77,7 +77,7 @@ fn color_acepta_la_paleta_y_rechaza_el_resto() {
         .unwrap_err();
     assert_eq!(
         err.to_string(),
-        "Color inválido: Elegí grafito, azul, porcelana, morado, rojo, verde, marino, negro, dorado, plateado, naranja o fucsia"
+        "Color inválido: Elige grafito, azul, porcelana, morado, rojo, verde, marino, negro, dorado, plateado, naranja o fucsia"
     );
 }
 

@@ -98,7 +98,7 @@ impl ColorTarjeta {
             "naranja" => Ok(ColorTarjeta::Naranja),
             "fucsia" => Ok(ColorTarjeta::Fucsia),
             _ => Err(TarjetaError::InvalidColor(
-                "Elegí grafito, azul, porcelana, morado, rojo, verde, marino, negro, dorado, plateado, naranja o fucsia".into(),
+                "Elige grafito, azul, porcelana, morado, rojo, verde, marino, negro, dorado, plateado, naranja o fucsia".into(),
             )),
         }
     }
@@ -428,7 +428,7 @@ impl ConsumoTarjeta {
         let suma_cuotas = cuota_centavos * i64::from(cuotas);
         if suma_cuotas + i64::from(cuotas) < monto_centavos {
             return Err(ConsumoTarjetaError::InvalidCuota(
-                "Las cuotas no cubren la compra: revisá el valor de la cuota".into(),
+                "Las cuotas no cubren la compra: revisa el valor de la cuota".into(),
             ));
         }
         Ok(())

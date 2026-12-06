@@ -4685,7 +4685,7 @@
 
       /* ==========================================================================
      DETALLE DE TARJETA (REDISEÑO B, ETAPA 3)
-     Fila 1: resumen a pagar + «Si pagás menos», misma altura (S4).
+     Fila 1: resumen a pagar + «Si pagas menos», misma altura (S4).
      Fila 2: resumen abierto y compras a la izquierda, cupo a la derecha.
      ========================================================================== */
       .td {
@@ -6974,7 +6974,7 @@
                   <div class="dl-k">Ese día</div>
                   <div class="dl-event" id="dl-r-event">Sin pagos</div>
                   <div class="dl-amount" id="dl-r-amount"></div>
-                  <div class="dl-hint">Pasá el mouse o tocá un día.</div>
+                  <div class="dl-hint">Pasa el mouse o toca un día.</div>
                 </div>
                 <div class="dl-chart">
                   <div class="dl-plot" id="dl-plot">
@@ -6998,7 +6998,7 @@
               </div>
 
               <div class="dl-cascada" id="dl-view-cascada" hidden>
-                <div class="dl-k" id="dl-wf-title">Cómo llegás a tu libre de la quincena</div>
+                <div class="dl-k" id="dl-wf-title">Cómo llegas a tu libre de la quincena</div>
                 <div class="dl-wf-wrap">
                   <svg id="dl-wf-svg" viewBox="0 0 1000 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica en cascada de la quincena"></svg>
                 </div>
@@ -7170,7 +7170,7 @@
               <div class="resumen-period-bar">
                 <div
                   class="quick-period-pills"
-                  role="tablist"
+                  role="group"
                   aria-label="Filtro de período del resumen"
                 >
                   <button class="quick-pill-btn active" data-res-range="este-mes" type="button">
@@ -8264,7 +8264,7 @@
             <div class="form-row">
               <label for="meta-fecha">Fecha objetivo (opcional)</label>
               <input type="date" id="meta-fecha" />
-              <small class="panel-note">Si la definís, verás si vas a ritmo.</small>
+              <small class="panel-note">Si la defines, verás si vas a ritmo.</small>
             </div>
             <div class="modal-actions">
               <button type="button" class="btn-cancel" id="btn-cancelar-meta">Cancelar</button>
@@ -8455,14 +8455,14 @@
               <small class="panel-note">El valor que te figura en el extracto. La app deriva el interés real, no lo calcula con una tasa.</small>
             </div>
             <div class="form-row">
-              <label>Se deriva de lo que cargás</label>
+              <label>Se deriva de lo que cargas</label>
               <div
                 id="consumo-interes-preview"
                 class="panel-note"
                 style="font-size: 0.88rem; line-height: 1.5; background: var(--surface-2); border-radius: 8px; padding: 10px 12px"
                 aria-live="polite"
               >
-                Cargá monto, cuotas y valor de cuota para ver el interés.
+                Ingresa monto, cuotas y valor de cuota para ver el interés.
               </div>
             </div>
             <div class="modal-actions">
@@ -9409,7 +9409,7 @@
         const vistaReparto = $('dl-view-reparto');
         if (!l || !Array.isArray(l.dias) || !l.dias.length) {
           $('dl-headline').textContent = dlState.error
-            ? 'No pudimos calcular tu quincena. Probá de nuevo en un momento.'
+            ? 'No pudimos calcular tu quincena. Prueba de nuevo en un momento.'
             : 'Calculando tu quincena…';
           vistaDia.hidden = true;
           vistaReparto.hidden = true;
@@ -9441,7 +9441,7 @@
         } else if (pagos > 0) {
           titular = `Te alcanza: después de ${plural(pagos, 'pago', 'pagos')}, el ${dd} te quedan ${formatMoney(fin)}.`;
         } else {
-          titular = `No tenés pagos agendados: el ${dd} te quedan ${formatMoney(fin)}.`;
+          titular = `No tienes pagos agendados: el ${dd} te quedan ${formatMoney(fin)}.`;
         }
         $('dl-headline').textContent = titular;
 
@@ -9668,7 +9668,7 @@
           partes.push({
             k: 'Libre',
             v: fin,
-            detalle: `Lo que podés gastar hasta el ${dd}: unos ${formatMoney(Math.floor(fin / restantes))} por día.`,
+            detalle: `Lo que puedes gastar hasta el ${dd}: unos ${formatMoney(Math.floor(fin / restantes))} por día.`,
             libre: true,
           });
         const visibles = partes.filter((p) => (Number(p.v) || 0) > 0);
@@ -10053,10 +10053,10 @@
         const fin = Number(l.finCentavos) || 0;
         if (fin > 0) {
           $('dash-ritmo').textContent = formatMoney(Math.floor(fin / restantes));
-          $('dash-ritmo-nota').textContent = `A este ritmo llegás al ${hasta.getDate()} en cero. Lo que sobre puede ir a tu meta.`;
+          $('dash-ritmo-nota').textContent = `A este ritmo llegas al ${hasta.getDate()} en cero. Lo que sobre puede ir a tu meta.`;
         } else {
           $('dash-ritmo').textContent = formatMoney(0);
-          $('dash-ritmo-nota').textContent = `No te queda margen hasta el ${hasta.getDate()}: revisá los pagos de la quincena.`;
+          $('dash-ritmo-nota').textContent = `No te queda margen hasta el ${hasta.getDate()}: revisa los pagos de la quincena.`;
         }
       }
 
@@ -10217,7 +10217,7 @@
             $('dash-meta-nombre').textContent = 'Sin metas activas';
             $('dash-meta-montos-wrap').style.display = 'none';
             $('dash-meta-estado').style.display = 'block';
-            $('dash-meta-estado').textContent = 'Creá una meta para empezar a apartar.';
+            $('dash-meta-estado').textContent = 'Crea una meta para empezar a apartar.';
             $('dash-meta-estado').style.color = 'var(--ink-3)';
             $('dash-meta-pct').textContent = '0%';
             $('dash-meta-ring-wrap').style.background = 'conic-gradient(var(--line) 0% 100%)';
@@ -10588,7 +10588,7 @@
         }
         if (!Number.isFinite(monto) || monto <= 0 || !Number.isFinite(cuotas) || cuotas < 1) return;
         if (!Number.isFinite(cuota) || cuota <= 0) {
-          fila('Interés derivado', 'Cargá la cuota del banco');
+          fila('Interés derivado', 'Ingresa la cuota del banco');
         } else {
           const interes = cuota * cuotas - monto;
           if (interes < -cuotas) fila('Interés derivado', 'La cuota no cubre la compra', true);
@@ -10599,7 +10599,7 @@
           const despues = Number(t.cupoDisponibleCentavos) - monto;
           fila(
             `Cupo de ${t.nombre} después`,
-            despues >= 0 ? `${formatMoney(despues)} disponible` : `Te pasás por ${formatMoney(-despues)}`,
+            despues >= 0 ? `${formatMoney(despues)} disponible` : `Te pasas por ${formatMoney(-despues)}`,
             despues < 0,
           );
         }
@@ -10705,11 +10705,11 @@
             return;
           }
           if (!Number.isFinite(cuota) || cuota <= 0) {
-            toast('Ingresá el valor de la cuota que te da el banco');
+            toast('Ingresa el valor de la cuota que te da el banco');
             return;
           }
           if (cuota * cuotas + cuotas < monto) {
-            toast('Las cuotas no cubren la compra: revisá el valor de la cuota');
+            toast('Las cuotas no cubren la compra: revisa el valor de la cuota');
             return;
           }
           try {
@@ -10894,6 +10894,13 @@
           }
           cargarHistorial();
         });
+      });
+
+      // Period pills are toggle buttons: mirror the visual «active» class into aria-pressed.
+      document.querySelectorAll('.quick-pill-btn').forEach((btn) => {
+        const sync = () => btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
+        sync();
+        new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ['class'] });
       });
 
       // Píldoras de período en Resumen con Range Datepicker Interactivo estilo Notion
@@ -11564,8 +11571,8 @@
         if (!items.length) {
           lista.innerHTML = `
             <div style="grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--ink-2); background: var(--surface-2); border-radius: 16px;">
-              <p style="font-size: 1rem; font-weight: 600; margin-bottom: 6px;">No tenés compromisos registrados aún</p>
-              <p style="font-size: 0.85rem; color: var(--ink-3);">Creá tu primer pago fijo (alquiler, servicios, suscripciones) con «+ Nuevo compromiso» para recibir alertas automáticas.</p>
+              <p style="font-size: 1rem; font-weight: 600; margin-bottom: 6px;">No tienes compromisos registrados aún</p>
+              <p style="font-size: 0.85rem; color: var(--ink-3);">Crea tu primer pago fijo (alquiler, servicios, suscripciones) con «+ Nuevo compromiso» para recibir alertas automáticas.</p>
             </div>`;
           return;
         }
@@ -11965,7 +11972,7 @@
       $('btn-plan-guardar-corte').addEventListener('click', async () => {
         const valor = parseInt($('plan-corte-input').value, 10);
         if (!Number.isFinite(valor)) {
-          toast('Ingresá un día de corte entre 1 y 28');
+          toast('Ingresa un día de corte entre 1 y 28');
           return;
         }
         try {
@@ -12153,15 +12160,15 @@
         const monto = parseInt($('gp-monto').value, 10);
         const fecha = $('gp-fecha').value;
         if (!concepto) {
-          toast('Ingresá un concepto para el gasto');
+          toast('Ingresa un concepto para el gasto');
           return;
         }
         if (!Number.isFinite(monto) || monto <= 0) {
-          toast('Ingresá un monto mayor a cero');
+          toast('Ingresa un monto mayor a cero');
           return;
         }
         if (!fecha) {
-          toast('Elegí la fecha en que querés hacer el gasto');
+          toast('Elige la fecha en que quieres hacer el gasto');
           return;
         }
         try {
@@ -12191,11 +12198,11 @@
         const monto = parseInt($('gp-confirm-monto').value, 10);
         const fecha = $('gp-confirm-fecha').value;
         if (!Number.isFinite(monto) || monto <= 0) {
-          toast('Ingresá un monto mayor a cero');
+          toast('Ingresa un monto mayor a cero');
           return;
         }
         if (!fecha) {
-          toast('Elegí la fecha del gasto');
+          toast('Elige la fecha del gasto');
           return;
         }
         try {
@@ -12559,7 +12566,7 @@
         );
         $('metas-activas').innerHTML = activas.length
           ? activas.map(renderMetaCard).join('')
-          : `<p class="plan-empty-line">No tenés metas activas. Creá una para empezar a apartar.</p>`;
+          : `<p class="plan-empty-line">No tienes metas activas. Crea una para empezar a apartar.</p>`;
         $('metas-cerradas').innerHTML = cerradas.length
           ? cerradas.map(renderMetaCard).join('')
           : `<p class="plan-empty-line">No hay metas cerradas.</p>`;
@@ -12684,7 +12691,7 @@
         const monto = parseInt($('meta-monto').value, 10);
         const fecha = $('meta-fecha').value || null;
         if (!nombre || !monto || monto <= 0) {
-          toast('Completá el nombre y un monto objetivo válido');
+          toast('Completa el nombre y un monto objetivo válido');
           return;
         }
         try {
@@ -12744,7 +12751,7 @@
         const monto = parseInt($('apartado-monto').value, 10);
         const fecha = $('apartado-fecha').value;
         if (!metaId || !monto || monto <= 0 || !fecha) {
-          toast('Completá los datos del apartado');
+          toast('Completa los datos del apartado');
           return;
         }
         try {
@@ -13188,7 +13195,7 @@
 
       // =======================================================================
       // DETALLE DE TARJETA (rediseño B, etapa 3)
-      // Fila 1: el resumen a pagar como bloque principal + «Si pagás menos»
+      // Fila 1: el resumen a pagar como bloque principal + «Si pagas menos»
       // siempre visible, con la misma altura. Fila 2: resumen abierto (borde
       // punteado: todavía no descuenta), compras con su avance y cupo.
       // Todo dato entra con textContent.
@@ -13269,13 +13276,13 @@
         return hero;
       }
 
-      // «Si pagás menos»: el costo se ve antes de decidir (C3). Usa los mismos
+      // «Si pagas menos»: el costo se ve antes de decidir (C3). Usa los mismos
       // datos que el modal anterior (interés incluido/pendiente, meses).
       function tdPagoParcial(t, r, siguiente) {
         const panel = wlEl('section', 'td-pp');
         panel.setAttribute('aria-label', 'Pagar otro monto');
         const head = wlEl('div');
-        head.appendChild(wlEl('h2', 'td-h2', 'Si pagás menos'));
+        head.appendChild(wlEl('h2', 'td-h2', 'Si pagas menos'));
         head.appendChild(
           wlEl('p', 'td-muted', 'Lo ves antes de confirmar. Pagar el total es lo recomendado.'),
         );
@@ -13317,7 +13324,7 @@
               formatMoney(r.interesPendienteCentavos),
             ),
           );
-          confirmar.textContent = monto > 0 ? `Confirmar pago de ${formatMoney(monto)}` : 'Ingresá un monto';
+          confirmar.textContent = monto > 0 ? `Confirmar pago de ${formatMoney(monto)}` : 'Ingresa un monto';
           confirmar.disabled = monto <= 0;
         };
         input.addEventListener('input', actualizar);
@@ -13422,7 +13429,7 @@
         head.append(wlEl('h2', 'td-h2', 'Cupo'), wlEl('strong', '', d.pct === null ? '—' : `${d.pct}%`));
         sec.appendChild(head);
         if (d.pct === null) {
-          sec.appendChild(wlEl('p', 'td-muted', 'Sin cupo cargado. Podés agregarlo en «Editar tarjeta».'));
+          sec.appendChild(wlEl('p', 'td-muted', 'Sin cupo cargado. Puedes agregarlo en «Editar tarjeta».'));
           return sec;
         }
         const bar = wlEl('div', 'wl-cupo-bar');
@@ -13641,7 +13648,7 @@
         const cupo = parseInt($('tarjeta-cupo').value, 10);
         const cargo = parseInt($('tarjeta-cargo-fijo').value, 10);
         if (!nombre) {
-          toast('Poné un nombre a la tarjeta');
+          toast('Pon un nombre a la tarjeta');
           return;
         }
         if (!Number.isFinite(corte) || corte < 1 || corte > 28) {
@@ -13725,7 +13732,7 @@
           !Number.isFinite(cuota) ||
           cuota <= 0
         ) {
-          el.textContent = 'Cargá monto, cuotas y valor de cuota para ver el interés.';
+          el.textContent = 'Ingresa monto, cuotas y valor de cuota para ver el interés.';
           el.style.color = '';
           return;
         }
@@ -13741,7 +13748,7 @@
               cuota * cuotas,
             )}) no cubre el monto de la compra (${formatMoney(
               monto,
-            )}). Corregí el valor de la cuota antes de guardar.`;
+            )}). Corrige el valor de la cuota antes de guardar.`;
           el.style.color = 'var(--expense)';
           return;
         }
@@ -13802,15 +13809,15 @@
         const cuotas = parseInt($('consumo-cuotas').value, 10);
         const cuota = parseInt($('consumo-cuota-valor').value, 10);
         if (!concepto) {
-          toast('Poné un concepto a la compra');
+          toast('Pon un concepto a la compra');
           return;
         }
         if (!Number.isFinite(monto) || monto <= 0) {
-          toast('Ingresá el monto total de la compra');
+          toast('Ingresa el monto total de la compra');
           return;
         }
         if (!fecha) {
-          toast('Elegí la fecha de la compra');
+          toast('Elige la fecha de la compra');
           return;
         }
         if (!Number.isFinite(cuotas) || cuotas < 1) {
@@ -13818,11 +13825,11 @@
           return;
         }
         if (!Number.isFinite(cuota) || cuota <= 0) {
-          toast('Ingresá el valor de la cuota según el banco');
+          toast('Ingresa el valor de la cuota según el banco');
           return;
         }
         if (cuota * cuotas + cuotas < monto) {
-          toast('Las cuotas no cubren la compra: revisá el valor de la cuota');
+          toast('Las cuotas no cubren la compra: revisa el valor de la cuota');
           return;
         }
         try {
@@ -13950,11 +13957,11 @@
         const monto = parseInt($('pago-parcial-monto').value, 10);
         const fecha = $('pago-parcial-fecha').value;
         if (!Number.isFinite(monto) || monto <= 0) {
-          toast('Ingresá un monto mayor a cero');
+          toast('Ingresa un monto mayor a cero');
           return;
         }
         if (!fecha) {
-          toast('Elegí la fecha del pago');
+          toast('Elige la fecha del pago');
           return;
         }
         try {
