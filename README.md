@@ -15,6 +15,7 @@ Aplicación de escritorio local para Windows que permite registrar ingresos y ga
 - **Gastos programados**: compras futuras de una sola vez con recordatorio (notificación 3 días antes y el día), que no descuentan del libre hasta que generás el gasto real con el monto corregido
 - **Tarjetas de crédito**: varias tarjetas con día de corte, vencimiento y cupo; consumos en una o N cuotas (con el valor de cuota del banco), resumen mensual por tarjeta, pago del resumen (total o parcial con el costo a la vista) y aviso 3 días antes del vencimiento. El consumo no descuenta del libre: lo hace el pago del resumen, así el mismo dinero no se cuenta dos veces
 - **Línea de la quincena**: en Inicio, cuánto te queda día por día hasta el fin de la quincena, con cada pago agendado, y a dónde va la plata de tus ingresos
+- **Deseos**: en Metas, una lista de lo que quieres comprar a futuro, ordenada a mano. Cada deseo muestra cuántos días lleva en la lista; el primero, en cuántas quincenas lo tendrías con lo que te sobra. Sale de la lista como meta, como compra programada o descartado («Descartaste deseos por $ … este año»). No descuenta del libre
 - **Categorías**: cada gasto guarda su categoría (Alimentación, Transporte, Vivienda y servicios, Ocio, Salud, Otro); Movimientos y su análisis agrupan por ella
 - Persistencia local en SQLite (offline, sin servicios externos)
 - Un solo usuario, sin autenticación
@@ -45,6 +46,7 @@ La isla superior tiene 4 pestañas — **Inicio**, **Movimientos**, **Pagos** y 
    - **Compromisos** recurrentes (mensual o quincenal; indefinido, fecha fin o N cuotas) con filtros Todos, Recurrentes, Cuotas y Pausados. Al abrir la app, los que vencen hoy generan una notificación de Windows; la pestaña Pagos muestra un badge con los atrasados y los de hoy.
    - **Gastos programados**: compras futuras de una sola vez con aviso 3 días antes y el día. No descuentan del libre hasta que usás «Generar gasto».
 6. **Metas**: metas de ahorro con monto objetivo y fecha opcional, apartados (restan del libre estimado sin contar como gasto) y progreso.
+   - **Deseos**: anota lo que quieres comprar (precio y nota opcionales), ordénalo con ↑ ↓ y, cuando decidas, conviértelo en meta, prográmalo o descártalo con «Ya no lo quiero».
 7. **⚙ Ajustes**: día de corte de la quincena (1–28).
 
 ## Interfaz

@@ -3430,6 +3430,133 @@
       .plan-corte-controls input {
         width: 90px;
       }
+      /* Deseos (feature deseos): lista ordenada a mano dentro de Metas. */
+      .deseos {
+        margin: 22px 0 14px;
+      }
+      .deseos-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+      .deseos-head > button {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .deseos-titulo {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 4px;
+      }
+      .deseos-ahorro {
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--income);
+      }
+      .deseos-lista {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .deseo {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        gap: 6px 14px;
+        align-items: start;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+      }
+      .deseo-pos {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--surface-2);
+        color: var(--ink-2);
+      }
+      .deseo:first-child .deseo-pos {
+        background: var(--ink);
+        color: var(--surface);
+      }
+      .deseo-main {
+        min-width: 0;
+      }
+      .deseo-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .deseo-nombre {
+        font-size: 15px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .deseo-precio {
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .deseo-detalle {
+        margin-top: 3px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+        overflow-wrap: anywhere;
+      }
+      .deseo-dias.is-listo {
+        color: var(--income);
+        font-weight: 600;
+      }
+      .deseo-estimacion {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .deseo-orden {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .deseo-orden button {
+        width: 30px;
+        height: 26px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 13px;
+        line-height: 1;
+      }
+      .deseo-orden button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .deseo-acciones {
+        grid-column: 2 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .deseo-acciones .deseo-sec {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
       .plan-empty-line {
         color: var(--ink-2);
         font-size: var(--fs-sm);
@@ -7529,6 +7656,22 @@
 
             <div id="metas-activas" class="comp-group"></div>
 
+            <!-- DESEOS (feature deseos): ideas de compra antes de decidir; no tocan la plata -->
+            <section class="deseos" id="deseos" aria-labelledby="deseos-titulo">
+              <div class="deseos-head">
+                <div>
+                  <h2 class="deseos-titulo" id="deseos-titulo">Deseos</h2>
+                  <p class="panel-note">
+                    Lo que quieres comprar a futuro. No descuenta de tu libre: deja que pasen unos días y
+                    decide si es meta, compra programada o nada.
+                  </p>
+                </div>
+                <button class="btn-sm-action" id="btn-nuevo-deseo" type="button">+ Deseo</button>
+              </div>
+              <p class="deseos-ahorro" id="deseos-ahorro" hidden></p>
+              <ol class="deseos-lista" id="deseos-lista"></ol>
+            </section>
+
             <details class="comp-group" id="metas-cerradas-wrap" style="display: none">
               <summary class="comp-group-title" style="cursor: pointer">Metas cerradas</summary>
               <div id="metas-cerradas" style="margin-top: 12px"></div>
@@ -8800,6 +8943,57 @@
             <div class="modal-actions">
               <button type="button" class="btn-cancel" id="btn-cancelar-gp">Cancelar</button>
               <button type="submit" class="btn-submit" id="btn-guardar-gp">Guardar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL DESEO (feature deseos) -->
+    <div class="modal-overlay" id="modal-deseo" aria-hidden="true">
+      <div
+        class="modal-card"
+        style="width: 380px"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-deseo-title"
+      >
+        <div class="modal-head">
+          <h3 class="modal-title" id="modal-deseo-title">Nuevo deseo</h3>
+          <button class="modal-close" id="btn-cerrar-deseo" type="button" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <form id="form-deseo">
+          <div class="modal-body">
+            <input type="hidden" id="deseo-id" />
+            <div class="form-row">
+              <label for="deseo-nombre">¿Qué quieres comprar?</label>
+              <input
+                type="text"
+                id="deseo-nombre"
+                placeholder="Ej. Bicicleta de ruta"
+                maxlength="120"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <label for="deseo-precio">Precio aproximado (opcional)</label>
+              <input type="number" id="deseo-precio" min="1" step="1" />
+              <p class="monto-preview" id="deseo-precio-preview" aria-live="polite">&mdash;</p>
+            </div>
+            <div class="form-row">
+              <label for="deseo-nota">Nota o link (opcional)</label>
+              <input
+                type="text"
+                id="deseo-nota"
+                placeholder="Ej. modelo, tienda o link"
+                maxlength="300"
+              />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" id="btn-cancelar-deseo">Cancelar</button>
+              <button type="submit" class="btn-submit" id="btn-guardar-deseo">Guardar</button>
             </div>
           </div>
         </form>
@@ -10277,7 +10471,10 @@
           cargarGastosProgramados();
         },
         planificacion: () => abrirPlanificacion(),
-        metas: () => cargarMetas(),
+        metas: () => {
+          cargarMetas();
+          cargarDeseos();
+        },
       };
 
       function navGrupoDe(vista) {
@@ -10456,6 +10653,7 @@
       conectarPreviewMonetario('apartado-monto', 'apartado-monto-preview');
       conectarPreviewMonetario('sim-monto', 'sim-monto-preview');
       conectarPreviewMonetario('gp-monto', 'gp-monto-preview');
+      conectarPreviewMonetario('deseo-precio', 'deseo-precio-preview');
       conectarPreviewMonetario('gp-confirm-monto', 'gp-confirm-monto-preview');
 
       // ---- Medio de pago del registro (rediseño B, etapa 4) ----
@@ -12113,6 +12311,7 @@
       }
 
       function cerrarModalGastoProgramado() {
+        deseoEnConversion = null;
         $('modal-gasto-programado').classList.remove('open');
         $('modal-gasto-programado').setAttribute('aria-hidden', 'true');
         document.body.classList.remove('modal-open');
@@ -12178,6 +12377,7 @@
           } else {
             await invoke('add_gasto_programado', { concepto, montoCentavos: monto, fecha });
             toast('Gasto programado: te avisamos antes de la fecha');
+            await cerrarDeseoConvertido('programado');
           }
           cerrarModalGastoProgramado();
           await cargarGastosProgramados();
@@ -12659,6 +12859,233 @@
         if (e.target === $('modal-lista-apartados')) cerrarModalListaApartados();
       });
 
+      // ---- Deseos (feature deseos) ----
+      // Lista ordenada a mano: el primero es el que más quieres (S5). Un deseo no
+      // toca la plata (S4); sale de la lista como meta, compra programada o
+      // descartado (S3).
+      let deseosCache = { deseos: [], descartadoEsteAnioCentavos: 0 };
+      // Lo que queda libre al final de la quincena actual: base de la estimación.
+      let deseosFinQuincena = null;
+      // Deseo que se está convirtiendo en meta o compra programada.
+      let deseoEnConversion = null;
+
+      async function cargarDeseos(enfocar = null) {
+        try {
+          const [lista, linea] = await Promise.all([
+            invoke('list_deseos'),
+            invoke('get_linea_quincena').catch(() => null),
+          ]);
+          deseosCache = lista || { deseos: [], descartadoEsteAnioCentavos: 0 };
+          deseosFinQuincena = linea && linea.finCentavos != null ? Number(linea.finCentavos) : null;
+          renderDeseos();
+          if (enfocar) {
+            const btn = document.querySelector(
+              `#deseos-lista [data-id="${enfocar.id}"][data-deseo="${enfocar.accion}"]`,
+            );
+            if (btn && !btn.disabled) btn.focus();
+          }
+        } catch (e) {
+          $('deseos-lista').innerHTML =
+            '<li class="plan-empty-line">No se pudieron cargar tus deseos.</li>';
+        }
+      }
+
+      function deseoDiasTexto(dias) {
+        if (dias <= 0) return 'Lo agregaste hoy';
+        if (dias === 1) return 'Lleva 1 día en tu lista';
+        if (dias >= 30) return `Lleva ${dias} días en tu lista: pasó la prueba de los 30 días`;
+        return `Lleva ${dias} días en tu lista`;
+      }
+
+      /** Estimación solo para el primero de la lista (S5). */
+      function deseoEstimacion(d) {
+        if (d.precioCentavos == null) return 'Ponle un precio para ver en cuántas quincenas lo tendrías.';
+        if (deseosFinQuincena == null) return '';
+        if (deseosFinQuincena <= 0) {
+          return 'Esta quincena no te sobra para apartar: revisa tu plan antes de comprarlo.';
+        }
+        const quincenas = Math.ceil(Number(d.precioCentavos) / deseosFinQuincena);
+        if (quincenas <= 1) {
+          return `Con lo que te sobra esta quincena (${formatMoney(deseosFinQuincena)}) ya te alcanza.`;
+        }
+        return `Con lo que te sobra por quincena (unos ${formatMoney(deseosFinQuincena)}), lo tendrías en unas ${quincenas} quincenas.`;
+      }
+
+      function renderDeseos() {
+        const lista = deseosCache.deseos || [];
+        const ahorro = Number(deseosCache.descartadoEsteAnioCentavos) || 0;
+        $('deseos-ahorro').hidden = ahorro <= 0;
+        $('deseos-ahorro').textContent =
+          ahorro > 0 ? `Descartaste deseos por ${formatMoney(ahorro)} este año.` : '';
+        if (!lista.length) {
+          $('deseos-lista').innerHTML =
+            '<li class="plan-empty-line">Todavía no tienes deseos. Anota lo que quieres comprar y deja que pasen unos días antes de decidir.</li>';
+          return;
+        }
+        $('deseos-lista').innerHTML = lista
+          .map((d, i) => {
+            const nombre = escapeHtml(d.nombre);
+            const listo = d.diasEnLista >= 30;
+            const estimacion = i === 0 ? deseoEstimacion(d) : '';
+            return `
+              <li class="deseo">
+                <span class="deseo-pos" aria-hidden="true">${i + 1}</span>
+                <div class="deseo-main">
+                  <div class="deseo-top">
+                    <strong class="deseo-nombre">${nombre}</strong>
+                    ${d.precioCentavos != null ? `<span class="deseo-precio num">${formatMoney(d.precioCentavos)}</span>` : ''}
+                  </div>
+                  <div class="deseo-detalle">
+                    <span class="deseo-dias${listo ? ' is-listo' : ''}">${deseoDiasTexto(Number(d.diasEnLista) || 0)}</span>${d.nota ? ` · ${escapeHtml(d.nota)}` : ''}
+                  </div>
+                  ${estimacion ? `<div class="deseo-estimacion">${escapeHtml(estimacion)}</div>` : ''}
+                </div>
+                <div class="deseo-orden">
+                  <button type="button" data-deseo="arriba" data-id="${d.id}" aria-label="Subir «${nombre}»" ${i === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" data-deseo="abajo" data-id="${d.id}" aria-label="Bajar «${nombre}»" ${i === lista.length - 1 ? 'disabled' : ''}>↓</button>
+                </div>
+                <div class="deseo-acciones">
+                  <button class="btn-sm-action" type="button" data-deseo="meta" data-id="${d.id}">Convertir en meta</button>
+                  <button class="btn-sm-action" type="button" data-deseo="programar" data-id="${d.id}">Programar la compra</button>
+                  <button class="btn-sm-action" type="button" data-deseo="descartar" data-id="${d.id}">Ya no lo quiero</button>
+                  <span class="deseo-sec">
+                    <button class="btn-cancel" type="button" data-deseo="editar" data-id="${d.id}">Editar</button>
+                    <button class="btn-cancel" type="button" data-deseo="eliminar" data-id="${d.id}">Eliminar</button>
+                  </span>
+                </div>
+              </li>`;
+          })
+          .join('');
+        $('deseos-lista')
+          .querySelectorAll('[data-deseo]')
+          .forEach((btn) => btn.addEventListener('click', () => manejarAccionDeseo(btn)));
+      }
+
+      async function manejarAccionDeseo(btn) {
+        const accion = btn.dataset.deseo;
+        const d = (deseosCache.deseos || []).find((x) => x.id === btn.dataset.id);
+        if (!d) return;
+        try {
+          if (accion === 'arriba' || accion === 'abajo') {
+            await invoke('mover_deseo', { id: d.id, direccion: accion });
+            await cargarDeseos({ id: d.id, accion });
+          } else if (accion === 'meta') {
+            abrirModalMeta();
+            deseoEnConversion = { id: d.id, salida: 'meta' };
+            $('meta-nombre').value = d.nombre;
+            $('meta-monto').value = d.precioCentavos != null ? d.precioCentavos : '';
+            actualizadoresPreviewMonetario['meta-monto']();
+          } else if (accion === 'programar') {
+            abrirModalGastoProgramado();
+            deseoEnConversion = { id: d.id, salida: 'programado' };
+            $('gp-concepto').value = d.nombre;
+            $('gp-monto').value = d.precioCentavos != null ? d.precioCentavos : '';
+            actualizadoresPreviewMonetario['gp-monto']();
+          } else if (accion === 'descartar') {
+            const suma =
+              d.precioCentavos != null
+                ? ` y suma ${formatMoney(d.precioCentavos)} a lo que te ahorraste este año`
+                : '';
+            const ok = await confirmarAccion(
+              `«${d.nombre}» sale de tu lista${suma}.`,
+              'Ya no lo quiero',
+            );
+            if (!ok) return;
+            await invoke('cerrar_deseo', { id: d.id, salida: 'descartado' });
+            toast(
+              d.precioCentavos != null
+                ? `Bien: te ahorraste ${formatMoney(d.precioCentavos)}`
+                : 'Deseo descartado',
+            );
+            await cargarDeseos();
+          } else if (accion === 'editar') {
+            abrirModalDeseo(d);
+          } else if (accion === 'eliminar') {
+            const ok = await confirmarAccion(
+              `¿Eliminar «${d.nombre}»? Úsalo para errores de carga: no suma a lo que te ahorraste.`,
+              'Eliminar deseo',
+            );
+            if (!ok) return;
+            await invoke('eliminar_deseo', { id: d.id });
+            toast('Deseo eliminado');
+            await cargarDeseos();
+          }
+        } catch (e) {
+          toast(typeof e === 'string' ? e : 'No se pudo completar la acción');
+        }
+      }
+
+      /** Tras crear la meta o la compra programada, saca el deseo de la lista. */
+      async function cerrarDeseoConvertido(salida) {
+        if (!deseoEnConversion || deseoEnConversion.salida !== salida) return;
+        const { id } = deseoEnConversion;
+        deseoEnConversion = null;
+        try {
+          await invoke('cerrar_deseo', { id, salida });
+          await cargarDeseos();
+        } catch (e) {
+          toast('Se guardó, pero el deseo sigue en tu lista. Sácalo con «Ya no lo quiero» o «Eliminar».');
+        }
+      }
+
+      function abrirModalDeseo(d = null) {
+        $('deseo-id').value = d ? d.id : '';
+        $('modal-deseo-title').textContent = d ? 'Editar deseo' : 'Nuevo deseo';
+        $('deseo-nombre').value = d ? d.nombre : '';
+        $('deseo-precio').value = d && d.precioCentavos != null ? d.precioCentavos : '';
+        actualizadoresPreviewMonetario['deseo-precio']();
+        $('deseo-nota').value = d && d.nota ? d.nota : '';
+        $('modal-deseo').classList.add('open');
+        $('modal-deseo').setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        setTimeout(() => $('deseo-nombre').focus(), 80);
+      }
+
+      function cerrarModalDeseo() {
+        $('modal-deseo').classList.remove('open');
+        $('modal-deseo').setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        $('form-deseo').reset();
+        $('deseo-id').value = '';
+      }
+
+      $('btn-nuevo-deseo').addEventListener('click', () => abrirModalDeseo());
+      $('btn-cerrar-deseo').addEventListener('click', cerrarModalDeseo);
+      $('btn-cancelar-deseo').addEventListener('click', cerrarModalDeseo);
+      $('modal-deseo').addEventListener('click', (e) => {
+        if (e.target === $('modal-deseo')) cerrarModalDeseo();
+      });
+
+      $('form-deseo').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = $('deseo-id').value || null;
+        const nombre = $('deseo-nombre').value.trim();
+        const precioTexto = $('deseo-precio').value.trim();
+        const precio = precioTexto ? parseInt(precioTexto, 10) : null;
+        const nota = $('deseo-nota').value.trim() || null;
+        if (!nombre) {
+          toast('Escribe qué quieres comprar');
+          return;
+        }
+        if (precio !== null && (!Number.isFinite(precio) || precio <= 0)) {
+          toast('El precio debe ser mayor a cero');
+          return;
+        }
+        try {
+          if (id) {
+            await invoke('update_deseo', { id, nombre, precioCentavos: precio, nota });
+            toast('Deseo actualizado');
+          } else {
+            await invoke('add_deseo', { nombre, precioCentavos: precio, nota });
+            toast('Deseo anotado: deja que pasen unos días antes de decidir');
+          }
+          cerrarModalDeseo();
+          await cargarDeseos();
+        } catch (err) {
+          toast(typeof err === 'string' ? err : 'No se pudo guardar el deseo');
+        }
+      });
+
       function abrirModalMeta(meta = null) {
         $('meta-id').value = meta ? meta.id : '';
         $('modal-meta-title').textContent = meta ? 'Editar meta' : 'Nueva meta';
@@ -12671,6 +13098,7 @@
       }
 
       function cerrarModalMeta() {
+        deseoEnConversion = null;
         $('modal-meta').classList.remove('open');
         document.body.classList.remove('modal-open');
         $('form-meta').reset();
@@ -12710,6 +13138,7 @@
               fechaObjetivo: fecha,
             });
             toast('Meta creada');
+            await cerrarDeseoConvertido('meta');
           }
           cerrarModalMeta();
           await cargarMetas();
