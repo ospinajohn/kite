@@ -49,7 +49,7 @@ pub trait AppCommand: Send + Sync {
         fecha: NaiveDate,
     ) -> Result<(), String>;
     fn handle_parse_message(&self, text: String);
-    fn handle_confirm_proposal(&self, proposal: ParsedProposal);
+    fn handle_confirm_proposal(&self, proposal: ParsedProposal) -> Result<(), String>;
     fn handle_open_history(&self, desde: Option<NaiveDate>, hasta: Option<NaiveDate>);
     fn handle_open_summary(&self, desde: Option<NaiveDate>, hasta: Option<NaiveDate>);
     fn handle_edit_movement(
@@ -131,7 +131,7 @@ mod contract_tests {
         let prop = notifier.proposals.lock().unwrap().pop().unwrap();
         assert_eq!(prop.monto_centavos, 12_000);
 
-        cmd.handle_confirm_proposal(prop);
+        cmd.handle_confirm_proposal(prop).unwrap();
         assert!(notifier.saved.lock().unwrap().is_some());
 
         cmd.handle_open_history(None, None);

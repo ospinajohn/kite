@@ -10613,13 +10613,37 @@
         }
       });
 
+      // Registro escribiendo con tarjeta («tenis 420.000 en 3 cuotas con visa»):
+      // abre el registro con tarjeta ya completo, así se ve el impacto (resumen,
+      // vencimiento, cupo) y se guarda con las mismas reglas que el formulario.
+      async function abrirRegistroConTarjeta(p) {
+        openModalRegistro('gasto');
+        $('modal-reg-monto').value = String(p.monto_centavos);
+        $('modal-reg-concepto').value = p.concepto;
+        actualizarPreviewMonto();
+        await cargarMediosRegistro();
+        if (p.tarjeta_id) regElegirMedio(p.tarjeta_id);
+        $('reg-cuotas').value = String(p.cuotas || 1);
+        $('reg-cuotas').dispatchEvent(new Event('input', { bubbles: true }));
+        actualizarImpactoRegistro();
+        if (!p.tarjeta_id) {
+          toast(`No reconocí la tarjeta «${p.tarjeta_texto}». Elige la tarjeta en «¿Con qué pagaste?».`);
+        } else if ((p.cuotas || 1) > 1) {
+          setTimeout(() => $('reg-cuota-valor').focus(), 120);
+        }
+      }
+
       function mostrarPropuesta(p) {
+        if (p.tarjeta_texto) {
+          abrirRegistroConTarjeta(p);
+          return;
+        }
         propuestaActual = p;
         $('propuesta-detalle').innerHTML = `
           <div><strong>Tipo:</strong> ${p.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'}</div>
-          <div><strong>Concepto:</strong> ${p.concepto}</div>
+          <div><strong>Concepto:</strong> ${escapeHtml(p.concepto)}</div>
           <div><strong>Monto:</strong> $ ${formatNumber(p.monto_centavos)} COP</div>
-          <div><strong>Fecha:</strong> ${p.fecha}</div>
+          <div><strong>Fecha:</strong> ${escapeHtml(p.fecha)}</div>
         `;
         $('modal-propuesta').classList.add('open');
         document.body.classList.add('modal-open');
@@ -10642,7 +10666,9 @@
           toast('Movimiento guardado con éxito');
           cargarHistorial();
           cargarResumen();
-        } catch (e) {}
+        } catch (e) {
+          toast(typeof e === 'string' ? e : 'No se pudo guardar el movimiento');
+        }
       });
 
       // Atajos de teclado

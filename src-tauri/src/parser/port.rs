@@ -22,6 +22,15 @@ pub struct ParsedProposal {
     pub fecha: NaiveDate,
     pub confidence: f32,
     pub origen: MovementOrigin,
+    /// Cuotas escritas («en 3 cuotas»); solo con tarjeta.
+    #[serde(default)]
+    pub cuotas: Option<u32>,
+    /// Lo escrito después de «con» («con visa»), si parece una tarjeta.
+    #[serde(default)]
+    pub tarjeta_texto: Option<String>,
+    /// La tarjeta activa reconocida a partir de `tarjeta_texto`.
+    #[serde(default)]
+    pub tarjeta_id: Option<uuid::Uuid>,
 }
 
 impl ParsedProposal {
@@ -38,12 +47,20 @@ impl ParsedProposal {
             fecha,
             confidence: 1.0,
             origen: MovementOrigin::Mensaje,
+            cuotas: None,
+            tarjeta_texto: None,
+            tarjeta_id: None,
         }
     }
 }
 
 pub trait ParserPort: Send + Sync {
     fn parse(&self, text: &str) -> Result<Option<ParsedProposal>, ParserError>;
+    /// Lee el texto sin buscar una tarjeta: se usa cuando lo que sigue a
+    /// «con» no es ninguna tarjeta («cena con amigos»).
+    fn parse_sin_tarjeta(&self, text: &str) -> Result<Option<ParsedProposal>, ParserError> {
+        self.parse(text)
+    }
     fn supported_patterns(&self) -> Vec<&'static str> {
         vec![]
     }

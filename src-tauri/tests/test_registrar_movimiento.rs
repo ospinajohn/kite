@@ -100,7 +100,10 @@ fn un_ingreso_sin_categoria_se_guarda_como_ingreso() {
             categoria,
         )
         .unwrap();
-        assert_eq!(m.categoria, Some(kite::models::CategoriaMovimiento::Ingreso));
+        assert_eq!(
+            m.categoria,
+            Some(kite::models::CategoriaMovimiento::Ingreso)
+        );
     }
     assert!(s
         .query(Some(hoy), Some(hoy))
@@ -114,7 +117,6 @@ fn un_ingreso_sin_categoria_se_guarda_como_ingreso() {
 fn un_gasto_sin_categoria_sigue_sin_categoria() {
     let (_d, s) = storage();
     let hoy = Local::now().date_naive();
-    let m = registrar_movimiento(&s, MovementType::Gasto, 5_000, "Café".into(), hoy, None)
-        .unwrap();
+    let m = registrar_movimiento(&s, MovementType::Gasto, 5_000, "Café".into(), hoy, None).unwrap();
     assert_eq!(m.categoria, None);
 }

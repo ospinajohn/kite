@@ -206,6 +206,80 @@ pub fn registrar_movimiento(
     fecha: NaiveDate,
     categoria: Option<String>,
 ) -> Result<Movement, String> {
+    registrar_con_origen(
+        storage,
+        tipo,
+        monto_centavos,
+        concepto,
+        fecha,
+        categoria,
+        MovementOrigin::Formulario,
+    )
+}
+
+/// Confirma una propuesta del registro escribiendo con las mismas reglas que
+/// el formulario: un ingreso queda en «ingreso» y los errores llegan a la UI
+/// (antes se imprimían y el comando respondía OK).
+pub fn registrar_propuesta(
+    storage: &dyn StoragePort,
+    proposal: ParsedProposal,
+) -> Result<Movement, String> {
+    registrar_con_origen(
+        storage,
+        proposal.tipo,
+        proposal.monto_centavos,
+        proposal.concepto,
+        proposal.fecha,
+        None,
+        proposal.origen,
+    )
+}
+
+/// Interpreta el registro escribiendo y reconoce la tarjeta escrita después
+/// de «con» entre las tarjetas activas, por nombre o últimos 4 dígitos. Si no
+/// coincide ninguna y el texto se entiende sin tarjeta («cena con amigos»),
+/// se lee como antes. Si coinciden varias, se propone sin elegir ninguna.
+pub fn interpretar_mensaje(
+    parser: &dyn ParserPort,
+    text: &str,
+    tarjetas: &[crate::models::tarjeta::Tarjeta],
+) -> Result<Option<ParsedProposal>, String> {
+    let Some(mut p) = parser.parse(text).map_err(|e| e.to_string())? else {
+        return Ok(None);
+    };
+    let Some(escrito) = p.tarjeta_texto.clone() else {
+        return Ok(Some(p));
+    };
+    let buscado = escrito.to_lowercase();
+    let coinciden: Vec<_> = tarjetas
+        .iter()
+        .filter(|t| t.activa)
+        .filter(|t| {
+            t.nombre.to_lowercase().contains(&buscado)
+                || t.ultimos4.as_deref() == Some(buscado.as_str())
+        })
+        .collect();
+    match coinciden.as_slice() {
+        [t] => p.tarjeta_id = Some(t.id),
+        [] => {
+            if let Some(sin) = parser.parse_sin_tarjeta(text).map_err(|e| e.to_string())? {
+                return Ok(Some(sin));
+            }
+        }
+        _ => {}
+    }
+    Ok(Some(p))
+}
+
+fn registrar_con_origen(
+    storage: &dyn StoragePort,
+    tipo: MovementType,
+    monto_centavos: i64,
+    concepto: String,
+    fecha: NaiveDate,
+    categoria: Option<String>,
+    origen: MovementOrigin,
+) -> Result<Movement, String> {
     let categoria =
         CategoriaMovimiento::parse_opcional(categoria.as_deref()).map_err(|e| e.to_string())?;
     // S4: un ingreso siempre es «ingreso», aunque llegue sin categoría
@@ -214,15 +288,9 @@ pub fn registrar_movimiento(
         (MovementType::Ingreso, None) => Some(CategoriaMovimiento::Ingreso),
         (_, c) => c,
     };
-    let movement = Movement::new(
-        tipo,
-        monto_centavos,
-        concepto,
-        fecha,
-        MovementOrigin::Formulario,
-    )
-    .and_then(|m| m.con_categoria(categoria))
-    .map_err(|e| e.to_string())?;
+    let movement = Movement::new(tipo, monto_centavos, concepto, fecha, origen)
+        .and_then(|m| m.con_categoria(categoria))
+        .map_err(|e| e.to_string())?;
     storage
         .save(movement.clone())
         .map_err(|e| format!("No se pudo guardar el movimiento: {e}"))?;
@@ -294,7 +362,8 @@ impl AppCommand for AppState {
     }
 
     fn handle_parse_message(&self, text: String) {
-        match self.parser.parse(&text) {
+        let tarjetas = self.tarjetas.list_tarjetas().unwrap_or_default();
+        match interpretar_mensaje(self.parser.as_ref(), &text, &tarjetas) {
             Ok(Some(proposal)) => {
                 self.set_pending_proposal(proposal.clone());
             }
@@ -307,24 +376,8 @@ impl AppCommand for AppState {
         }
     }
 
-    fn handle_confirm_proposal(&self, proposal: ParsedProposal) {
-        let movement = Movement::new(
-            proposal.tipo,
-            proposal.monto_centavos,
-            proposal.concepto,
-            proposal.fecha,
-            proposal.origen,
-        );
-        match movement {
-            Ok(m) => {
-                if let Err(e) = self.storage.save(m.clone()) {
-                    eprintln!("Error saving from proposal: {}", e);
-                }
-            }
-            Err(e) => {
-                eprintln!("Validation error from proposal: {}", e);
-            }
-        }
+    fn handle_confirm_proposal(&self, proposal: ParsedProposal) -> Result<(), String> {
+        registrar_propuesta(self.storage.as_ref(), proposal).map(|_| ())
     }
 
     fn handle_open_history(&self, desde: Option<NaiveDate>, hasta: Option<NaiveDate>) {
@@ -435,8 +488,7 @@ pub async fn confirm_proposal(
     state: tauri::State<'_, AppState>,
     proposal: crate::parser::port::ParsedProposal,
 ) -> Result<(), String> {
-    state.handle_confirm_proposal(proposal);
-    Ok(())
+    state.handle_confirm_proposal(proposal)
 }
 
 #[tauri::command]

@@ -18,6 +18,23 @@ static PATTERNS: LazyLock<Vec<(Regex, MovementType)>> = LazyLock::new(|| {
     ]
 });
 
+// Final con tarjeta: «… en 3 cuotas con visa» o «… con la visa en 3 cuotas».
+static CON_TARJETA: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+    vec![
+        Regex::new(r"(?i)^(?P<resto>.+?)\s+en\s+(?P<cuotas>\d{1,3})\s+cuotas?\s+con\s+(?:la\s+)?(?:tarjeta\s+)?(?P<tarjeta>.+?)\s*$").unwrap(),
+        Regex::new(r"(?i)^(?P<resto>.+?)\s+con\s+(?:la\s+)?(?:tarjeta\s+)?(?P<tarjeta>.+?)\s+en\s+(?P<cuotas>\d{1,3})\s+cuotas?\s*$").unwrap(),
+        Regex::new(r"(?i)^(?P<resto>.+?)\s+con\s+(?:la\s+)?(?:tarjeta\s+)?(?P<tarjeta>.+?)\s*$").unwrap(),
+    ]
+});
+
+// Con tarjeta también vale «concepto monto»: «tenis 420.000».
+static CONCEPTO_MONTO: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)^\s*(?P<concepto>.+?)\s+(?P<monto>[\d.,_]+)\s*(?P<mag>mil|k|mill[oó]n(es)?|m)?\s*$",
+    )
+    .unwrap()
+});
+
 fn parse_monto(raw: &str, mag: Option<&str>) -> Option<i64> {
     let clean = raw.replace(['.', ',', '_'], "");
     let base: i64 = clean.parse().ok()?;
@@ -28,6 +45,21 @@ fn parse_monto(raw: &str, mag: Option<&str>) -> Option<i64> {
         _ => 1,
     };
     Some(base * mult)
+}
+
+fn concepto_monto(text: &str) -> Option<ParsedProposal> {
+    let caps = CONCEPTO_MONTO.captures(text)?;
+    let concepto = caps["concepto"].trim().to_string();
+    let monto = parse_monto(&caps["monto"], caps.name("mag").map(|m| m.as_str()))?;
+    if concepto.is_empty() || monto <= 0 {
+        return None;
+    }
+    Some(ParsedProposal::new(
+        MovementType::Gasto,
+        monto,
+        concepto,
+        chrono::Local::now().date_naive(),
+    ))
 }
 
 pub struct RegexParser;
@@ -46,6 +78,31 @@ impl Default for RegexParser {
 
 impl ParserPort for RegexParser {
     fn parse(&self, text: &str) -> Result<Option<ParsedProposal>, ParserError> {
+        let trimmed = text.trim();
+        for re in CON_TARJETA.iter() {
+            let Some(caps) = re.captures(trimmed) else {
+                continue;
+            };
+            let resto = &caps["resto"];
+            let tarjeta = caps["tarjeta"].trim().to_string();
+            let cuotas = caps
+                .name("cuotas")
+                .and_then(|c| c.as_str().parse::<u32>().ok());
+            let base = match self.parse_sin_tarjeta(resto)? {
+                Some(p) if p.tipo == MovementType::Gasto => Some(p),
+                Some(_) => None,
+                None => concepto_monto(resto),
+            };
+            if let Some(mut p) = base {
+                p.cuotas = cuotas;
+                p.tarjeta_texto = Some(tarjeta);
+                return Ok(Some(p));
+            }
+        }
+        self.parse_sin_tarjeta(trimmed)
+    }
+
+    fn parse_sin_tarjeta(&self, text: &str) -> Result<Option<ParsedProposal>, ParserError> {
         let trimmed = text.trim();
         if trimmed.is_empty() {
             return Ok(None);

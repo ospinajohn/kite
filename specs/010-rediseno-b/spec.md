@@ -58,6 +58,7 @@ Todo lo que antes navegaba a una pestaña vieja («Ver todos», «Ver historial�
 - Un gasto pregunta **«¿Con qué pagaste?»**: efectivo o débito, o una tarjeta con su color y cupo disponible.
 - Con tarjeta pide cuotas y la cuota del banco (con 1 cuota usa el monto) y muestra antes de guardar: no resta de esta quincena, en qué resumen cae la primera cuota y cuándo vence, el interés derivado y el cupo que queda.
 - Se guarda con el mismo comando y las mismas reglas que «+ Consumo» del detalle. Efectivo e ingresos siguen igual.
+- **Escribiendo** (Registro rápido, Ctrl K): «tenis 420.000 en 3 cuotas con visa» o «gasté 420 mil en tenis con visa en 3 cuotas» abre este mismo registro con la tarjeta, el monto, el concepto y las cuotas ya puestos; solo falta la cuota del banco. La tarjeta se reconoce por su nombre o sus últimos 4 dígitos. Si lo que sigue a «con» no es una tarjeta («cena con amigos»), se lee como antes; si no la reconoce o coinciden varias, abre el registro para elegirla.
 
 ## Reglas de diseño acordadas
 
@@ -74,7 +75,6 @@ Todo lo que antes navegaba a una pestaña vieja («Ver todos», «Ver historial�
 | --- | --- | --- |
 | Anterior · Hoy · Siguiente arriba de Inicio | En «Planificar quincena» | La línea se calcula desde hoy; otra quincena necesitaría otro cálculo en el backend. |
 | Inicio con libre real, desglose y movimientos recientes | No están en Inicio | Ya los muestran la línea, su vista «A dónde va la plata» y Movimientos. |
-| Registro escribiendo «tenis 420.000 en 3 cuotas con visa» | Formulario con «¿Con qué pagaste?» | El analizador de texto no entiende tarjetas ni cuotas; queda como propuesta aparte. |
 
 ## Datos
 
@@ -83,7 +83,6 @@ Todo lo que antes navegaba a una pestaña vieja («Ver todos», «Ver historial�
 ## Pendiente
 
 - [ ] **Libre de 7 días**: el libre solo descuenta compromisos que vencen en los próximos 7 días; la línea usa los mismos datos. Ampliarlo cambia el «Libre» de toda la app (decisión del líder).
-- [ ] **Registro escribiendo con tarjeta** (ver diferencias con el canvas).
 - [ ] Menores: navegar las pestañas con flechas del teclado; nombres largos de vencimientos se parten en Pagos a 1100 px.
 - [ ] Validación manual en la app real (Tauri). La verificación se hizo en el navegador con el backend simulado y con tests de Rust.
 
