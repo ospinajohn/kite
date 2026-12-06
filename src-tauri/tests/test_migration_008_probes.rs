@@ -175,15 +175,24 @@ fn base_7(db: &Path) {
 /// Arranque completo en el orden de AppState::new.
 fn arrancar(db: &Path) {
     SqliteStorage::new(db).unwrap().migrate().unwrap();
-    SqliteCompromisosStorage::new(db).unwrap().migrate().unwrap();
+    SqliteCompromisosStorage::new(db)
+        .unwrap()
+        .migrate()
+        .unwrap();
     SqliteConfigStorage::new(db).unwrap().migrate().unwrap();
     SqliteMetasStorage::new(db).unwrap().migrate().unwrap();
-    SqliteGastosProgramadosStorage::new(db).unwrap().migrate().unwrap();
+    SqliteGastosProgramadosStorage::new(db)
+        .unwrap()
+        .migrate()
+        .unwrap();
     SqliteTarjetasStorage::new(db).unwrap().migrate().unwrap();
 }
 
 fn uv(db: &Path) -> i64 {
-    Connection::open(db).unwrap().query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap()
+    Connection::open(db)
+        .unwrap()
+        .query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap()
 }
 
 fn filas(c: &Connection, sql: &str) -> Vec<String> {
@@ -226,7 +235,10 @@ fn fk_rotas(db: &Path) -> usize {
 }
 
 fn categorias(db: &Path) -> Vec<String> {
-    filas(&Connection::open(db).unwrap(), "SELECT categoria FROM movements ORDER BY id")
+    filas(
+        &Connection::open(db).unwrap(),
+        "SELECT categoria FROM movements ORDER BY id",
+    )
 }
 
 fn columnas_categoria(db: &Path) -> usize {
@@ -240,7 +252,11 @@ fn columnas_categoria(db: &Path) -> usize {
 fn schema(db: &Path) -> String {
     Connection::open(db)
         .unwrap()
-        .query_row("SELECT group_concat(sql, ';') FROM sqlite_master", [], |r| r.get(0))
+        .query_row(
+            "SELECT group_concat(sql, ';') FROM sqlite_master",
+            [],
+            |r| r.get(0),
+        )
         .unwrap()
 }
 
@@ -255,7 +271,11 @@ fn probe_a_base_7_completa_arranca_sin_cambiar_datos() {
     assert_eq!(volcado(&db), antes, "ningún dato cambia");
     assert_eq!(fk_rotas(&db), 0);
     assert_eq!(columnas_categoria(&db), 1);
-    assert!(categorias(&db).iter().all(|c| c == "Null"), "{:?}", categorias(&db));
+    assert!(
+        categorias(&db).iter().all(|c| c == "Null"),
+        "{:?}",
+        categorias(&db)
+    );
 
     // Lectura por los tres mapeadores (storage x2, metas).
     let s = SqliteStorage::new(&db).unwrap();
@@ -333,8 +353,19 @@ fn probe_b_base_3_aplica_004_y_008() {
     assert_eq!(fk_rotas(&db), 0);
     // 004 aplicada: acepta aporte con meta_id; 008 aplicada: categoría.
     let s = SqliteStorage::new(&db).unwrap();
-    let m = registrar_movimiento(&s, MovementType::Gasto, 1_000, "Pan".into(), hoy(), Some("alimentacion".into())).unwrap();
-    assert_eq!(s.get_by_id(m.id).unwrap().unwrap().categoria, Some(CategoriaMovimiento::Alimentacion));
+    let m = registrar_movimiento(
+        &s,
+        MovementType::Gasto,
+        1_000,
+        "Pan".into(),
+        hoy(),
+        Some("alimentacion".into()),
+    )
+    .unwrap();
+    assert_eq!(
+        s.get_by_id(m.id).unwrap().unwrap().categoria,
+        Some(CategoriaMovimiento::Alimentacion)
+    );
 }
 
 #[test]
@@ -388,23 +419,53 @@ fn probe_e_modulos_que_insertan_movimientos_siguen_funcionando() {
     // Pago de compromiso.
     let comps = SqliteCompromisosStorage::new(&db).unwrap();
     let c = comps
-        .save(Compromiso::new("Internet".into(), 90_000, Frecuencia::Mensual(10), Duracion::Indefinido).unwrap())
+        .save(
+            Compromiso::new(
+                "Internet".into(),
+                90_000,
+                Frecuencia::Mensual(10),
+                Duracion::Indefinido,
+            )
+            .unwrap(),
+        )
         .unwrap();
-    let mov = Movement::new(MovementType::Gasto, 90_000, "Internet".into(), hoy(), MovementOrigin::Formulario).unwrap();
-    let m1 = comps.confirmar_pago_atomico(c.id, "2026-12".into(), mov).unwrap();
+    let mov = Movement::new(
+        MovementType::Gasto,
+        90_000,
+        "Internet".into(),
+        hoy(),
+        MovementOrigin::Formulario,
+    )
+    .unwrap();
+    let m1 = comps
+        .confirmar_pago_atomico(c.id, "2026-12".into(), mov)
+        .unwrap();
 
     // Gasto programado confirmado.
     let gp = SqliteGastosProgramadosStorage::new(&db).unwrap();
-    let g = gp.save(GastoProgramado::new("Libro".into(), 30_000, hoy()).unwrap()).unwrap();
-    let mov = Movement::new(MovementType::Gasto, 30_000, "Libro".into(), hoy(), MovementOrigin::Formulario).unwrap();
+    let g = gp
+        .save(GastoProgramado::new("Libro".into(), 30_000, hoy()).unwrap())
+        .unwrap();
+    let mov = Movement::new(
+        MovementType::Gasto,
+        30_000,
+        "Libro".into(),
+        hoy(),
+        MovementOrigin::Formulario,
+    )
+    .unwrap();
     let m2 = gp.confirmar_gasto_atomico(g.id, mov).unwrap().movimiento;
 
     // Pago de resumen de tarjeta.
     let t = SqliteTarjetasStorage::new(&db).unwrap();
-    let tj = t.save_tarjeta(Tarjeta::new("Master".into(), 15, 5, None, None).unwrap()).unwrap();
-    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
-    t.save_consumo(ConsumoTarjeta::new(tj.id, "Silla".into(), 300_000, d(2026, 11, 10), 1, 300_000).unwrap())
+    let tj = t
+        .save_tarjeta(Tarjeta::new("Master".into(), 15, 5, None, None).unwrap())
         .unwrap();
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    t.save_consumo(
+        ConsumoTarjeta::new(tj.id, "Silla".into(), 300_000, d(2026, 11, 10), 1, 300_000).unwrap(),
+    )
+    .unwrap();
     let m3 = t
         .pagar_resumen_atomico(tj.id, "2026-11", 300_000, hoy(), d(2026, 11, 20))
         .unwrap()
@@ -435,22 +496,49 @@ fn probe_f_parse_y_tipo() {
     assert_eq!(C::parse_opcional(None).unwrap(), None);
 
     let nuevo = |t| Movement::new(t, 1_000, "x".into(), hoy(), MovementOrigin::Formulario).unwrap();
-    for c in [C::Alimentacion, C::Transporte, C::Vivienda, C::Ocio, C::Salud, C::Otro] {
-        assert_eq!(nuevo(MovementType::Gasto).con_categoria(Some(c)).unwrap().categoria, Some(c));
+    for c in [
+        C::Alimentacion,
+        C::Transporte,
+        C::Vivienda,
+        C::Ocio,
+        C::Salud,
+        C::Otro,
+    ] {
+        assert_eq!(
+            nuevo(MovementType::Gasto)
+                .con_categoria(Some(c))
+                .unwrap()
+                .categoria,
+            Some(c)
+        );
         assert!(nuevo(MovementType::Ingreso).con_categoria(Some(c)).is_err());
         assert!(nuevo(MovementType::Aporte).con_categoria(Some(c)).is_err());
     }
-    assert!(nuevo(MovementType::Gasto).con_categoria(Some(C::Ingreso)).is_err());
-    assert_eq!(nuevo(MovementType::Ingreso).con_categoria(Some(C::Ingreso)).unwrap().categoria, Some(C::Ingreso));
+    assert!(nuevo(MovementType::Gasto)
+        .con_categoria(Some(C::Ingreso))
+        .is_err());
+    assert_eq!(
+        nuevo(MovementType::Ingreso)
+            .con_categoria(Some(C::Ingreso))
+            .unwrap()
+            .categoria,
+        Some(C::Ingreso)
+    );
     assert!(nuevo(MovementType::Aporte).con_categoria(None).is_ok());
 }
 
 #[test]
 fn probe_g_json_de_movement() {
-    let m = Movement::new(MovementType::Gasto, 1_000, "Bus".into(), hoy(), MovementOrigin::Formulario)
-        .unwrap()
-        .con_categoria(Some(CategoriaMovimiento::Transporte))
-        .unwrap();
+    let m = Movement::new(
+        MovementType::Gasto,
+        1_000,
+        "Bus".into(),
+        hoy(),
+        MovementOrigin::Formulario,
+    )
+    .unwrap()
+    .con_categoria(Some(CategoriaMovimiento::Transporte))
+    .unwrap();
     let v = serde_json::to_value(&m).unwrap();
     assert_eq!(v["categoria"], "transporte");
     for (c, k) in [
@@ -460,7 +548,14 @@ fn probe_g_json_de_movement() {
     ] {
         assert_eq!(serde_json::to_value(c).unwrap(), k);
     }
-    let sin = Movement::new(MovementType::Gasto, 1_000, "Bus".into(), hoy(), MovementOrigin::Formulario).unwrap();
+    let sin = Movement::new(
+        MovementType::Gasto,
+        1_000,
+        "Bus".into(),
+        hoy(),
+        MovementOrigin::Formulario,
+    )
+    .unwrap();
     assert!(serde_json::to_value(&sin).unwrap()["categoria"].is_null());
 
     // La UI devuelve propuestas sin `categoria`: sigue deserializando.
@@ -479,13 +574,33 @@ fn probe_h_edicion_none_vacio_invalido() {
     arrancar(&db);
     let s = SqliteStorage::new(&db).unwrap();
     let id: Uuid = MOV_GASTO.parse().unwrap();
-    let fila = |db: &Path| filas(&Connection::open(db).unwrap(), &format!("SELECT * FROM movements WHERE id='{MOV_GASTO}'"));
+    let fila = |db: &Path| {
+        filas(
+            &Connection::open(db).unwrap(),
+            &format!("SELECT * FROM movements WHERE id='{MOV_GASTO}'"),
+        )
+    };
 
-    let e = editar_movimiento(&s, id, 46_000, "Mercado".into(), hoy(), Some("Vivienda".into())).unwrap();
+    let e = editar_movimiento(
+        &s,
+        id,
+        46_000,
+        "Mercado".into(),
+        hoy(),
+        Some("Vivienda".into()),
+    )
+    .unwrap();
     assert_eq!(e.categoria, Some(CategoriaMovimiento::Vivienda));
     let e = editar_movimiento(&s, id, 47_000, "Mercado".into(), hoy(), None).unwrap();
-    assert_eq!(e.categoria, Some(CategoriaMovimiento::Vivienda), "None conserva");
-    assert_eq!(s.get_by_id(id).unwrap().unwrap().categoria, Some(CategoriaMovimiento::Vivienda));
+    assert_eq!(
+        e.categoria,
+        Some(CategoriaMovimiento::Vivienda),
+        "None conserva"
+    );
+    assert_eq!(
+        s.get_by_id(id).unwrap().unwrap().categoria,
+        Some(CategoriaMovimiento::Vivienda)
+    );
 
     let antes = fila(&db);
     for mala in ["ingreso", "comida"] {
@@ -503,5 +618,13 @@ fn probe_h_edicion_none_vacio_invalido() {
     // Editar un apartado (sin categoría) sigue funcionando.
     let ap: Uuid = MOV_APORTE.parse().unwrap();
     editar_movimiento(&s, ap, 120_000, "Apartado Viaje".into(), hoy(), None).unwrap();
-    assert!(editar_movimiento(&s, ap, 120_000, "Apartado Viaje".into(), hoy(), Some("otro".into())).is_err());
+    assert!(editar_movimiento(
+        &s,
+        ap,
+        120_000,
+        "Apartado Viaje".into(),
+        hoy(),
+        Some("otro".into())
+    )
+    .is_err());
 }
