@@ -14,6 +14,8 @@ queda **al final de esta lista**, a decisión del líder.
 | 007 | Cierre MVP: empaquetado y release v1.0.0 | tasks E6 de 001 | Diferido al final |
 | 008 | Gastos programados con recordatorio (gasto futuro de una sola vez) | `008-gastos-programados/` | Implementado (migración 005, dominio/puerto/storage, comandos, notificación a 3 días y el día, sección en Planificación); no reserva dinero; pendiente validación manual |
 | 009 | Tarjetas de crédito (resumen, cuotas, cupo y pago) | `009-tarjetas-credito/` | Implementado (migración 006, tarjetas/consumos/pagos, resumen derivado por período, pago atómico total o parcial, pestaña Tarjetas, resta del libre en la quincena del vencimiento y notificación a 3 días y el día); sin revolving ni mora por decisión C6; pendiente validación manual |
+| 010 | Rediseño B: la quincena primero, 4 pestañas | `010-rediseno-b/` | Implementado (línea de la quincena, billetera de tarjetas con migración 007, detalle de tarjeta, registro con tarjeta, Inicio/Movimientos/Pagos/Metas + Ajustes); pendiente validación manual en Tauri |
+| 011 | Categorías de movimientos | `011-categorias/` | Implementado (migración 008, registro, edición, Movimientos y Resumen); pendiente verificación independiente de la migración y validación manual |
 
 La feature **004** (gestión de préstamos por cobrar) fue **eliminada** por decisión del líder
 (2026-11-21): no forma parte del producto. Los números 005-007 se conservan para no romper las

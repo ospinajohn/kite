@@ -14,6 +14,8 @@ Aplicación de escritorio local para Windows que permite registrar ingresos y ga
 - **Simulador de impacto de nuevas deudas**: escenario «qué pasaría si» (sin guardar) que muestra efecto sobre el libre quincenal/real, conflictos con compromisos e impacto en metas
 - **Gastos programados**: compras futuras de una sola vez con recordatorio (notificación 3 días antes y el día), que no descuentan del libre hasta que generás el gasto real con el monto corregido
 - **Tarjetas de crédito**: varias tarjetas con día de corte, vencimiento y cupo; consumos en una o N cuotas (con el valor de cuota del banco), resumen mensual por tarjeta, pago del resumen (total o parcial con el costo a la vista) y aviso 3 días antes del vencimiento. El consumo no descuenta del libre: lo hace el pago del resumen, así el mismo dinero no se cuenta dos veces
+- **Línea de la quincena**: en Inicio, cuánto te queda día por día hasta el fin de la quincena, con cada pago agendado, y a dónde va la plata de tus ingresos
+- **Categorías**: cada gasto guarda su categoría (Alimentación, Transporte, Vivienda y servicios, Ocio, Salud, Otro); Movimientos y su análisis agrupan por ella
 - Persistencia local en SQLite (offline, sin servicios externos)
 - Un solo usuario, sin autenticación
 
@@ -29,27 +31,27 @@ Aplicación de escritorio local para Windows que permite registrar ingresos y ga
 
 ## Uso
 
-1. Abrir Kite
-2. **Registro rápido (Ctrl+K o Ctrl+Space)**: Abrir el lanzador superpuesto y escribir un movimiento con una estructura concreta, por ejemplo:
+La isla superior tiene 4 pestañas — **Inicio**, **Movimientos**, **Pagos** y **Metas** — más **⚙ Ajustes**. Algunas pestañas tienen vistas debajo de la isla (por ejemplo, Lista | Análisis).
+
+1. **Registrar**: «+ Gasto» o «↑ Ingreso» en Inicio, o **Registro rápido (Ctrl+K o Ctrl+Space)** para escribir un movimiento, por ejemplo:
    - `gasté 18 mil en almuerzo`
    - `recibí 1.500.000 de pago quincena`
-   - `le presté 50k a Carlos`
-   Luego revisar la propuesta y confirmar.
-3. **Formulario manual**: En la pestaña **Registrar**, ingresar monto, concepto y fecha para gastos o ingresos.
-4. **Historial**: Ver movimientos ordenados por fecha, filtrar por rango.
-5. **Resumen**: Ver totales de ingresos, gastos y balance registrado.
-6. **Compromisos**: En la pestaña **Compromisos**, crear compromisos recurrentes (mensual o quincenal) con duración indefinida, fecha fin o N cuotas. Al abrir la app, los que vencen hoy generan una notificación de Windows; los atrasados y próximos (7 días) se listan con badge en la pestaña. «Registrar pago» propone el gasto con monto base corregible; se guarda solo tras confirmar.
-7. **Planificación**: En la pestaña **Planificación**, ver «Libre de la quincena» y «Libre real» con desglose (ingresos, gastos, apartados y compromisos pendientes/atrasados). Navegá quincenas con ‹ Anterior / Hoy / Siguiente › y configurá tu día de corte (1–28). Desde Planificación podés abrir el **simulador de impacto** de una nueva deuda (escenario sin guardar) para ver su efecto sobre el libre, los compromisos y las metas. El Dashboard muestra una tarjeta compacta con el «Libre real» de la quincena en curso.
-8. **Gastos programados**: En **Planificación**, en la sección «Gastos programados», anotá una compra futura (concepto, monto y fecha). La app te avisa con una notificación de Windows 3 días antes y el mismo día, y muestra un badge con los que vencen hoy o están atrasados. Mientras está pendiente **no descuenta** del «Libre de la quincena» ni del libre real: el día indicado usás «Generar gasto» para crear el movimiento con el monto editable (o «Descartar» si al final no lo hacés).
-9. **Tarjetas de crédito**: En la pestaña **Tarjetas**, creá cada tarjeta con su día de corte, día de vencimiento y cupo. Registrá cada consumo indicando en cuántas cuotas lo diferiste y el **valor de la cuota que figura en tu extracto**: la app deriva el interés total (`cuota × N − monto`) y en qué resumen cae cada cuota. Cada tarjeta tiene su resumen mensual con estado (abierto, cerrado, vencido, pagado). El pago del resumen se registra con el **total** por defecto; si pagás menos, la app te muestra antes de confirmar cuánto de ese resumen son intereses y cargos ya incluidos, cuánto interés te queda en las cuotas futuras y que el saldo impago pasa al resumen siguiente. Los resúmenes cerrados impagos aparecen descontados del «Libre de la quincena» en la quincena de su vencimiento y generan notificación 3 días antes y el día.
-10. **Metas**: En la pestaña **Metas**, crear metas de ahorro (monto objetivo y fecha opcional), apartar dinero a una meta (aparte del gasto/ingreso, resta del libre estimado), ver progreso/ritmo y archivar o reactivar metas sin devolver los apartados. Los apartados se ven en el historial como «Apartado».
+   Al registrar un gasto elegís la **categoría** y **¿Con qué pagaste?**: efectivo o débito, o una de tus tarjetas. Con tarjeta indicás las cuotas y la cuota del banco, y antes de guardar ves que no resta de esta quincena, en qué resumen cae la primera cuota y el cupo que te queda. Si algo no se puede guardar (por ejemplo, una fecha futura), la app te dice por qué.
+2. **Inicio › Resumen**: «¿Te alcanza hasta el 30?». La **línea de la quincena** muestra cuánto te queda cada día: arranca en lo disponible, baja con cada pago agendado y termina en tu libre real. Pasá el mouse por un día para ver el detalle; «Contar programados» suma tus compras programadas; «A dónde va la plata» reparte tus ingresos. Debajo: **Para hoy** (atrasados y lo que vence hoy, con «Pagar»), **Ritmo sugerido** por día y tu meta con «Apartar dinero».
+3. **Inicio › Planificar quincena**: «Libre de la quincena» y «Libre real» con su desglose, navegación ‹ Anterior / Hoy / Siguiente › y el **simulador de impacto** de una nueva deuda (escenario sin guardar).
+4. **Movimientos**: **Lista** con tus movimientos por fecha, su categoría y filtros; tocá uno para ver el detalle, editarlo (monto, concepto, fecha y categoría) o eliminarlo. **Análisis** con los totales del período y el gasto por categoría.
+5. **Pagos**: todo lo que sale después, en una página.
+   - **Tarjetas de crédito**: billetera de tarjetas apiladas; tocá una para traerla al frente y ver su resumen a pagar, lo que llevás y el cupo. Cada tarjeta tiene corte, vencimiento, cupo, color y últimos 4 dígitos opcionales. En el detalle, el resumen a pagar se paga **total** por defecto; «Si pagás menos» muestra antes de confirmar el saldo que pasa al mes siguiente y los intereses. Los consumos se cargan con el valor de la cuota del banco y la app deriva el interés (`cuota × N − monto`). El consumo no descuenta del libre: lo hace el pago del resumen, que resta en la quincena de su vencimiento.
+   - **Compromisos** recurrentes (mensual o quincenal; indefinido, fecha fin o N cuotas) con filtros Todos, Recurrentes, Cuotas y Pausados. Al abrir la app, los que vencen hoy generan una notificación de Windows; la pestaña Pagos muestra un badge con los atrasados y los de hoy.
+   - **Gastos programados**: compras futuras de una sola vez con aviso 3 días antes y el día. No descuentan del libre hasta que usás «Generar gasto».
+6. **Metas**: metas de ahorro con monto objetivo y fecha opcional, apartados (restan del libre estimado sin contar como gasto) y progreso.
+7. **⚙ Ajustes**: día de corte de la quincena (1–28).
 
 ## Interfaz
 
-- Fondo cuadriculado sutil sobre tema oscuro.
-- Barra superior tipo **isla flotante** con glassmorphism (blur + borde translúcido).
-- La isla es la barra de navegación: contiene las pestañas **Registrar**, **Historial** y **Resumen**.
-- El registro rápido es un **lanzador superpuesto** independiente que solo aparece al invocarlo con `Ctrl+K` o `Ctrl+Space`.
+- Isla flotante con las 4 pestañas, el registro rápido, Ajustes y el cambio de tema claro/oscuro.
+- Paleta de Kite: neutros, bloque grafito y un acento azul. Las advertencias se marcan con ícono y texto, no con colores nuevos.
+- Animaciones suaves (billetera, línea de la quincena) que se apagan si el sistema pide reducir el movimiento.
 
 ## Atajos de teclado
 
