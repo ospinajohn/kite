@@ -239,6 +239,12 @@ fn main() {
             kite::app::add_consumo_tarjeta,
             kite::app::delete_consumo_tarjeta,
             kite::app::pagar_resumen_tarjeta,
+            kite::app::list_deseos,
+            kite::app::add_deseo,
+            kite::app::update_deseo,
+            kite::app::mover_deseo,
+            kite::app::cerrar_deseo,
+            kite::app::eliminar_deseo,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

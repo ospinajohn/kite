@@ -1,6 +1,7 @@
 pub mod app;
 pub mod compromisos;
 pub mod config;
+pub mod deseos;
 pub mod gastos_programados;
 pub mod metas;
 pub mod models;

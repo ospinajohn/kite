@@ -31,6 +31,7 @@ pub struct AppState {
     metas: Arc<dyn crate::metas::port::MetasPort>,
     gastos_programados: Arc<dyn crate::gastos_programados::port::GastosProgramadosPort>,
     tarjetas: Arc<dyn TarjetasPort>,
+    deseos: Arc<dyn crate::deseos::DeseosPort>,
     pending_proposal: Mutex<Option<ParsedProposal>>,
 }
 
@@ -141,6 +142,9 @@ impl AppState {
         gastos_programados.migrate()?;
         let tarjetas = crate::tarjetas::sqlite_impl::SqliteTarjetasStorage::new(&db_path)?;
         tarjetas.migrate()?;
+        // Migración 010: después de tarjetas (009), la última del arranque.
+        let deseos = crate::deseos::SqliteDeseosStorage::new(&db_path)?;
+        deseos.migrate()?;
 
         Ok(Self {
             storage: Arc::new(storage),
@@ -150,12 +154,17 @@ impl AppState {
             metas: Arc::new(metas),
             gastos_programados: Arc::new(gastos_programados),
             tarjetas: Arc::new(tarjetas),
+            deseos: Arc::new(deseos),
             pending_proposal: Mutex::new(None),
         })
     }
 
     pub fn storage(&self) -> Arc<dyn StoragePort> {
         self.storage.clone()
+    }
+
+    pub fn deseos(&self) -> Arc<dyn crate::deseos::DeseosPort> {
+        self.deseos.clone()
     }
 
     pub fn compromisos(&self) -> Arc<dyn crate::compromisos::port::CompromisosPort> {
@@ -994,6 +1003,70 @@ pub async fn delete_apartado(
 ) -> Result<bool, String> {
     let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
     borrar_apartado(state.storage().as_ref(), state.metas().as_ref(), id)
+}
+
+// --- Lista de deseos (feature deseos) ---
+
+#[tauri::command]
+pub async fn list_deseos(
+    state: tauri::State<'_, AppState>,
+) -> Result<crate::deseos::DeseosResponse, String> {
+    let hoy = chrono::Local::now().date_naive();
+    crate::deseos::listar_deseos(state.deseos().as_ref(), hoy).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn add_deseo(
+    state: tauri::State<'_, AppState>,
+    nombre: String,
+    precio_centavos: Option<i64>,
+    nota: Option<String>,
+) -> Result<crate::deseos::Deseo, String> {
+    crate::deseos::alta_deseo(state.deseos().as_ref(), nombre, precio_centavos, nota)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn update_deseo(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    nombre: String,
+    precio_centavos: Option<i64>,
+    nota: Option<String>,
+) -> Result<crate::deseos::Deseo, String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    crate::deseos::editar_deseo(state.deseos().as_ref(), id, nombre, precio_centavos, nota)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn mover_deseo(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    direccion: String,
+) -> Result<(), String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    let direccion = crate::deseos::Direccion::parse(&direccion).map_err(|e| e.to_string())?;
+    crate::deseos::mover_deseo(state.deseos().as_ref(), id, direccion).map_err(|e| e.to_string())
+}
+
+/// Saca el deseo de la lista: `salida` es «meta», «programado» o «descartado».
+#[tauri::command]
+pub async fn cerrar_deseo(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    salida: String,
+) -> Result<crate::deseos::Deseo, String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    let salida = crate::deseos::SalidaDeseo::parse(&salida).map_err(|e| e.to_string())?;
+    crate::deseos::cerrar_deseo(state.deseos().as_ref(), id, salida, chrono::Local::now())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn eliminar_deseo(state: tauri::State<'_, AppState>, id: String) -> Result<(), String> {
+    let id = Uuid::parse_str(&id).map_err(|e| e.to_string())?;
+    crate::deseos::eliminar_deseo(state.deseos().as_ref(), id).map_err(|e| e.to_string())
 }
 
 // --- Gastos programados (feature 008), contrato fijo del plan §4 ---
