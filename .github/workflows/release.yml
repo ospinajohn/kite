@@ -1,0 +1,44 @@
+name: Release Kite
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Build & Release (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Build and publish Tauri release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: src-tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Kite ${{ github.ref_name }}'
+          releaseBody: |
+            ## Descarga para Windows
+
+            - **`Kite_*_x64-setup.exe`** *(Recomendado)* — Instalador rápido con asistente en español y el ícono oficial de Kite.
+            - **`Kite_*_x64_en-US.msi`** — Instalador MSI estándar de Windows.
+
+            > **100% local y offline:** tus datos se guardan en `%APPDATA%\Kite\Kite.db` (SQLite) sin depender de servidores externos.
+          releaseDraft: false
+          prerelease: false

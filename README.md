@@ -1,6 +1,28 @@
-# Kite - Gestor de finanzas personales
+<div align="center">
+  <img src="src-tauri/icons/128x128@2x.png" alt="Kite Logo" width="96" height="96" />
+  <h1>Kite</h1>
+  <p><strong>Gestor de finanzas personales para Windows — simple, rápido y 100% offline.</strong></p>
 
-Aplicación de escritorio local para Windows que permite registrar ingresos y gastos, consultar historial y ver resúmenes de período.
+  <p>
+    <a href="https://github.com/ospinajohn/kite/releases/latest">
+      <img src="https://img.shields.io/github/v/release/ospinajohn/kite?label=Descarga&color=2563eb&style=for-the-badge" alt="Último Release" />
+    </a>
+    <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0a0a0a?style=for-the-badge&logo=windows" alt="Windows 10/11" />
+    <img src="https://img.shields.io/badge/Tauri%20v2-Rust%20%2B%20SQLite-0a0a0a?style=for-the-badge&logo=rust" alt="Tauri v2 + Rust" />
+    <img src="https://img.shields.io/badge/100%25-Offline-10b981?style=for-the-badge" alt="100% Offline" />
+  </p>
+</div>
+
+## Descarga e instalación
+
+Descargá el instalador más reciente desde [**GitHub Releases**](https://github.com/ospinajohn/kite/releases/latest):
+
+| Plataforma | Instalador | Notas |
+| --- | --- | --- |
+| **Windows 10 / 11 (x64)** | [**`Kite_*_x64-setup.exe`**](https://github.com/ospinajohn/kite/releases/latest) *(Recomendado)* | Instalador rápido con asistente en español y logo oficial |
+| **Windows 10 / 11 (x64)** | [**`Kite_*_x64_en-US.msi`**](https://github.com/ospinajohn/kite/releases/latest) | Paquete MSI estándar de Windows |
+
+> **Requisito:** WebView2 (ya viene incluido en Windows 10 y Windows 11).
 
 ## Características
 
