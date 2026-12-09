@@ -8,6 +8,7 @@
     "notification:default",
     "notification:allow-notify",
     "notification:allow-permission-state",
-    "notification:allow-request-permission"
+    "notification:allow-request-permission",
+    "updater:default"
   ]
 }

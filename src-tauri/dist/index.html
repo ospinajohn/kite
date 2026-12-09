@@ -7060,6 +7060,15 @@
 
           <div class="island-actions">
             <button
+              class="btn-sm-action primary"
+              id="btn-update-pill"
+              type="button"
+              style="display: none"
+              title="Nueva versión disponible"
+            >
+              Actualizar
+            </button>
+            <button
               class="btn-quick-search"
               id="quick-trigger-btn"
               type="button"
@@ -7942,6 +7951,14 @@
               <button class="btn-sm-action primary" id="btn-plan-guardar-corte" type="button">Guardar corte</button>
             </div>
             <small class="panel-note">1.ª quincena: del día 1 al corte. 2.ª quincena: del corte + 1 al fin de mes.</small>
+          </div>
+          <div class="form-row" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line)">
+            <label>Actualizaciones de Kite</label>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <button class="btn-sm-action" id="btn-check-update" type="button">Buscar actualizaciones</button>
+              <button class="btn-sm-action primary" id="btn-install-update" type="button" style="display: none">Instalar y reiniciar</button>
+            </div>
+            <small class="panel-note" id="update-status">Revisa GitHub Releases cuando hay conexión.</small>
           </div>
         </div>
       </div>
@@ -10661,6 +10678,57 @@
       $('modal-ajustes').addEventListener('click', (e) => {
         if (e.target === $('modal-ajustes')) cerrarAjustes();
       });
+
+      // Actualizaciones automáticas (tauri-plugin-updater)
+      let updateDisponible = null;
+      async function buscarActualizacion(silencioso = false) {
+        const status = $('update-status');
+        const btnCheck = $('btn-check-update');
+        const btnInstall = $('btn-install-update');
+        const pill = $('btn-update-pill');
+        if (!silencioso) {
+          status.textContent = 'Buscando actualizaciones…';
+          btnCheck.disabled = true;
+        }
+        try {
+          const info = await invoke('check_for_update');
+          updateDisponible = info || null;
+          if (updateDisponible) {
+            const msg = `Nueva versión v${updateDisponible.version} disponible.`;
+            status.textContent = msg;
+            btnInstall.style.display = 'inline-flex';
+            pill.textContent = `Actualizar v${updateDisponible.version}`;
+            pill.style.display = 'inline-flex';
+          } else {
+            btnInstall.style.display = 'none';
+            pill.style.display = 'none';
+            if (!silencioso) status.textContent = 'Ya tenés la última versión instalada.';
+          }
+        } catch (_) {
+          if (!silencioso) status.textContent = 'Sin conexión o no se pudo consultar GitHub Releases.';
+        } finally {
+          btnCheck.disabled = false;
+        }
+      }
+      async function instalarActualizacion() {
+        const status = $('update-status');
+        const btnInstall = $('btn-install-update');
+        const pill = $('btn-update-pill');
+        btnInstall.disabled = true;
+        pill.disabled = true;
+        status.textContent = 'Descargando e instalando actualización…';
+        try {
+          await invoke('install_update');
+        } catch (e) {
+          status.textContent = `No se pudo instalar: ${e}`;
+          btnInstall.disabled = false;
+          pill.disabled = false;
+        }
+      }
+      $('btn-check-update').addEventListener('click', () => buscarActualizacion(false));
+      $('btn-install-update').addEventListener('click', instalarActualizacion);
+      $('btn-update-pill').addEventListener('click', () => abrirAjustes());
+      setTimeout(() => buscarActualizacion(true), 2500);
 
 
       // =======================================================================
