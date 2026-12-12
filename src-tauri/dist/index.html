@@ -1167,9 +1167,83 @@
         font-variant-numeric: tabular-nums;
       }
       #tab-pagos.is-detalle .pagos-cabecera,
-      #tab-pagos.is-detalle .pagos-tarjetas,
-      #tab-pagos.is-detalle .pagos-resto {
+      #tab-pagos.is-detalle .pagos-resumen,
+      #tab-pagos.is-detalle .pagos-subnav-wrap,
+      #tab-pagos.is-detalle .pagos-panel {
         display: none;
+      }
+
+      /* Pagos: summary strip + local sub-tabs (Compromisos | Programados | Tarjetas). */
+      .pagos-resumen {
+        display: grid;
+        grid-template-columns: 1.6fr repeat(3, 1fr);
+        gap: 1px;
+        margin: 4px 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--line);
+      }
+      .pagos-kpi {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 16px;
+        background: var(--surface);
+        min-width: 0;
+      }
+      .pagos-kpi .k {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
+      .pagos-kpi .v {
+        font-size: 1.05rem;
+        font-weight: 750;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pagos-kpi.is-main .v {
+        font-size: 1.35rem;
+      }
+      @media (max-width: 760px) {
+        .pagos-resumen {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .pagos-subnav-wrap {
+        display: flex;
+        margin: 0 0 16px;
+      }
+      .pagos-tab-count:not(:empty) {
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--ink-2);
+      }
+      .subnav-btn[aria-selected='true'] .pagos-tab-count:not(:empty) {
+        background: var(--ink);
+        color: var(--surface);
+      }
+      .pagos-panel[hidden] {
+        display: none;
+      }
+      /* The header already offers "+ Gasto programado" while this panel is open. */
+      #pagos-panel-programados #btn-abrir-gp {
+        display: none;
+      }
+      #pagos-panel-programados #gp-lista {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+      }
+      #pagos-panel-tarjetas .pagos-tarjetas {
+        margin-bottom: 0;
       }
       .comp-filtros {
         display: flex;
@@ -3788,6 +3862,119 @@
         margin-left: auto;
         display: flex;
         gap: 8px;
+      }
+      .deseo-estimacion.is-aviso {
+        padding: 0;
+        background: none;
+        font-weight: 500;
+        color: var(--ink-2);
+      }
+      .deseo-estimacion.is-aviso::before {
+        content: '⚠ ';
+        color: var(--expense);
+      }
+
+      /* Row menu: one visible primary action, the rest behind a native <details>. */
+      .row-menu {
+        position: relative;
+      }
+      .row-menu > summary {
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+      }
+      .row-menu > summary::-webkit-details-marker {
+        display: none;
+      }
+      .row-menu-trigger {
+        display: inline-grid;
+        place-items: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .row-menu-trigger.is-icon {
+        padding: 0;
+        font-size: 16px;
+        letter-spacing: 1px;
+      }
+      .row-menu[open] > .row-menu-trigger,
+      .row-menu-trigger:hover {
+        background: var(--surface-2);
+      }
+      .row-menu-pop {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        z-index: 30;
+        min-width: 190px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      .row-menu-pop button {
+        text-align: left;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .row-menu-pop button:hover,
+      .row-menu-pop button:focus-visible {
+        background: var(--surface-2);
+        outline: none;
+      }
+      .row-menu-pop button.is-danger {
+        color: var(--expense);
+      }
+      .row-menu-pop hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 4px 2px;
+      }
+      .meta-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .meta-head-side {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .meta-progreso {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .meta-barra {
+        flex: 1;
+        height: 6px;
+        background: var(--surface-2);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .meta-pct {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-2);
+        min-width: 34px;
+        text-align: right;
       }
       .plan-empty-line {
         color: var(--ink-2);
@@ -8018,84 +8205,63 @@
                 <p>Tarjetas, compromisos y compras programadas. Los compromisos del día se pagan desde Inicio.</p>
               </div>
               <div class="pagos-acciones">
-                <button class="btn-submit" id="btn-nueva-tarjeta" type="button">+ Tarjeta</button>
-                <button class="btn-sm-action" id="btn-pagos-nuevo-gp" type="button">+ Gasto programado</button>
-                <button class="btn-sm-action" id="btn-nuevo-compromiso" type="button">+ Compromiso</button>
+                <button class="btn-submit" id="btn-nuevo-compromiso" type="button" data-pagos-accion="compromisos">+ Compromiso</button>
+                <button class="btn-submit" id="btn-pagos-nuevo-gp" type="button" data-pagos-accion="programados" hidden>+ Gasto programado</button>
+                <button class="btn-submit" id="btn-nueva-tarjeta" type="button" data-pagos-accion="tarjetas" hidden>+ Tarjeta</button>
               </div>
             </div>
 
-            <section class="pagos-tarjetas" aria-label="Tarjetas de crédito">
-              <div class="pagos-titulo">
-                <h2>Tarjetas de crédito</h2>
-                <p>Comprar con tarjeta no gasta tu quincena: lo que gasta es pagar el resumen.</p>
+            <!-- Resumen: lo que más importa de las tres listas, siempre visible. -->
+            <div class="pagos-resumen" role="list" aria-label="Resumen de pagos">
+              <div class="pagos-kpi is-main" role="listitem">
+                <span class="k">Compromisos al mes</span>
+                <span class="v num" id="comp-kpi-total-monto">$ 0</span>
               </div>
-              <div id="tarjetas-lista" class="comp-group"></div>
-            </section>
-            <div id="tarjeta-detalle" style="display: none"></div>
+              <div class="pagos-kpi" role="listitem">
+                <span class="k">Urgentes</span>
+                <span class="v num" id="comp-kpi-alertas">0</span>
+              </div>
+              <div class="pagos-kpi" role="listitem">
+                <span class="k">Activos · pausados</span>
+                <span class="v num"><span id="comp-kpi-activos">0</span> · <span id="comp-kpi-pausados" style="color: var(--ink-3)">0</span></span>
+              </div>
+              <div class="pagos-kpi" role="listitem">
+                <span class="k">Programados</span>
+                <span class="v num" id="pagos-kpi-gp">$ 0</span>
+              </div>
+            </div>
 
-            <div class="pagos-resto">
+            <div class="pagos-subnav-wrap">
+              <div class="subnav" id="pagos-subnav" role="tablist" aria-label="Secciones de pagos">
+                <button class="subnav-btn" type="button" role="tab" data-pagos-panel="compromisos" aria-controls="pagos-panel-compromisos" aria-selected="true">Compromisos</button>
+                <button class="subnav-btn" type="button" role="tab" data-pagos-panel="programados" aria-controls="pagos-panel-programados" aria-selected="false" tabindex="-1">Programados<span class="pagos-tab-count" id="pagos-count-gp"></span></button>
+                <button class="subnav-btn" type="button" role="tab" data-pagos-panel="tarjetas" aria-controls="pagos-panel-tarjetas" aria-selected="false" tabindex="-1">Tarjetas<span class="pagos-tab-count" id="pagos-count-tarjetas"></span></button>
+              </div>
+            </div>
+
+            <!-- Panel: Compromisos -->
+            <div class="pagos-panel pagos-resto" id="pagos-panel-compromisos" role="tabpanel">
               <div class="pagos-main">
-            <!-- FILA 2: LISTADO COMPLETO DE COMPROMISOS (GRID REFINADO) -->
-            <section class="card pagos-lista">
-              <div class="head" style="flex-wrap: wrap; gap: 10px">
-                <div>
-                  <h2>Compromisos</h2>
-                  <span class="sub">Montos, recurrencia, pausas o ediciones</span>
-                </div>
-                <div class="comp-filtros" id="comp-filtros" role="group" aria-label="Filtrar compromisos">
-                  <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-                  <button type="button" data-filtro="recurrentes" aria-pressed="false">Recurrentes</button>
-                  <button type="button" data-filtro="cuotas" aria-pressed="false">Cuotas</button>
-                  <button type="button" data-filtro="pausados" aria-pressed="false">Pausados<span id="comp-filtro-pausados"></span></button>
-                </div>
-              </div>
-              <div class="comp-cards-grid" id="comp-lista" style="margin-top: 14px">
-                <!-- JS: tarjetas de gestión refinadas -->
-              </div>
-            </section>
+                <section class="card pagos-lista">
+                  <div class="head" style="flex-wrap: wrap; gap: 10px">
+                    <div>
+                      <h2>Compromisos</h2>
+                      <span class="sub">Montos, recurrencia, pausas o ediciones</span>
+                    </div>
+                    <div class="comp-filtros" id="comp-filtros" role="group" aria-label="Filtrar compromisos">
+                      <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+                      <button type="button" data-filtro="recurrentes" aria-pressed="false">Recurrentes</button>
+                      <button type="button" data-filtro="cuotas" aria-pressed="false">Cuotas</button>
+                      <button type="button" data-filtro="pausados" aria-pressed="false">Pausados<span id="comp-filtro-pausados"></span></button>
+                    </div>
+                  </div>
+                  <div class="comp-cards-grid" id="comp-lista" style="margin-top: 14px">
+                    <!-- JS: tarjetas de gestión refinadas -->
+                  </div>
+                </section>
               </div>
               <aside class="pagos-side">
-                <!-- Anchor Card: Resumen de Compromisos Activos -->
-                <section
-                  class="anchor"
-                  style="
-                    min-height: 200px;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                  "
-                >
-                  <div>
-                    <p class="label">Total Compromisos Activos</p>
-                    <p class="val num" id="comp-kpi-total-monto">$ 0</p>
-                    <p class="meta" id="comp-kpi-sub">Carga mensual fija proyectada</p>
-                  </div>
-                  <div class="row" role="list">
-                    <div class="mini" role="listitem">
-                      <div class="k">Activos</div>
-                      <div class="v num" id="comp-kpi-activos">0</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Pausados</div>
-                      <div class="v num" id="comp-kpi-pausados" style="color: var(--ink-3)">0</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Hoy</div>
-                      <div class="v num" id="comp-kpi-alertas">0</div>
-                    </div>
-                  </div>
-                  <div class="logo-mark">KITE COMP</div>
-                </section>
-                <!-- Card de Vencimientos Inmediatos y Alertas -->
-                <section
-                  class="card"
-                  style="
-                    min-height: 200px;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                  "
-                >
+                <section class="card">
                   <div class="head">
                     <div>
                       <h2>Vencimientos y Alertas</h2>
@@ -8141,31 +8307,41 @@
                     </div>
                   </div>
                 </section>
-                <!-- Gastos programados (feature 008) -->
-                <section class="card" id="card-gastos-programados">
-                  <div class="gp-head">
-                    <h2>
-                      Gastos programados<span
-                        class="compromiso-badge"
-                        id="gp-badge"
-                        style="display: none"
-                      ></span>
-                    </h2>
-                    <button
-                      class="btn-sm-action"
-                      id="btn-abrir-gp"
-                      type="button"
-                      style="flex-shrink: 0"
-                    >
-                      + Nuevo
-                    </button>
-                  </div>
-                  <p class="gp-sub">Solo aviso · no descuenta del libre</p>
-                  <div id="gp-lista"></div>
-                  <div class="gp-footer" id="gp-total" style="display: none"></div>
-                </section>
               </aside>
             </div>
+
+            <!-- Panel: Gastos programados (feature 008) -->
+            <div class="pagos-panel" id="pagos-panel-programados" role="tabpanel" hidden>
+              <section class="card" id="card-gastos-programados">
+                <div class="gp-head">
+                  <h2>
+                    Gastos programados<span
+                      class="compromiso-badge"
+                      id="gp-badge"
+                      style="display: none"
+                    ></span>
+                  </h2>
+                  <button class="btn-sm-action" id="btn-abrir-gp" type="button" style="flex-shrink: 0">
+                    + Nuevo
+                  </button>
+                </div>
+                <p class="gp-sub">Solo aviso · no descuenta del libre</p>
+                <div id="gp-lista"></div>
+                <div class="gp-footer" id="gp-total" style="display: none"></div>
+              </section>
+            </div>
+
+            <!-- Panel: Tarjetas de crédito -->
+            <div class="pagos-panel" id="pagos-panel-tarjetas" role="tabpanel" hidden>
+              <section class="pagos-tarjetas" aria-label="Tarjetas de crédito">
+                <div class="pagos-titulo">
+                  <h2>Tarjetas de crédito</h2>
+                  <p>Comprar con tarjeta no gasta tu quincena: lo que gasta es pagar el resumen.</p>
+                </div>
+                <div id="tarjetas-lista" class="comp-group"></div>
+              </section>
+            </div>
+            <div id="tarjeta-detalle" style="display: none"></div>
           </div>
         </section>
       </main>
@@ -11165,6 +11341,8 @@
       }
 
       function switchTab(tabId) {
+        // Old views merged into Pagos open their own panel.
+        if (tabId === 'tarjetas' || tabId === 'compromisos') switchPagosPanel(tabId);
         tabId = NAV_ALIAS[tabId] || tabId;
         const grupo = NAV_GRUPOS[tabId] ? tabId : navGrupoDe(tabId);
         if (!grupo) return;
@@ -11221,6 +11399,34 @@
         '.subnav-btn',
         (tab) => switchTab(tab.dataset.vista),
       );
+
+      // Pagos: local sub-tabs. The header shows only the "+ ..." action of the
+      // open panel. The open panel is kept when leaving and coming back to Pagos.
+      function switchPagosPanel(panel) {
+        document.querySelectorAll('#pagos-subnav [data-pagos-panel]').forEach((b) => {
+          const activo = b.dataset.pagosPanel === panel;
+          b.setAttribute('aria-selected', String(activo));
+          b.tabIndex = activo ? 0 : -1;
+        });
+        document.querySelectorAll('#tab-pagos .pagos-panel').forEach((p) => {
+          p.hidden = p.id !== `pagos-panel-${panel}`;
+        });
+        document.querySelectorAll('#tab-pagos [data-pagos-accion]').forEach((b) => {
+          b.hidden = b.dataset.pagosAccion !== panel;
+        });
+      }
+      document.querySelectorAll('#pagos-subnav [data-pagos-panel]').forEach((b) => {
+        b.addEventListener('click', () => switchPagosPanel(b.dataset.pagosPanel));
+      });
+      wireTablistArrows(
+        $('pagos-subnav'),
+        '[data-pagos-panel]',
+        (tab) => switchPagosPanel(tab.dataset.pagosPanel),
+      );
+      function setPagosCount(id, n) {
+        const el = $(id);
+        if (el) el.textContent = n > 0 ? String(n) : '';
+      }
 
       // Ajustes (⚙): el día de corte vive acá; se lee al abrir para mostrar el actual.
       function switchAjustesTab(tab) {
@@ -13109,6 +13315,8 @@
         badge.style.display = cantidad > 0 ? 'inline-block' : 'none';
 
         const total = Number(res && res.totalPendienteCentavos) || 0;
+        setPagosCount('pagos-count-gp', lista.length);
+        if ($('pagos-kpi-gp')) $('pagos-kpi-gp').textContent = formatMoney(total);
         const totalEl = $('gp-total');
         if (lista.length) {
           totalEl.style.display = 'flex';
@@ -13591,39 +13799,62 @@
         const estadoLabel =
           estado === 'completada' ? 'Completada' : estado === 'cancelada' ? 'Cancelada' : 'Activa';
         const metaJson = encodeURIComponent(JSON.stringify(m));
+        const nombreAttr = escapeHtml(m.nombre);
+        const cuota = cerrada ? null : cuotaMensualMeta(objetivo - acumulado, m.fecha_objetivo);
 
-        const accionesActiva = `
-          <button class="btn-submit" type="button" data-action="apartar" data-id="${m.id}" data-nombre="${escapeHtml(m.nombre)}">Apartar</button>
-          <button class="btn-cancel" type="button" data-action="editar-meta" data-meta="${metaJson}">Editar</button>
-          <button class="btn-cancel" type="button" data-action="cancelar-meta" data-id="${m.id}">Archivar</button>
-        `;
-        const accionesCerrada =
-          estado === 'cancelada'
+        const verApartados = `<button type="button" data-action="ver-apartados" data-id="${m.id}" data-nombre="${nombreAttr}">Ver apartados</button>`;
+        const menuItems = cerrada
+          ? verApartados
+          : `
+            <button type="button" data-action="editar-meta" data-meta="${metaJson}">Editar</button>
+            ${verApartados}
+            <hr />
+            <button type="button" class="is-danger" data-action="cancelar-meta" data-id="${m.id}">Archivar</button>
+          `;
+        const accionPrincipal = cerrada
+          ? estado === 'cancelada'
             ? `<button class="btn-cancel" type="button" data-action="reactivar-meta" data-id="${m.id}">Reactivar</button>`
-            : `<button class="btn-cancel" type="button" data-action="editar-meta" data-meta="${metaJson}">Ajustar objetivo</button>`;
+            : `<button class="btn-cancel" type="button" data-action="editar-meta" data-meta="${metaJson}">Ajustar objetivo</button>`
+          : `<button class="btn-submit" type="button" data-action="apartar" data-id="${m.id}" data-nombre="${nombreAttr}">Apartar</button>`;
 
         return `
-          <div class="comp-card" style="flex-direction:column;align-items:stretch;gap:10px;">
-            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+          <div class="comp-card" style="flex-direction:column;align-items:stretch;gap:12px;">
+            <div class="meta-head">
               <div class="comp-card-main">
-                <div class="comp-card-title">${escapeHtml(m.nombre)}</div>
+                <div class="comp-card-title">${nombreAttr}</div>
                 <div class="comp-item-detalle">
-                  ${formatMoney(acumulado)} de ${formatMoney(objetivo)} (${pct}%)
-                  ${m.fecha_objetivo ? ` · Objetivo: ${fmtFechaMeta(m.fecha_objetivo)}` : ''}
+                  ${formatMoney(acumulado)} de ${formatMoney(objetivo)}
+                  ${m.fecha_objetivo ? ` · ${fmtFechaMeta(m.fecha_objetivo)}` : ''}
+                  ${cuota ? ` · <strong>${formatMoney(cuota)}/mes</strong>` : ''}
                 </div>
                 ${ritmo ? `<div style="font-size:12px;font-weight:600;color:${ritmoColor};margin-top:4px;">${ritmo}</div>` : ''}
               </div>
-              <span class="panel-note" style="white-space:nowrap;">${estadoLabel}</span>
+              <div class="meta-head-side">
+                <span class="panel-note" style="white-space:nowrap;">${estadoLabel}</span>
+                <details class="row-menu">
+                  <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombreAttr}»">⋯</summary>
+                  <div class="row-menu-pop">${menuItems}</div>
+                </details>
+              </div>
             </div>
-            <div style="height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;">
-              <div style="height:100%;width:${pct}%;background:${estado === 'completada' ? 'var(--income)' : 'var(--accent, #2563eb)'};border-radius:999px;"></div>
-            </div>
-            <div class="comp-card-actions" style="flex-wrap:wrap;">
-              ${cerrada ? accionesCerrada : accionesActiva}
-              <button class="btn-cancel" type="button" data-action="ver-apartados" data-id="${m.id}" data-nombre="${escapeHtml(m.nombre)}">Ver apartados</button>
+            <div class="meta-progreso">
+              <div class="meta-barra">
+                <div style="height:100%;width:${pct}%;background:${estado === 'completada' ? 'var(--income)' : 'var(--accent, #2563eb)'};border-radius:999px;"></div>
+              </div>
+              <span class="meta-pct num">${pct}%</span>
+              ${accionPrincipal}
             </div>
           </div>
         `;
+      }
+
+      /** Monthly amount needed to reach the goal by its target date (null when not applicable). */
+      function cuotaMensualMeta(faltanteCentavos, fechaObjetivo) {
+        if (!fechaObjetivo || faltanteCentavos <= 0) return null;
+        const [y, m] = fechaObjetivo.split('-').map(Number);
+        const hoy = new Date();
+        const meses = Math.max(1, (y - hoy.getFullYear()) * 12 + (m - 1 - hoy.getMonth()));
+        return Math.ceil(faltanteCentavos / meses);
       }
 
       function renderMetas() {
@@ -13728,6 +13959,23 @@
         if (e.target === $('modal-lista-apartados')) cerrarModalListaApartados();
       });
 
+      // Row menus (<details class="row-menu">): close on outside click, on item
+      // click and on Escape; only one open at a time.
+      document.addEventListener('click', (e) => {
+        document.querySelectorAll('details.row-menu[open]').forEach((menu) => {
+          const dentro = menu.contains(e.target);
+          const enItem = dentro && e.target.closest('.row-menu-pop button');
+          if (!dentro || enItem) menu.removeAttribute('open');
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const abierto = document.querySelector('details.row-menu[open]');
+        if (!abierto) return;
+        abierto.removeAttribute('open');
+        abierto.querySelector('summary')?.focus();
+      });
+
       // ---- Deseos (feature deseos) ----
       // Lista ordenada a mano: el primero es el que más quieres (S5). Un deseo no
       // toca la plata (S4); sale de la lista como meta, compra programada o
@@ -13807,19 +14055,30 @@
                   <div class="deseo-detalle">
                     <span class="deseo-dias${listo ? ' is-listo' : ''}">${deseoDiasTexto(Number(d.diasEnLista) || 0)}</span>${d.nota ? ` · ${escapeHtml(d.nota)}` : ''}
                   </div>
-                  ${estimacion ? `<div class="deseo-estimacion">${escapeHtml(estimacion)}</div>` : ''}
+                  ${estimacion ? `<div class="deseo-estimacion${deseosFinQuincena != null && deseosFinQuincena <= 0 ? ' is-aviso' : ''}">${escapeHtml(estimacion)}</div>` : ''}
                 </div>
                 <div class="deseo-orden">
                   <button type="button" data-deseo="arriba" data-id="${d.id}" aria-label="Subir «${nombre}»" ${i === 0 ? 'disabled' : ''}>↑</button>
                   <button type="button" data-deseo="abajo" data-id="${d.id}" aria-label="Bajar «${nombre}»" ${i === lista.length - 1 ? 'disabled' : ''}>↓</button>
                 </div>
                 <div class="deseo-acciones">
-                  <button class="btn-sm-action" type="button" data-deseo="meta" data-id="${d.id}">Convertir en meta</button>
-                  <button class="btn-sm-action" type="button" data-deseo="programar" data-id="${d.id}">Programar la compra</button>
-                  <button class="btn-sm-action" type="button" data-deseo="descartar" data-id="${d.id}">Ya no lo quiero</button>
+                  <details class="row-menu">
+                    <summary class="row-menu-trigger">Decidir ▾</summary>
+                    <div class="row-menu-pop" style="left:0;right:auto;">
+                      <button type="button" data-deseo="meta" data-id="${d.id}">Convertir en meta</button>
+                      <button type="button" data-deseo="programar" data-id="${d.id}">Programar la compra</button>
+                      <hr />
+                      <button type="button" data-deseo="descartar" data-id="${d.id}">Ya no lo quiero</button>
+                    </div>
+                  </details>
                   <span class="deseo-sec">
-                    <button class="btn-cancel" type="button" data-deseo="editar" data-id="${d.id}">Editar</button>
-                    <button class="btn-cancel" type="button" data-deseo="eliminar" data-id="${d.id}">Eliminar</button>
+                    <details class="row-menu">
+                      <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombre}»">⋯</summary>
+                      <div class="row-menu-pop">
+                        <button type="button" data-deseo="editar" data-id="${d.id}">Editar</button>
+                        <button type="button" class="is-danger" data-deseo="eliminar" data-id="${d.id}">Eliminar</button>
+                      </div>
+                    </details>
                   </span>
                 </div>
               </li>`;
@@ -14094,6 +14353,7 @@
         try {
           const res = await invoke('get_tarjetas');
           tarjetasCache = (res && res.tarjetas) || [];
+          setPagosCount('pagos-count-tarjetas', tarjetasCache.length);
           renderTarjetas();
           if (detalleTarjetaId) await cargarDetalleTarjeta(detalleTarjetaId);
         } catch (e) {
