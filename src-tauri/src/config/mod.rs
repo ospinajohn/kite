@@ -86,15 +86,15 @@ impl ConfigPort for SqliteConfigStorage {
     fn reset_user_data(&self) -> Result<(), ConfigError> {
         let mut conn = self.conn.lock().unwrap();
         let tablas = [
-            "pagos_tarjeta",
-            "consumos_tarjeta",
+            "tarjeta_pagos",
+            "tarjeta_consumos",
             "tarjetas",
-            "pagos_compromiso",
+            "compromisos_pagos",
             "compromisos",
             "gastos_programados",
             "deseos",
-            "metas",
             "movements",
+            "metas",
         ];
         let tx = conn.transaction()?;
         for tabla in tablas {
