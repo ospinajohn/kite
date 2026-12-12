@@ -794,6 +794,85 @@ pub async fn get_dia_corte(state: tauri::State<'_, AppState>) -> Result<u32, Str
     }
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PerfilOnboarding {
+    pub nombre: Option<String>,
+    pub onboarding_completado: bool,
+    pub dia_corte: u32,
+}
+
+#[tauri::command]
+pub async fn get_perfil_onboarding(
+    state: tauri::State<'_, AppState>,
+) -> Result<PerfilOnboarding, String> {
+    let nombre = state
+        .config()
+        .get("usuario_nombre")
+        .map_err(|e| e.to_string())?
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let onboarding_completado = state
+        .config()
+        .get("onboarding_completado")
+        .map_err(|e| e.to_string())?
+        .as_deref()
+        == Some("1");
+    let dia_corte = match state.config().get("dia_corte").map_err(|e| e.to_string())? {
+        Some(v) => v.parse::<u32>().unwrap_or(15),
+        None => 15,
+    };
+    Ok(PerfilOnboarding {
+        nombre,
+        onboarding_completado,
+        dia_corte,
+    })
+}
+
+#[tauri::command]
+pub async fn completar_onboarding(
+    state: tauri::State<'_, AppState>,
+    nombre: String,
+    dia_corte: u32,
+) -> Result<(), String> {
+    let dia_corte = validar_dia_corte(dia_corte)?;
+    let limpio = nombre.trim();
+    if !limpio.is_empty() {
+        state
+            .config()
+            .set("usuario_nombre", limpio)
+            .map_err(|e| e.to_string())?;
+    }
+    state
+        .config()
+        .set("dia_corte", &dia_corte.to_string())
+        .map_err(|e| e.to_string())?;
+    state
+        .config()
+        .set("onboarding_completado", "1")
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn set_usuario_nombre(
+    state: tauri::State<'_, AppState>,
+    nombre: String,
+) -> Result<(), String> {
+    state
+        .config()
+        .set("usuario_nombre", nombre.trim())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn reset_datos_app(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    state
+        .config()
+        .reset_user_data()
+        .map_err(|e| e.to_string())
+}
+
 // --- Metas y apartados (feature 005), funciones libres testeables sin Tauri State ---
 
 pub fn listar_metas(

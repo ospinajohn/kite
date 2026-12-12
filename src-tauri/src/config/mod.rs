@@ -23,6 +23,10 @@ pub trait ConfigPort: Send + Sync {
     fn get(&self, clave: &str) -> Result<Option<String>, ConfigError>;
     /// Crea o actualiza la clave (upsert: una sola fila por clave).
     fn set(&self, clave: &str, valor: &str) -> Result<(), ConfigError>;
+    /// Borra todos los registros de datos del usuario conservando el esquema y la configuración.
+    fn reset_user_data(&self) -> Result<(), ConfigError> {
+        Ok(())
+    }
     fn migrate(&self) -> Result<(), ConfigError>;
 }
 
@@ -76,6 +80,34 @@ impl ConfigPort for SqliteConfigStorage {
             "#,
             params![clave, valor],
         )?;
+        Ok(())
+    }
+
+    fn reset_user_data(&self) -> Result<(), ConfigError> {
+        let mut conn = self.conn.lock().unwrap();
+        let tablas = [
+            "pagos_tarjeta",
+            "consumos_tarjeta",
+            "tarjetas",
+            "pagos_compromiso",
+            "compromisos",
+            "gastos_programados",
+            "deseos",
+            "metas",
+            "movements",
+        ];
+        let tx = conn.transaction()?;
+        for tabla in tablas {
+            let existe: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?1)",
+                params![tabla],
+                |row| row.get(0),
+            )?;
+            if existe {
+                tx.execute(&format!("DELETE FROM {tabla}"), [])?;
+            }
+        }
+        tx.commit()?;
         Ok(())
     }
 
