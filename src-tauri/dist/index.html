@@ -3984,6 +3984,10 @@
       :root:not([data-theme='dark']) .dl-toggle[aria-pressed='true'] {
         background: rgba(17, 24, 39, 0.06);
       }
+      :root:not([data-theme='dark']) .dl-check {
+        border-color: rgba(17, 24, 39, 0.35);
+        color: var(--ink);
+      }
       :root:not([data-theme='dark']) .dl-readout,
       :root:not([data-theme='dark']) .dl-detail {
         background: var(--surface-2);
@@ -10521,9 +10525,10 @@
         const hoy = new Date();
         $('dash-titulo').textContent = `¿Te alcanza hasta el ${hasta.getDate()}?`;
         const restantes = Math.max(l.dias.length, 1);
-        $('dash-subtitulo').textContent = `${DL_SEM_LARGO[hoy.getDay()]} ${hoy.getDate()} de ${MESES[hoy.getMonth()]} · ${
+        dashSubtituloBase = `${DL_SEM_LARGO[hoy.getDay()]} ${hoy.getDate()} de ${MESES[hoy.getMonth()]} · ${
           restantes === 1 ? 'queda 1 día' : `quedan ${restantes} días`
         } de quincena`;
+        actualizarSubtituloInicio();
         $('dash-rango-chip').textContent = `${dlFechaTexto(l.rango.desde)} – ${dlFechaTexto(l.rango.hasta)}`;
         const fin = Number(l.finCentavos) || 0;
         if (fin > 0) {
@@ -10912,16 +10917,22 @@
 
       // Guía de inicio (Onboarding) + Saludo + Empezar de cero
       let usuarioNombreActual = '';
+      let dashSubtituloBase = '';
+      function actualizarSubtituloInicio() {
+        const sub = $('dash-subtitulo');
+        if (!sub || !dashSubtituloBase) return;
+        sub.textContent = usuarioNombreActual
+          ? `Hola, ${usuarioNombreActual} · ${dashSubtituloBase}`
+          : dashSubtituloBase;
+      }
       function aplicarSaludoInicio(nombre) {
         usuarioNombreActual = (nombre || '').trim();
         const el = $('dash-saludo');
-        if (usuarioNombreActual) {
-          el.textContent = `Hola, ${usuarioNombreActual}`;
-          el.hidden = false;
-        } else {
+        if (el) {
           el.textContent = '';
           el.hidden = true;
         }
+        actualizarSubtituloInicio();
         if ($('ajustes-nombre-input')) $('ajustes-nombre-input').value = usuarioNombreActual;
       }
 
