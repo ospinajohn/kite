@@ -765,35 +765,93 @@
 
       /* Modal de Ajustes organizado en 3 pestañas limpias */
       .aj-card {
-        width: 480px;
+        width: 720px;
         max-width: calc(100vw - 32px);
+        padding: 0;
+        overflow: hidden;
+      }
+      .aj-card .modal-head {
+        padding: 18px 22px;
+        margin: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .aj-layout {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        min-height: 380px;
+        max-height: min(560px, calc(100vh - 140px));
       }
       .aj-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-        padding: 4px;
-        margin: 0 22px 4px;
-        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 14px 10px;
         background: var(--surface-2);
-        border: 1px solid var(--line);
+        border-right: 1px solid var(--line);
       }
       .aj-tab {
-        min-height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 38px;
+        padding: 0 12px;
         border: 0;
         border-radius: 9px;
         background: transparent;
         color: var(--ink-2);
         font: inherit;
-        font-size: 0.82rem;
-        font-weight: 650;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-align: left;
         cursor: pointer;
         transition: background 140ms ease, color 140ms ease;
+      }
+      .aj-tab svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        opacity: 0.7;
+      }
+      .aj-tab:hover {
+        background: var(--surface);
+        color: var(--ink);
       }
       .aj-tab[aria-selected='true'] {
         background: var(--surface);
         color: var(--ink);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+      .aj-tab[aria-selected='true'] svg {
+        opacity: 1;
+      }
+      .aj-content {
+        padding: 20px 22px 24px;
+        overflow-y: auto;
+      }
+      .aj-pane-head {
+        margin-bottom: 2px;
+      }
+      .aj-pane-head h4 {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 750;
+        color: var(--ink);
+      }
+      .aj-pane-head p {
+        margin: 3px 0 0;
+        font-size: 0.8rem;
+        color: var(--ink-3);
+      }
+      @media (max-width: 640px) {
+        .aj-layout {
+          grid-template-columns: 1fr;
+        }
+        .aj-tabs {
+          flex-direction: row;
+          overflow-x: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
       }
       .aj-pane {
         display: flex;
@@ -8111,14 +8169,32 @@
           <h3 class="modal-title" id="modal-ajustes-title">Ajustes</h3>
           <button class="modal-close" id="btn-cerrar-ajustes" type="button" aria-label="Cerrar">✕</button>
         </div>
-        <div class="aj-tabs" role="tablist" aria-label="Secciones de ajustes">
-          <button type="button" class="aj-tab" role="tab" data-aj-tab="general" aria-selected="true">General</button>
-          <button type="button" class="aj-tab" role="tab" data-aj-tab="ingresos" aria-selected="false">Ingresos</button>
-          <button type="button" class="aj-tab" role="tab" data-aj-tab="sistema" aria-selected="false">Sistema</button>
-        </div>
-        <div class="modal-body">
+        <div class="aj-layout">
+        <nav class="aj-tabs" role="tablist" aria-label="Secciones de ajustes" aria-orientation="vertical">
+          <button type="button" class="aj-tab" role="tab" data-aj-tab="general" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+            General
+          </button>
+          <button type="button" class="aj-tab" role="tab" data-aj-tab="ingresos" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>
+            Ingresos
+          </button>
+          <button type="button" class="aj-tab" role="tab" data-aj-tab="actualizaciones" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+            Actualizaciones
+          </button>
+          <button type="button" class="aj-tab" role="tab" data-aj-tab="datos" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>
+            Datos
+          </button>
+        </nav>
+        <div class="modal-body aj-content">
           <!-- Pestaña 1: General -->
           <div class="aj-pane" data-aj-pane="general">
+            <div class="aj-pane-head">
+              <h4>General</h4>
+              <p>Tu perfil y cómo se arma tu quincena.</p>
+            </div>
             <div class="aj-box">
               <p class="aj-box-title">Tu nombre</p>
               <div class="aj-row">
@@ -8139,6 +8215,10 @@
 
           <!-- Pestaña 2: Ingresos recurrentes -->
           <div class="aj-pane" data-aj-pane="ingresos" hidden>
+            <div class="aj-pane-head">
+              <h4>Ingresos recurrentes</h4>
+              <p>Tu quincena o sueldo, para confirmarlo en 1 clic el día de cobro.</p>
+            </div>
             <div class="aj-box">
               <p class="aj-box-title">Ingresos programados</p>
               <div id="ir-lista" style="display: flex; flex-direction: column; gap: 8px"></div>
@@ -8163,7 +8243,11 @@
           </div>
 
           <!-- Pestaña 3: Sistema -->
-          <div class="aj-pane" data-aj-pane="sistema" hidden>
+          <div class="aj-pane" data-aj-pane="actualizaciones" hidden>
+            <div class="aj-pane-head">
+              <h4>Actualizaciones</h4>
+              <p>Kite busca versiones nuevas al abrir, si hay conexión.</p>
+            </div>
             <div class="aj-box">
               <p class="aj-box-title">Actualizaciones de Kite</p>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -8171,6 +8255,14 @@
                 <button class="btn-sm-action primary" id="btn-install-update" type="button" style="display: none">Instalar y reiniciar</button>
               </div>
               <small class="panel-note" id="update-status">Revisa GitHub Releases cuando hay conexión.</small>
+            </div>
+          </div>
+
+          <!-- Pestaña 4: Datos -->
+          <div class="aj-pane" data-aj-pane="datos" hidden>
+            <div class="aj-pane-head">
+              <h4>Datos</h4>
+              <p>Todo se guarda solo en esta PC (%APPDATA%\Kite).</p>
             </div>
             <div class="aj-box">
               <p class="aj-box-title">Guía de bienvenida</p>
@@ -8187,6 +8279,7 @@
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -11117,7 +11210,9 @@
       // Ajustes (⚙): el día de corte vive acá; se lee al abrir para mostrar el actual.
       function switchAjustesTab(tab) {
         document.querySelectorAll('[data-aj-tab]').forEach((b) => {
-          b.setAttribute('aria-selected', String(b.dataset.ajTab === tab));
+          const activa = b.dataset.ajTab === tab;
+          b.setAttribute('aria-selected', String(activa));
+          b.tabIndex = activa ? 0 : -1;
         });
         document.querySelectorAll('[data-aj-pane]').forEach((p) => {
           p.hidden = p.dataset.ajPane !== tab;
@@ -11127,7 +11222,20 @@
         b.addEventListener('click', () => switchAjustesTab(b.dataset.ajTab));
       });
 
+      document.querySelector('.aj-tabs').addEventListener('keydown', (e) => {
+        if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+        const tabs = Array.from(document.querySelectorAll('.aj-tab'));
+        const i = tabs.indexOf(document.activeElement);
+        if (i === -1) return;
+        e.preventDefault();
+        const next = tabs[(i + (e.key === 'ArrowDown' ? 1 : tabs.length - 1)) % tabs.length];
+        switchAjustesTab(next.dataset.ajTab);
+        next.focus();
+      });
+
       function abrirAjustes(tab = 'general') {
+        // Un listener de clic pasa el evento: se cae a General.
+        if (typeof tab !== 'string') tab = 'general';
         switchAjustesTab(tab);
         $('modal-ajustes').classList.add('open');
         document.body.classList.add('modal-open');
@@ -11138,7 +11246,7 @@
         $('modal-ajustes').classList.remove('open');
         document.body.classList.remove('modal-open');
       }
-      $('btn-ajustes').addEventListener('click', abrirAjustes);
+      $('btn-ajustes').addEventListener('click', () => abrirAjustes('general'));
       $('btn-cerrar-ajustes').addEventListener('click', cerrarAjustes);
       $('modal-ajustes').addEventListener('click', (e) => {
         if (e.target === $('modal-ajustes')) cerrarAjustes();
@@ -11192,7 +11300,7 @@
       }
       $('btn-check-update').addEventListener('click', () => buscarActualizacion(false));
       $('btn-install-update').addEventListener('click', instalarActualizacion);
-      $('btn-update-pill').addEventListener('click', () => abrirAjustes('sistema'));
+      $('btn-update-pill').addEventListener('click', () => abrirAjustes('actualizaciones'));
       setTimeout(() => buscarActualizacion(true), 2500);
 
       // Guía de inicio (Onboarding) + Saludo + Empezar de cero
