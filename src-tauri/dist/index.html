@@ -763,29 +763,29 @@
         border-top: 1px solid var(--line);
       }
 
-      /* Modal de Ajustes organizado en 3 pestañas limpias */
-      .aj-card {
-        width: 720px;
-        max-width: calc(100vw - 32px);
+      /* Modal de Ajustes organizado en panel lateral */
+      #modal-ajustes .aj-card {
+        width: 740px;
+        max-width: calc(100vw - 40px);
         padding: 0;
-        overflow: hidden;
+        overflow: hidden !important;
       }
-      .aj-card .modal-head {
-        padding: 18px 22px;
+      #modal-ajustes .aj-card .modal-head {
+        padding: 16px 22px;
         margin: 0;
         border-bottom: 1px solid var(--line);
       }
       .aj-layout {
         display: grid;
-        grid-template-columns: 190px 1fr;
-        min-height: 380px;
-        max-height: min(560px, calc(100vh - 140px));
+        grid-template-columns: 200px 1fr;
+        min-height: 310px;
+        max-height: min(540px, calc(100vh - 140px));
       }
       .aj-tabs {
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        padding: 14px 10px;
+        gap: 4px;
+        padding: 14px 12px;
         background: var(--surface-2);
         border-right: 1px solid var(--line);
       }
@@ -795,16 +795,16 @@
         gap: 10px;
         min-height: 38px;
         padding: 0 12px;
-        border: 0;
+        border: 1px solid transparent;
         border-radius: 9px;
         background: transparent;
-        color: var(--ink-2);
+        color: var(--ink-3);
         font: inherit;
         font-size: 0.84rem;
         font-weight: 600;
         text-align: left;
         cursor: pointer;
-        transition: background 140ms ease, color 140ms ease;
+        transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
       }
       .aj-tab svg {
         width: 16px;
@@ -813,34 +813,45 @@
         opacity: 0.7;
       }
       .aj-tab:hover {
-        background: var(--surface);
+        background: rgba(128, 128, 128, 0.08);
         color: var(--ink);
       }
       .aj-tab[aria-selected='true'] {
         background: var(--surface);
         color: var(--ink);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        border-color: var(--line);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
       }
       .aj-tab[aria-selected='true'] svg {
         opacity: 1;
       }
       .aj-content {
-        padding: 20px 22px 24px;
+        padding: 22px 26px 26px;
         overflow-y: auto;
       }
       .aj-pane-head {
-        margin-bottom: 2px;
+        margin-bottom: 4px;
       }
       .aj-pane-head h4 {
         margin: 0;
-        font-size: 1.02rem;
+        font-size: 1.05rem;
         font-weight: 750;
         color: var(--ink);
       }
       .aj-pane-head p {
-        margin: 3px 0 0;
-        font-size: 0.8rem;
+        margin: 4px 0 0;
+        font-size: 0.82rem;
         color: var(--ink-3);
+      }
+      .aj-setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .aj-setting-row-info {
+        min-width: 0;
+        flex: 1;
       }
       @media (max-width: 640px) {
         .aj-layout {
@@ -8242,19 +8253,23 @@
             </div>
           </div>
 
-          <!-- Pestaña 3: Sistema -->
+          <!-- Pestaña 3: Actualizaciones -->
           <div class="aj-pane" data-aj-pane="actualizaciones" hidden>
             <div class="aj-pane-head">
               <h4>Actualizaciones</h4>
-              <p>Kite busca versiones nuevas al abrir, si hay conexión.</p>
+              <p>Kite comprueba GitHub Releases automáticamente cuando hay conexión.</p>
             </div>
             <div class="aj-box">
-              <p class="aj-box-title">Actualizaciones de Kite</p>
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-                <button class="btn-sm-action" id="btn-check-update" type="button">Buscar actualizaciones</button>
-                <button class="btn-sm-action primary" id="btn-install-update" type="button" style="display: none">Instalar y reiniciar</button>
+              <div class="aj-setting-row">
+                <div class="aj-setting-row-info">
+                  <p class="aj-box-title">Estado de versión</p>
+                  <small class="panel-note" id="update-status" style="margin: 2px 0 0; display: block">Sin verificar en esta sesión.</small>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
+                  <button class="btn-sm-action" id="btn-check-update" type="button">Buscar actualizaciones</button>
+                  <button class="btn-sm-action primary" id="btn-install-update" type="button" style="display: none">Instalar y reiniciar</button>
+                </div>
               </div>
-              <small class="panel-note" id="update-status">Revisa GitHub Releases cuando hay conexión.</small>
             </div>
           </div>
 
