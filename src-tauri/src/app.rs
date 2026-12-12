@@ -971,7 +971,7 @@ pub async fn confirmar_ingreso_recurrente(
     .map_err(|e| e.to_string())?
     .con_categoria(Some(CategoriaMovimiento::Ingreso))
     .map_err(|e| e.to_string())?;
-    state.storage().save(&mov).map_err(|e| e.to_string())?;
+    state.storage().save(mov).map_err(|e| e.to_string())?;
     state
         .config()
         .mark_ingreso_recurrente_confirmado(&id, &periodo_key)
