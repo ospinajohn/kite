@@ -8051,6 +8051,24 @@
             </div>
             <small class="panel-note">1.ª quincena: del día 1 al corte. 2.ª quincena: del corte + 1 al fin de mes.</small>
           </div>
+          <div class="form-row" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line)">
+            <label>Ingresos recurrentes (quincena / sueldo)</label>
+            <div id="ir-lista" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px"></div>
+            <div style="display: grid; grid-template-columns: 1fr 110px; gap: 8px">
+              <input type="text" id="ir-concepto" placeholder="Ej. Quincena" maxlength="40" />
+              <input type="number" id="ir-monto" placeholder="Monto" min="1" step="1000" />
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap">
+              <select id="ir-frec" style="width: 118px">
+                <option value="quincenal" selected>Quincenal</option>
+                <option value="mensual">Mensual</option>
+              </select>
+              <input type="number" id="ir-dia1" min="1" max="31" value="15" title="Día 1" style="width: 64px; text-align: center" />
+              <input type="number" id="ir-dia2" min="1" max="31" value="30" title="Día 2" style="width: 64px; text-align: center" />
+              <button class="btn-sm-action primary" id="btn-ir-agregar" type="button" style="margin-left: auto">+ Agregar</button>
+            </div>
+            <small class="panel-note">El día de cobro aparece en «Para hoy» para confirmar el ingreso en 1 clic.</small>
+          </div>
           <div class="form-row" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line)">
             <label>Actualizaciones de Kite</label>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -10457,14 +10475,161 @@
         }, 150);
       });
 
+      let ingresosRecurrentesCache = [];
+      function fechaCobroEnMes(anio, mes0, dia) {
+        const ultimo = new Date(anio, mes0 + 1, 0).getDate();
+        return new Date(anio, mes0, Math.min(dia, ultimo));
+      }
+      function ingresosPendientesHoy(lista) {
+        const hoy = new Date();
+        const hoy0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        const res = [];
+        (lista || []).forEach((it) => {
+          const dias = it.frecuencia === 'quincenal' ? [it.dia1, it.dia2 || 30] : [it.dia1];
+          for (const d of dias) {
+            const f = fechaCobroEnMes(hoy.getFullYear(), hoy.getMonth(), d);
+            const diff = Math.round((hoy0 - f) / 86400000);
+            if (diff >= 0 && diff <= 3) {
+              const pKey = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+              if (it.ultimoPeriodoConfirmado !== pKey) {
+                res.push({ item: it, periodoKey: pKey, esHoy: diff === 0 });
+                break;
+              }
+            }
+          }
+        });
+        return res;
+      }
+
+      async function cargarIngresosRecurrentes() {
+        try {
+          ingresosRecurrentesCache = (await invoke('list_ingresos_recurrentes')) || [];
+        } catch (_) {
+          ingresosRecurrentesCache = [];
+        }
+        renderIngresosRecurrentesAjustes();
+      }
+
+      function renderIngresosRecurrentesAjustes() {
+        const cont = $('ir-lista');
+        if (!cont) return;
+        cont.replaceChildren();
+        if (!ingresosRecurrentesCache.length) {
+          const p = document.createElement('p');
+          p.className = 'panel-note';
+          p.style.margin = '0';
+          p.textContent = 'Todavía no programaste ingresos recurrentes.';
+          cont.appendChild(p);
+          return;
+        }
+        ingresosRecurrentesCache.forEach((it) => {
+          const row = document.createElement('div');
+          row.style.cssText =
+            'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);';
+          const info = document.createElement('div');
+          info.style.cssText = 'min-width:0;flex:1;';
+          const diasTxt =
+            it.frecuencia === 'quincenal'
+              ? `Quincenal · días ${it.dia1} y ${it.dia2 || 30}`
+              : `Mensual · día ${it.dia1}`;
+          info.innerHTML = `<div style="font-size:0.86rem;font-weight:700;color:var(--ink)">${escapeHtml(it.concepto)}</div><div style="font-size:0.75rem;color:var(--ink-3)">${diasTxt} · <strong class="num" style="color:var(--income)">+ ${formatMoney(it.montoCentavos)}</strong></div>`;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-sm-action danger';
+          del.textContent = 'Quitar';
+          del.addEventListener('click', async () => {
+            try {
+              await invoke('delete_ingreso_recurrente', { id: it.id });
+              await cargarIngresosRecurrentes();
+              renderDashboard();
+            } catch (e) {
+              showToast(`No se pudo quitar: ${e}`, true);
+            }
+          });
+          row.append(info, del);
+          cont.appendChild(row);
+        });
+      }
+
+      $('ir-frec').addEventListener('change', () => {
+        $('ir-dia2').hidden = $('ir-frec').value !== 'quincenal';
+      });
+      $('btn-ir-agregar').addEventListener('click', async () => {
+        const concepto = $('ir-concepto').value.trim();
+        const monto = parseInt($('ir-monto').value, 10);
+        const frecuencia = $('ir-frec').value;
+        const dia1 = parseInt($('ir-dia1').value, 10) || 15;
+        const dia2 = frecuencia === 'quincenal' ? parseInt($('ir-dia2').value, 10) || 30 : null;
+        if (!concepto || !Number.isFinite(monto) || monto <= 0) {
+          showToast('Ingresá concepto y monto mayor a cero', true);
+          return;
+        }
+        try {
+          await invoke('add_ingreso_recurrente', {
+            concepto,
+            montoCentavos: monto,
+            frecuencia,
+            dia1,
+            dia2,
+          });
+          $('ir-concepto').value = '';
+          $('ir-monto').value = '';
+          showToast('Ingreso recurrente guardado');
+          await cargarIngresosRecurrentes();
+          renderDashboard();
+        } catch (e) {
+          showToast(`No se pudo guardar: ${e}`, true);
+        }
+      });
+
       // «Para hoy» (rediseño B, T5c): atrasados y lo que vence hoy, con su
       // pago directo; si no hay nada, lo próximo. Datos con textContent.
       function renderParaHoy(v) {
         const cont = $('dash-para-hoy');
         cont.replaceChildren();
+        const ingresosHoy = ingresosPendientesHoy(ingresosRecurrentesCache);
         const urgentes = [...(v.atrasados || []), ...(v.hoy || [])];
-        $('dash-hoy-cuenta').textContent = urgentes.length ? plural(urgentes.length, 'pago', 'pagos') : '';
-        if (!urgentes.length) {
+        const totalItems = urgentes.length + ingresosHoy.length;
+        $('dash-hoy-cuenta').textContent = totalItems ? plural(totalItems, 'pendiente', 'pendientes') : '';
+        ingresosHoy.forEach(({ item, periodoKey, esHoy }) => {
+          const fila = document.createElement('div');
+          fila.className = 'inicio-pago';
+          const chip = document.createElement('span');
+          chip.className = 'inicio-chip-estado';
+          chip.style.color = '#10b981';
+          chip.textContent = esHoy ? 'Cobro hoy' : 'Cobro pendiente';
+          const info = document.createElement('div');
+          info.className = 'inicio-pago-info';
+          const nom = document.createElement('div');
+          nom.className = 'inicio-pago-nombre';
+          nom.textContent = item.concepto;
+          info.appendChild(nom);
+          const monto = document.createElement('div');
+          monto.className = 'inicio-pago-monto';
+          monto.style.color = 'var(--income)';
+          monto.textContent = `+ ${formatMoney(item.montoCentavos)}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-sm-action primary';
+          btn.textContent = 'Confirmar ingreso';
+          btn.addEventListener('click', async () => {
+            try {
+              await invoke('confirmar_ingreso_recurrente', {
+                id: item.id,
+                periodoKey,
+                montoCentavos: item.montoCentavos,
+              });
+              showToast(`Ingreso registrado: ${item.concepto}`);
+              await cargarIngresosRecurrentes();
+              renderDashboard();
+            } catch (e) {
+              showToast(`No se pudo registrar: ${e}`, true);
+            }
+          });
+          fila.append(chip, info, monto, btn);
+          cont.appendChild(fila);
+        });
+        if (!urgentes.length && !ingresosHoy.length) {
           const vacio = document.createElement('div');
           vacio.className = 'inicio-vacio';
           const p1 = document.createElement('p');
@@ -10852,6 +11017,7 @@
         $('modal-ajustes').classList.add('open');
         document.body.classList.add('modal-open');
         precargarCorte();
+        cargarIngresosRecurrentes();
         setTimeout(() => $('plan-corte-input').focus(), 80);
       }
       function cerrarAjustes() {
@@ -11031,6 +11197,7 @@
       });
 
       (async function cargarPerfilInicial() {
+        await cargarIngresosRecurrentes();
         try {
           const perfil = await invoke('get_perfil_onboarding');
           if (!perfil) return;

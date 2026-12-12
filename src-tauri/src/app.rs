@@ -873,6 +873,110 @@ pub async fn reset_datos_app(state: tauri::State<'_, AppState>) -> Result<(), St
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+pub async fn list_ingresos_recurrentes(
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<crate::config::IngresoRecurrente>, String> {
+    state
+        .config()
+        .list_ingresos_recurrentes()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn add_ingreso_recurrente(
+    state: tauri::State<'_, AppState>,
+    concepto: String,
+    monto_centavos: i64,
+    frecuencia: String,
+    dia_1: u32,
+    dia_2: Option<u32>,
+) -> Result<crate::config::IngresoRecurrente, String> {
+    let concepto = concepto.trim().to_string();
+    if concepto.is_empty() {
+        return Err("El concepto no puede estar vacío".to_string());
+    }
+    if monto_centavos <= 0 {
+        return Err("El monto debe ser mayor a cero".to_string());
+    }
+    if frecuencia != "quincenal" && frecuencia != "mensual" {
+        return Err("La frecuencia debe ser quincenal o mensual".to_string());
+    }
+    if !(1..=31).contains(&dia_1) {
+        return Err("El día 1 debe estar entre 1 y 31".to_string());
+    }
+    let dia_2 = if frecuencia == "quincenal" {
+        let d2 = dia_2.unwrap_or(30);
+        if !(1..=31).contains(&d2) {
+            return Err("El día 2 debe estar entre 1 y 31".to_string());
+        }
+        Some(d2)
+    } else {
+        None
+    };
+    let item = crate::config::IngresoRecurrente {
+        id: uuid::Uuid::new_v4().to_string(),
+        concepto,
+        monto_centavos,
+        frecuencia,
+        dia_1,
+        dia_2,
+        ultimo_periodo_confirmado: None,
+    };
+    state
+        .config()
+        .add_ingreso_recurrente(&item)
+        .map_err(|e| e.to_string())?;
+    Ok(item)
+}
+
+#[tauri::command]
+pub async fn delete_ingreso_recurrente(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Result<(), String> {
+    state
+        .config()
+        .delete_ingreso_recurrente(&id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn confirmar_ingreso_recurrente(
+    state: tauri::State<'_, AppState>,
+    id: String,
+    periodo_key: String,
+    monto_centavos: Option<i64>,
+) -> Result<(), String> {
+    let lista = state
+        .config()
+        .list_ingresos_recurrentes()
+        .map_err(|e| e.to_string())?;
+    let item = lista
+        .into_iter()
+        .find(|i| i.id == id)
+        .ok_or_else(|| "No se encontró el ingreso recurrente".to_string())?;
+    let monto = monto_centavos.unwrap_or(item.monto_centavos);
+    if monto <= 0 {
+        return Err("El monto debe ser mayor a cero".to_string());
+    }
+    let hoy = chrono::Local::now().date_naive();
+    let mov = Movement::new(
+        MovementType::Ingreso,
+        monto,
+        item.concepto,
+        hoy,
+        MovementOrigin::Manual,
+    )
+    .con_categoria(Some(CategoriaMovimiento::Ingreso));
+    state.storage().save(&mov).map_err(|e| e.to_string())?;
+    state
+        .config()
+        .mark_ingreso_recurrente_confirmado(&id, &periodo_key)
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 // --- Metas y apartados (feature 005), funciones libres testeables sin Tauri State ---
 
 pub fn listar_metas(
