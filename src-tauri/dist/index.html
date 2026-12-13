@@ -1003,19 +1003,6 @@
         flex-wrap: wrap;
         gap: 8px;
       }
-      .pagos-tarjetas {
-        margin-bottom: 22px;
-      }
-      .pagos-titulo h2 {
-        margin: 0;
-        font-size: 1rem;
-        font-weight: 750;
-      }
-      .pagos-titulo p {
-        margin: 4px 0 0;
-        font-size: 0.8rem;
-        color: var(--ink-3);
-      }
       .pagos-resto {
         display: flex;
         flex-wrap: wrap;
@@ -1031,219 +1018,275 @@
       .pagos-main > .pagos-lista {
         flex: 1 1 auto;
       }
-      .pagos-side {
-        flex: 1 1 340px;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-      }
-      .pagos-side > :last-child {
-        flex: 1 1 auto;
-      }
-      .pagos-side .logo-mark {
-        display: none;
-      }
-      .pagos-side .comp-item {
-        flex-wrap: wrap;
-        row-gap: 8px;
-      }
-      .pagos-side .comp-item-main {
-        flex: 1 1 100%;
-      }
-      .pagos-side .comp-item-concepto {
-        overflow-wrap: anywhere;
-        line-height: 1.3;
-      }
-      .pagos-side .comp-item .btn-submit {
-        margin-left: auto;
-        white-space: nowrap;
-      }
-
-      /* Gastos programados — tarjeta lateral limpia y alineada */
-      #card-gastos-programados .gp-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 4px;
-      }
-      #card-gastos-programados .gp-head h2 {
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 1rem;
-        line-height: 1.2;
-      }
-      #card-gastos-programados .gp-sub {
-        margin: 0 0 14px;
-        font-size: 0.78rem;
-        color: var(--ink-3);
-      }
-      #gp-lista {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .gp-item {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 14px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface-2);
-        transition: border-color 140ms ease;
-      }
-      .gp-item:hover {
-        border-color: var(--line-strong);
-      }
-      .gp-item-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .gp-item-title {
-        font-size: 0.92rem;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.3;
-        min-width: 0;
-        overflow-wrap: anywhere;
-      }
-      .gp-item-amount {
-        font-size: 0.94rem;
-        font-weight: 800;
-        color: var(--ink);
-        white-space: nowrap;
-        flex-shrink: 0;
-        font-variant-numeric: tabular-nums;
-      }
-      .gp-item-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 0.78rem;
-        color: var(--ink-3);
-      }
-      .gp-pill {
-        font-size: 0.7rem;
-        font-weight: 700;
-        white-space: nowrap;
-        padding: 2px 8px;
-        border-radius: 999px;
-        line-height: 1.4;
-      }
-      .gp-item-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding-top: 10px;
-        border-top: 1px solid var(--line);
-      }
-      .gp-item-actions-sec {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .gp-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-top: 14px;
-        padding-top: 12px;
-        border-top: 1px solid var(--line);
-        font-size: 0.8rem;
-        color: var(--ink-3);
-      }
-      .gp-footer strong {
-        color: var(--ink);
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-      }
       #tab-pagos.is-detalle .pagos-cabecera,
-      #tab-pagos.is-detalle .pagos-resumen,
-      #tab-pagos.is-detalle .pagos-subnav-wrap,
-      #tab-pagos.is-detalle .pagos-panel {
+      #tab-pagos.is-detalle .pagos-resto,
+      #tab-pagos.is-detalle .pagos-lista {
         display: none;
       }
 
-      /* Pagos: summary strip + local sub-tabs (Compromisos | Programados | Tarjetas). */
-      .pagos-resumen {
-        display: grid;
-        grid-template-columns: 1.6fr repeat(3, 1fr);
-        gap: 1px;
-        margin: 4px 0 16px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        overflow: hidden;
-        background: var(--line);
+      /* Pagos (option 2): upcoming payments on the left, wallet on the right,
+         commitments below. Both top cards share top and bottom edges; cards
+         grow and far items collapse behind "Ver más". The wallet is not sticky:
+         it is taller than the 740px window, so pinning it would hide its actions. */
+      .pagos-nuevo > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
-      .pagos-kpi {
+      .pagos-resto {
+        align-items: stretch;
+        margin-bottom: 18px;
+      }
+      .pagos-resto > .pagos-side {
+        flex: 0 1 380px;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        padding: 12px 16px;
-        background: var(--surface);
-        min-width: 0;
       }
-      .pagos-kpi .k {
-        font-size: 0.74rem;
-        font-weight: 600;
-        color: var(--ink-3);
-        white-space: nowrap;
-      }
-      .pagos-kpi .v {
-        font-size: 1.05rem;
-        font-weight: 750;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .pagos-kpi.is-main .v {
-        font-size: 1.35rem;
-      }
-      @media (max-width: 760px) {
-        .pagos-resumen {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-      .pagos-subnav-wrap {
-        display: flex;
-        margin: 0 0 16px;
-      }
-      .pagos-tab-count:not(:empty) {
-        margin-left: 6px;
-        padding: 1px 7px;
-        border-radius: 999px;
-        background: var(--surface-2);
-        font-size: 0.72rem;
-        font-weight: 700;
+      .px-sub {
+        margin: 4px 0 0;
+        font-size: 0.78rem;
         color: var(--ink-2);
       }
-      .subnav-btn[aria-selected='true'] .pagos-tab-count:not(:empty) {
-        background: var(--ink);
-        color: var(--surface);
+      .pagos-side #tarjetas-lista {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
       }
-      .pagos-panel[hidden] {
+      .pagos-side .wl {
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+      }
+      .pagos-side .wl-left,
+      .pagos-side .wl-stack {
+        width: 100%;
+      }
+      .pagos-side .wl-cupo-row {
+        flex-direction: column;
+        gap: 2px;
+      }
+      .pagos-side .wl-actions {
+        flex-wrap: nowrap;
+      }
+      .pagos-side .wl-actions > :first-child {
+        flex: 1 1 auto;
+      }
+      /* Same action as the primary "Pagar $X" button, so it is redundant here. */
+      .pagos-side .wl-actions .btn-cancel[data-action='abrir-tarjeta'] {
         display: none;
       }
-      /* The header already offers "+ Gasto programado" while this panel is open. */
-      #pagos-panel-programados #btn-abrir-gp {
-        display: none;
-      }
-      #pagos-panel-programados #gp-lista {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      .px-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
         gap: 12px;
       }
-      #pagos-panel-tarjetas .pagos-tarjetas {
-        margin-bottom: 0;
+      .px-head h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 750;
+      }
+      /* Pagos header (option C): one clear sentence + urgent chip + fixed costs. */
+      .pagos-cabecera {
+        align-items: flex-start;
+      }
+      .top-title .pg-frase {
+        margin: 12px 0 0;
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--ink-2);
+      }
+      .top-title .pg-frase strong {
+        color: var(--ink);
+        font-weight: 800;
+      }
+      .pg-sub {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .pg-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--expense) 13%, transparent);
+        color: var(--expense);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .pg-chip:disabled {
+        cursor: default;
+      }
+      .pg-chip.is-ok {
+        background: color-mix(in srgb, var(--income) 13%, transparent);
+        color: var(--income);
+      }
+      .pg-chip:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .pg-chip-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .pg-fijos {
+        font-size: 0.8rem;
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      /* Leave room for the floating top bar when jumping to a group. */
+      .px-grp {
+        scroll-margin-top: 110px;
+      }
+      .px-grp {
+        padding: 16px 0 4px;
+        font-size: 0.7rem;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+      }
+      .px-grp.is-urgente {
+        color: var(--expense);
+      }
+      .px-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 54px;
+        border-top: 1px solid var(--line);
+      }
+      .px-grp + .px-row {
+        border-top: 0;
+      }
+      .px-row.is-urgente {
+        margin: 0 -10px;
+        padding: 0 10px;
+        border-radius: 12px;
+        border-top: 0;
+        background: color-mix(in srgb, var(--expense) 8%, transparent);
+      }
+      .px-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex: none;
+        background: var(--ink-3);
+      }
+      .px-dot.t-programado {
+        background: var(--blue);
+      }
+      .px-dot.t-tarjeta {
+        background: #f59e0b;
+      }
+      .px-row.is-urgente .px-dot {
+        background: var(--expense);
+      }
+      .px-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .px-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .px-meta {
+        margin-top: 2px;
+        font-size: 0.76rem;
+        color: var(--ink-2);
+      }
+      .px-amt {
+        min-width: 110px;
+        text-align: right;
+        font-size: 0.9rem;
+        font-weight: 750;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      /* Fixed slots so amounts, actions and menus line up as columns even
+         when a row has no action (e.g. a commitment not yet due). */
+      .px-act {
+        flex: none;
+        width: 96px;
+        display: flex;
+      }
+      .px-act > button {
+        flex: 1;
+        justify-content: center;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .px-menu {
+        flex: none;
+        width: 32px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .px-row .btn-submit,
+      .px-row .btn-sm-action,
+      .cl-row .btn-sm-action {
+        white-space: nowrap;
+      }
+      .px-more {
+        margin-top: 8px;
+        padding: 8px 0;
+        border: 0;
+        background: none;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .px-more:hover {
+        color: var(--ink);
+      }
+      .px-vacio {
+        margin: 14px 0 4px;
+        padding: 16px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+        font-size: 0.85rem;
+      }
+      .cl-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+        margin-top: 10px;
+      }
+      @media (max-width: 760px) {
+        .cl-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .cl-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 54px;
+        border-top: 1px solid var(--line);
+      }
+      .cl-row.is-pausado {
+        opacity: 0.6;
       }
       .comp-filtros {
         display: flex;
@@ -3736,58 +3779,40 @@
       .plan-corte-controls input {
         width: 90px;
       }
-      /* Deseos (feature deseos): lista ordenada a mano dentro de Metas. */
-      .deseos {
-        margin: 22px 0 14px;
-      }
-      .deseos-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 16px;
-        margin-bottom: 10px;
-      }
-      .deseos-head > button {
-        flex-shrink: 0;
-        white-space: nowrap;
-      }
-      .deseos-titulo {
-        font-size: 18px;
-        font-weight: 800;
-        margin: 0 0 4px;
-      }
+      /* Deseos (option A): ranked list in the right column. Each wish shows
+         its 30-day cooling-off progress; it never touches the money. */
       .deseos-ahorro {
-        margin: 0 0 10px;
-        font-size: 13px;
+        margin: 10px 0 0;
+        font-size: 0.8rem;
         font-weight: 600;
         color: var(--income);
       }
       .deseos-lista {
         list-style: none;
-        margin: 0;
+        margin: 6px 0 0;
         padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
       }
       .deseo {
-        display: grid;
-        grid-template-columns: 28px minmax(0, 1fr) auto;
-        gap: 6px 14px;
-        align-items: start;
-        padding: 14px 16px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface);
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+      }
+      .deseo:first-child {
+        border-top: 0;
+      }
+      .deseo-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
       }
       .deseo-pos {
         width: 26px;
         height: 26px;
-        border-radius: 999px;
+        flex: none;
         display: grid;
         place-items: center;
+        border-radius: 999px;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 800;
         background: var(--surface-2);
         color: var(--ink-2);
       }
@@ -3795,83 +3820,86 @@
         background: var(--ink);
         color: var(--surface);
       }
-      .deseo-main {
-        min-width: 0;
-      }
-      .deseo-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 12px;
-      }
       .deseo-nombre {
-        font-size: 15px;
-        font-weight: 700;
+        flex: 1;
+        min-width: 0;
+        font-size: 0.95rem;
+        font-weight: 750;
         overflow-wrap: anywhere;
       }
       .deseo-precio {
         white-space: nowrap;
-        font-weight: 700;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
       }
-      .deseo-detalle {
-        margin-top: 3px;
-        font-size: 12.5px;
+      .deseo-body {
+        margin: 10px 0 0 38px;
+      }
+      .deseo-nota {
+        margin: 0 0 10px;
+        font-size: 0.78rem;
         color: var(--ink-2);
         overflow-wrap: anywhere;
       }
-      .deseo-dias.is-listo {
+      .deseo-enfr {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+        color: var(--ink-2);
+      }
+      .deseo-barra {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      .deseo-barra > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--blue);
+      }
+      .deseo.is-listo .deseo-enfr {
         color: var(--income);
         font-weight: 600;
       }
+      .deseo.is-listo .deseo-barra > span {
+        background: var(--income);
+      }
       .deseo-estimacion {
         margin-top: 8px;
-        padding: 8px 10px;
-        border-radius: 10px;
-        background: var(--surface-2);
-        font-size: 12.5px;
-        font-weight: 600;
+        font-size: 0.78rem;
+        color: var(--ink-2);
+      }
+      .deseo-acciones {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .deseo-acciones > .row-menu:first-child {
+        flex: 1;
+      }
+      .deseo-acciones > .row-menu:first-child > summary {
+        width: 100%;
+        box-sizing: border-box;
       }
       .deseo-orden {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .deseo-orden button {
-        width: 30px;
-        height: 26px;
-        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        flex: none;
+        border-radius: 999px;
         border: 1px solid var(--line);
         background: var(--surface);
         color: var(--ink);
         cursor: pointer;
         font-size: 13px;
-        line-height: 1;
       }
-      .deseo-orden button:disabled {
+      .deseo-orden:disabled {
         opacity: 0.35;
         cursor: default;
-      }
-      .deseo-acciones {
-        grid-column: 2 / -1;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 6px;
-      }
-      .deseo-acciones .deseo-sec {
-        margin-left: auto;
-        display: flex;
-        gap: 8px;
-      }
-      .deseo-estimacion.is-aviso {
-        padding: 0;
-        background: none;
-        font-weight: 500;
-        color: var(--ink-2);
-      }
-      .deseo-estimacion.is-aviso::before {
-        content: '⚠ ';
-        color: var(--expense);
       }
 
       /* Row menu: one visible primary action, the rest behind a native <details>. */
@@ -3946,35 +3974,101 @@
         border-top: 1px solid var(--line);
         margin: 4px 2px;
       }
-      .meta-head {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        align-items: flex-start;
-      }
-      .meta-head-side {
+      /* Metas (option A): one row per goal with a progress ring, its
+         per-fortnight amount and one visible action. */
+      .mt-row {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 16px;
+        padding: 18px 0;
+        border-top: 1px solid var(--line);
       }
-      .meta-progreso {
-        display: flex;
-        align-items: center;
-        gap: 14px;
+      .mt-row:first-child {
+        border-top: 0;
       }
-      .meta-barra {
+      .mt-ring {
+        --pct: 0%;
+        --ring: var(--ink);
+        width: 60px;
+        height: 60px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: conic-gradient(var(--ring) var(--pct), var(--surface-2) 0);
+      }
+      .mt-ring > span {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--surface);
+        font-size: 0.8rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .mt-ring.is-ok {
+        --ring: var(--income);
+      }
+      .mt-ring.is-late {
+        --ring: #f59e0b;
+      }
+      .mt-main {
         flex: 1;
-        height: 6px;
-        background: var(--surface-2);
-        border-radius: 999px;
-        overflow: hidden;
+        min-width: 0;
       }
-      .meta-pct {
-        font-size: 12px;
+      .mt-name {
+        font-size: 1rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+      }
+      .mt-meta {
+        margin-top: 3px;
+        font-size: 0.8rem;
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .mt-hint {
+        margin-top: 6px;
+        font-size: 0.82rem;
+        color: var(--ink-2);
+      }
+      .mt-hint strong {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .mt-hint.is-ok {
+        color: var(--income);
+      }
+      .mt-hint.is-late {
+        color: #f59e0b;
+      }
+      .mt-apartar {
+        width: 96px;
+        flex: none;
+        justify-content: center;
+      }
+      .mt-estado {
+        font-size: 0.75rem;
         font-weight: 700;
         color: var(--ink-2);
-        min-width: 34px;
-        text-align: right;
+        white-space: nowrap;
+      }
+      .mt-chip.is-warn {
+        background: color-mix(in srgb, #f59e0b 14%, transparent);
+        color: #f59e0b;
+      }
+      .metas-cerradas {
+        margin-top: 8px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .metas-cerradas > summary {
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 650;
+        color: var(--ink-2);
       }
       .plan-empty-line {
         color: var(--ink-2);
@@ -3992,86 +4086,6 @@
         gap: 14px;
       }
 
-      .comp-card-v2 {
-        background: #ffffff;
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        padding: 18px 20px;
-        box-shadow: 0 1px 3px rgba(17, 24, 39, 0.03);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-        transition:
-          transform 140ms ease,
-          border-color 140ms ease;
-      }
-
-      .comp-card-v2:hover {
-        border-color: var(--line-strong);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
-      }
-
-      .comp-card-v2.pausado {
-        opacity: 0.6;
-        background: #f8fafc;
-      }
-
-      :root[data-theme='dark'] .comp-card-v2 {
-        background: #0e0e0e;
-        border-color: rgba(255, 255, 255, 0.08);
-      }
-
-      :root[data-theme='dark'] .comp-card-v2.pausado {
-        background: #131822;
-      }
-
-      .comp-card-v2-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-      }
-      .comp-card-v2-top > div:first-child {
-        min-width: 0;
-        flex: 1;
-      }
-
-      .comp-card-v2-title {
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--ink);
-        letter-spacing: -0.01em;
-        overflow-wrap: anywhere;
-      }
-
-      .comp-card-v2-amount {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--ink);
-        letter-spacing: -0.02em;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      .comp-card-v2-meta {
-        font-size: 0.8rem;
-        color: var(--ink-3);
-        margin-top: 4px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .comp-card-v2-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding-top: 12px;
-        border-top: 1px solid var(--line);
-      }
 
       /* SPOTLIGHT COMMAND MODAL (CTRL+K) — OBSIDIAN RAYCAST PURE BLACK */
       :root[data-theme='dark'] .spotlight-overlay {
@@ -8163,36 +8177,48 @@
         <!-- VISTA 6: METAS DE AHORRO (feature 005) -->
         <section class="tab-content" id="tab-metas" role="tabpanel">
           <div class="wrap">
-            <div class="top-title">
+            <div class="top-title pagos-cabecera">
               <div>
-                <h1>Metas de ahorro</h1>
-                <p>Aparta dinero para tus objetivos. Los apartados no se cuentan como gastos.</p>
+                <h1>Metas</h1>
+                <p class="pg-frase" id="metas-frase">Aparta dinero para tus objetivos.</p>
+                <div class="pg-sub">
+                  <span class="pg-chip mt-chip" id="metas-chip-quincena" hidden><span class="pg-chip-dot" aria-hidden="true"></span><span></span></span>
+                  <span class="pg-fijos">Los apartados no cuentan como gasto</span>
+                </div>
               </div>
-              <button class="btn-submit" id="btn-nueva-meta" type="button">+ Nueva meta</button>
+              <details class="row-menu pagos-nuevo">
+                <summary class="btn-submit">+ Nuevo ▾</summary>
+                <div class="row-menu-pop">
+                  <button id="btn-nueva-meta" type="button">Meta de ahorro</button>
+                  <button id="btn-nuevo-deseo" type="button">Deseo</button>
+                </div>
+              </details>
             </div>
 
-            <div id="metas-activas" class="comp-group"></div>
-
-            <!-- DESEOS (feature deseos): ideas de compra antes de decidir; no tocan la plata -->
-            <section class="deseos" id="deseos" aria-labelledby="deseos-titulo">
-              <div class="deseos-head">
-                <div>
-                  <h2 class="deseos-titulo" id="deseos-titulo">Deseos</h2>
-                  <p class="panel-note">
-                    Lo que quieres comprar a futuro. No descuenta de tu libre: deja que pasen unos días y
-                    decide si es meta, compra programada o nada.
-                  </p>
+            <div class="pagos-resto">
+              <section class="card pagos-main" aria-labelledby="metas-titulo">
+                <div class="px-head">
+                  <h2 id="metas-titulo">Ahorrando</h2>
+                  <span class="px-sub" id="metas-cuenta"></span>
                 </div>
-                <button class="btn-sm-action" id="btn-nuevo-deseo" type="button">+ Deseo</button>
-              </div>
-              <p class="deseos-ahorro" id="deseos-ahorro" hidden></p>
-              <ol class="deseos-lista" id="deseos-lista"></ol>
-            </section>
+                <div id="metas-activas"></div>
+                <details class="metas-cerradas" id="metas-cerradas-wrap" style="display: none">
+                  <summary>Metas cerradas</summary>
+                  <div id="metas-cerradas"></div>
+                </details>
+              </section>
 
-            <details class="comp-group" id="metas-cerradas-wrap" style="display: none">
-              <summary class="comp-group-title" style="cursor: pointer">Metas cerradas</summary>
-              <div id="metas-cerradas" style="margin-top: 12px"></div>
-            </details>
+              <!-- DESEOS (feature deseos): ideas de compra antes de decidir; no tocan la plata -->
+              <aside class="card pagos-side" id="deseos" aria-labelledby="deseos-titulo">
+                <div class="px-head">
+                  <h2 id="deseos-titulo">Deseos</h2>
+                  <span class="px-sub">Espera 30 días</span>
+                </div>
+                <p class="px-sub">No descuentan de tu libre. Ordénalos por lo que más quieres y decide si es meta, compra programada o nada.</p>
+                <p class="deseos-ahorro" id="deseos-ahorro" hidden></p>
+                <ol class="deseos-lista" id="deseos-lista"></ol>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -8202,145 +8228,54 @@
             <div class="top-title pagos-cabecera">
               <div>
                 <h1>Pagos</h1>
-                <p>Tarjetas, compromisos y compras programadas. Los compromisos del día se pagan desde Inicio.</p>
+                <p class="pg-frase" id="pagos-frase">Tarjetas, compromisos y compras programadas.</p>
+                <div class="pg-sub">
+                  <button class="pg-chip is-ok" id="pagos-chip-urg" type="button" disabled><span class="pg-chip-dot" aria-hidden="true"></span><span>Al día</span></button>
+                  <span class="pg-fijos" id="pagos-fijos" hidden></span>
+                </div>
               </div>
-              <div class="pagos-acciones">
-                <button class="btn-submit" id="btn-nuevo-compromiso" type="button" data-pagos-accion="compromisos">+ Compromiso</button>
-                <button class="btn-submit" id="btn-pagos-nuevo-gp" type="button" data-pagos-accion="programados" hidden>+ Gasto programado</button>
-                <button class="btn-submit" id="btn-nueva-tarjeta" type="button" data-pagos-accion="tarjetas" hidden>+ Tarjeta</button>
-              </div>
+              <details class="row-menu pagos-nuevo">
+                <summary class="btn-submit">+ Nuevo ▾</summary>
+                <div class="row-menu-pop">
+                  <button id="btn-nuevo-compromiso" type="button">Compromiso</button>
+                  <button id="btn-pagos-nuevo-gp" type="button">Gasto programado</button>
+                  <button id="btn-nueva-tarjeta" type="button">Tarjeta de crédito</button>
+                </div>
+              </details>
             </div>
 
-            <!-- Resumen: lo que más importa de las tres listas, siempre visible. -->
-            <div class="pagos-resumen" role="list" aria-label="Resumen de pagos">
-              <div class="pagos-kpi is-main" role="listitem">
-                <span class="k">Compromisos al mes</span>
-                <span class="v num" id="comp-kpi-total-monto">$ 0</span>
-              </div>
-              <div class="pagos-kpi" role="listitem">
-                <span class="k">Urgentes</span>
-                <span class="v num" id="comp-kpi-alertas">0</span>
-              </div>
-              <div class="pagos-kpi" role="listitem">
-                <span class="k">Activos · pausados</span>
-                <span class="v num"><span id="comp-kpi-activos">0</span> · <span id="comp-kpi-pausados" style="color: var(--ink-3)">0</span></span>
-              </div>
-              <div class="pagos-kpi" role="listitem">
-                <span class="k">Programados</span>
-                <span class="v num" id="pagos-kpi-gp">$ 0</span>
-              </div>
-            </div>
-
-            <div class="pagos-subnav-wrap">
-              <div class="subnav" id="pagos-subnav" role="tablist" aria-label="Secciones de pagos">
-                <button class="subnav-btn" type="button" role="tab" data-pagos-panel="compromisos" aria-controls="pagos-panel-compromisos" aria-selected="true">Compromisos</button>
-                <button class="subnav-btn" type="button" role="tab" data-pagos-panel="programados" aria-controls="pagos-panel-programados" aria-selected="false" tabindex="-1">Programados<span class="pagos-tab-count" id="pagos-count-gp"></span></button>
-                <button class="subnav-btn" type="button" role="tab" data-pagos-panel="tarjetas" aria-controls="pagos-panel-tarjetas" aria-selected="false" tabindex="-1">Tarjetas<span class="pagos-tab-count" id="pagos-count-tarjetas"></span></button>
-              </div>
-            </div>
-
-            <!-- Panel: Compromisos -->
-            <div class="pagos-panel pagos-resto" id="pagos-panel-compromisos" role="tabpanel">
-              <div class="pagos-main">
-                <section class="card pagos-lista">
-                  <div class="head" style="flex-wrap: wrap; gap: 10px">
-                    <div>
-                      <h2>Compromisos</h2>
-                      <span class="sub">Montos, recurrencia, pausas o ediciones</span>
-                    </div>
-                    <div class="comp-filtros" id="comp-filtros" role="group" aria-label="Filtrar compromisos">
-                      <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-                      <button type="button" data-filtro="recurrentes" aria-pressed="false">Recurrentes</button>
-                      <button type="button" data-filtro="cuotas" aria-pressed="false">Cuotas</button>
-                      <button type="button" data-filtro="pausados" aria-pressed="false">Pausados<span id="comp-filtro-pausados"></span></button>
-                    </div>
-                  </div>
-                  <div class="comp-cards-grid" id="comp-lista" style="margin-top: 14px">
-                    <!-- JS: tarjetas de gestión refinadas -->
-                  </div>
-                </section>
-              </div>
-              <aside class="pagos-side">
-                <section class="card">
-                  <div class="head">
-                    <div>
-                      <h2>Vencimientos y Alertas</h2>
-                      <span class="sub">Vencen hoy, atrasados o en los próximos 7 días</span>
-                    </div>
-                    <span
-                      class="dash-anchor-badge"
-                      id="comp-badge-urgente"
-                      style="
-                        display: none;
-                        color: #dc2626;
-                        background: rgba(220, 38, 38, 0.08);
-                        border: 1px solid rgba(220, 38, 38, 0.2);
-                      "
-                      >0 urgentes</span
-                    >
-                  </div>
-                  <div id="comp-vencimientos-panel" style="margin-top: 6px">
-                    <div id="comp-venc-atrasados" class="comp-group"></div>
-                    <div id="comp-venc-hoy" class="comp-group"></div>
-                    <div id="comp-venc-proximos" class="comp-group"></div>
-                    <div
-                      id="comp-venc-al-dia"
-                      style="
-                        padding: 14px 0;
-                        color: var(--ink-3);
-                        font-size: 0.88rem;
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                      "
-                    >
-                      <span
-                        style="
-                          display: inline-block;
-                          width: 8px;
-                          height: 8px;
-                          border-radius: 50%;
-                          background: #10b981;
-                        "
-                      ></span>
-                      Todos tus compromisos están al día. Sin pagos vencidos.
-                    </div>
-                  </div>
-                </section>
+            <div class="pagos-resto">
+              <section class="card pagos-main" aria-labelledby="pagos-prox-title">
+                <div class="px-head">
+                  <h2 id="pagos-prox-title">Próximos pagos</h2>
+                </div>
+                <div id="pagos-proximos"></div>
+              </section>
+              <aside class="card pagos-side" aria-labelledby="pagos-tar-title">
+                <div class="px-head">
+                  <h2 id="pagos-tar-title">Tarjetas</h2>
+                </div>
+                <p class="px-sub">Comprar con tarjeta no gasta tu quincena: lo que gasta es pagar el resumen.</p>
+                <div id="tarjetas-lista" class="comp-group"></div>
               </aside>
             </div>
 
-            <!-- Panel: Gastos programados (feature 008) -->
-            <div class="pagos-panel" id="pagos-panel-programados" role="tabpanel" hidden>
-              <section class="card" id="card-gastos-programados">
-                <div class="gp-head">
-                  <h2>
-                    Gastos programados<span
-                      class="compromiso-badge"
-                      id="gp-badge"
-                      style="display: none"
-                    ></span>
-                  </h2>
-                  <button class="btn-sm-action" id="btn-abrir-gp" type="button" style="flex-shrink: 0">
-                    + Nuevo
-                  </button>
+            <section class="card pagos-lista" aria-labelledby="pagos-comp-title">
+              <div class="head" style="flex-wrap: wrap; gap: 10px">
+                <div>
+                  <h2 id="pagos-comp-title">Compromisos</h2>
+                  <span class="sub" id="comp-sub">Se pagan desde Inicio o desde Próximos pagos</span>
                 </div>
-                <p class="gp-sub">Solo aviso · no descuenta del libre</p>
-                <div id="gp-lista"></div>
-                <div class="gp-footer" id="gp-total" style="display: none"></div>
-              </section>
-            </div>
-
-            <!-- Panel: Tarjetas de crédito -->
-            <div class="pagos-panel" id="pagos-panel-tarjetas" role="tabpanel" hidden>
-              <section class="pagos-tarjetas" aria-label="Tarjetas de crédito">
-                <div class="pagos-titulo">
-                  <h2>Tarjetas de crédito</h2>
-                  <p>Comprar con tarjeta no gasta tu quincena: lo que gasta es pagar el resumen.</p>
+                <div class="comp-filtros" id="comp-filtros" role="group" aria-label="Filtrar compromisos">
+                  <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+                  <button type="button" data-filtro="recurrentes" aria-pressed="false">Recurrentes</button>
+                  <button type="button" data-filtro="cuotas" aria-pressed="false">Cuotas</button>
+                  <button type="button" data-filtro="pausados" aria-pressed="false">Pausados<span id="comp-filtro-pausados"></span></button>
                 </div>
-                <div id="tarjetas-lista" class="comp-group"></div>
-              </section>
-            </div>
+              </div>
+              <div class="cl-grid" id="comp-lista"></div>
+              <button class="px-more" type="button" id="comp-ver-todos" hidden></button>
+            </section>
             <div id="tarjeta-detalle" style="display: none"></div>
           </div>
         </section>
@@ -11341,8 +11276,6 @@
       }
 
       function switchTab(tabId) {
-        // Old views merged into Pagos open their own panel.
-        if (tabId === 'tarjetas' || tabId === 'compromisos') switchPagosPanel(tabId);
         tabId = NAV_ALIAS[tabId] || tabId;
         const grupo = NAV_GRUPOS[tabId] ? tabId : navGrupoDe(tabId);
         if (!grupo) return;
@@ -11399,34 +11332,6 @@
         '.subnav-btn',
         (tab) => switchTab(tab.dataset.vista),
       );
-
-      // Pagos: local sub-tabs. The header shows only the "+ ..." action of the
-      // open panel. The open panel is kept when leaving and coming back to Pagos.
-      function switchPagosPanel(panel) {
-        document.querySelectorAll('#pagos-subnav [data-pagos-panel]').forEach((b) => {
-          const activo = b.dataset.pagosPanel === panel;
-          b.setAttribute('aria-selected', String(activo));
-          b.tabIndex = activo ? 0 : -1;
-        });
-        document.querySelectorAll('#tab-pagos .pagos-panel').forEach((p) => {
-          p.hidden = p.id !== `pagos-panel-${panel}`;
-        });
-        document.querySelectorAll('#tab-pagos [data-pagos-accion]').forEach((b) => {
-          b.hidden = b.dataset.pagosAccion !== panel;
-        });
-      }
-      document.querySelectorAll('#pagos-subnav [data-pagos-panel]').forEach((b) => {
-        b.addEventListener('click', () => switchPagosPanel(b.dataset.pagosPanel));
-      });
-      wireTablistArrows(
-        $('pagos-subnav'),
-        '[data-pagos-panel]',
-        (tab) => switchPagosPanel(tab.dataset.pagosPanel),
-      );
-      function setPagosCount(id, n) {
-        const el = $(id);
-        if (el) el.textContent = n > 0 ? String(n) : '';
-      }
 
       // Ajustes (⚙): el día de corte vive acá; se lee al abrir para mostrar el actual.
       function switchAjustesTab(tab) {
@@ -12732,63 +12637,226 @@
         badge.textContent = pendientes;
         badge.style.display = pendientes > 0 ? 'inline-block' : 'none';
 
-        // Badges y estado en la tarjeta superior derecha
-        if ($('comp-kpi-alertas')) {
-          $('comp-kpi-alertas').textContent = pendientes;
-        }
-        if ($('comp-badge-urgente')) {
-          $('comp-badge-urgente').textContent =
-            `${pendientes} urgente${pendientes === 1 ? '' : 's'}`;
-          $('comp-badge-urgente').style.display = pendientes > 0 ? 'inline-block' : 'none';
-        }
-        const totalVenc =
-          (v.atrasados?.length || 0) + (v.hoy?.length || 0) + (v.proximos?.length || 0);
-        if ($('comp-venc-al-dia')) {
-          $('comp-venc-al-dia').style.display = totalVenc === 0 ? 'flex' : 'none';
-        }
-
-        renderGrupoVencimientos('comp-venc-hoy', 'Vencen hoy', v.hoy || [], 'hoy');
-        renderGrupoVencimientos('comp-venc-atrasados', 'Atrasados', v.atrasados || [], 'atrasado');
-        renderGrupoVencimientos(
-          'comp-venc-proximos',
-          'Próximos (7 días)',
-          v.proximos || [],
-          'proximo',
-        );
+        pagosDatos.vencimientos = [
+          ...(v.atrasados || []),
+          ...(v.hoy || []),
+          ...(v.proximos || []),
+        ];
+        renderProximosPagos();
       }
 
-      function renderGrupoVencimientos(id, titulo, items, clase) {
-        const cont = $(id);
+      // =======================================================================
+      // PAGOS · PRÓXIMOS PAGOS
+      // One timeline joining commitments due, scheduled expenses and unpaid
+      // card statements. Urgent and near groups are always complete; far
+      // groups show PX_LIMITE rows and the rest behind "Ver N más".
+      // =======================================================================
+      const pagosDatos = { vencimientos: [], programados: [], programadosTotal: 0 };
+      const pxExpandidos = new Set();
+      const PX_LIMITE = 3;
+      const PX_GRUPOS = [
+        { key: 'atrasado', titulo: 'Atrasados', urgente: true, max: (d) => d < 0 },
+        { key: 'hoy', titulo: 'Hoy', urgente: true, max: (d) => d === 0 },
+        { key: 'semana', titulo: 'Próximos 7 días', max: (d) => d <= 7 },
+        { key: 'mes', titulo: 'Próximos 30 días', limitar: true, max: (d) => d <= 30 },
+        { key: 'despues', titulo: 'Más adelante', limitar: true, max: () => true },
+      ];
+
+      function pxItems() {
+        const items = [];
+        const vistos = new Set();
+        pagosDatos.vencimientos.forEach((v) => {
+          const c = v.compromiso;
+          vistos.add(`${c.id}|${v.fecha}`);
+          items.push({
+            tipo: 'compromiso',
+            id: c.id,
+            nombre: c.concepto,
+            monto: Number(c.monto_centavos) || 0,
+            fecha: v.fecha,
+            periodo: v.periodo_key,
+            pagable: true,
+          });
+        });
+        // Next occurrence of every active commitment not already listed as due.
+        (compromisosCache || []).forEach((item) => {
+          const c = item.compromiso;
+          if (c.estado === 'pausado' || !item.proximo) return;
+          if (vistos.has(`${c.id}|${item.proximo.fecha}`)) return;
+          items.push({
+            tipo: 'compromiso',
+            id: c.id,
+            nombre: c.concepto,
+            monto: Number(c.monto_centavos) || 0,
+            fecha: item.proximo.fecha,
+            pagable: false,
+          });
+        });
+        pagosDatos.programados.forEach((g) => {
+          items.push({
+            tipo: 'programado',
+            id: g.id,
+            nombre: g.concepto,
+            monto: Number(g.montoCentavos) || 0,
+            fecha: g.fecha,
+          });
+        });
+        (tarjetasCache || []).forEach((t) => {
+          const impago = Number(t.resumenCerradoImpagoCentavos) || 0;
+          if (impago <= 0 || !t.proximoVencimiento) return;
+          items.push({
+            tipo: 'tarjeta',
+            id: t.id,
+            nombre: `Resumen ${t.nombre}`,
+            monto: impago,
+            fecha: t.proximoVencimiento,
+          });
+        });
+        items.forEach((it) => {
+          it.dias = wlDiasHasta(it.fecha);
+        });
+        return items.sort((a, b) => a.dias - b.dias || b.monto - a.monto);
+      }
+
+      const PX_TIPO = { compromiso: 'Compromiso', programado: 'Programado', tarjeta: 'Tarjeta' };
+
+      function pxFila(it, urgente) {
+        const nombre = escapeHtml(it.nombre);
+        const cuando =
+          it.dias < 0
+            ? `hace ${plural(-it.dias, 'día', 'días')}`
+            : it.dias === 0
+              ? 'hoy'
+              : fechaCorta(it.fecha);
+        const btnClase = urgente ? 'btn-submit' : 'btn-sm-action';
+        let principal = '';
+        let menu = '';
+        if (it.tipo === 'programado') {
+          principal = `<button class="${btnClase}" type="button" data-px="generar" data-id="${escapeHtml(it.id)}">Generar</button>`;
+          menu = `
+            <button type="button" data-px="editar-gp" data-id="${escapeHtml(it.id)}">Editar</button>
+            <hr />
+            <button type="button" class="is-danger" data-px="descartar-gp" data-id="${escapeHtml(it.id)}">Descartar</button>`;
+        } else if (it.tipo === 'compromiso') {
+          if (it.pagable) {
+            principal = `<button class="${btnClase}" type="button" data-px="pagar-comp" data-id="${escapeHtml(it.id)}" data-periodo="${escapeHtml(it.periodo)}" data-monto="${it.monto}">Pagar</button>`;
+          }
+          menu = `<button type="button" data-px="editar-comp" data-id="${escapeHtml(it.id)}">Editar compromiso</button>`;
+        } else {
+          principal = `<button class="${btnClase}" type="button" data-px="pagar-tarjeta" data-id="${escapeHtml(it.id)}">Pagar</button>`;
+        }
+        const menuHtml = menu
+          ? `<details class="row-menu">
+              <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombre}»">⋯</summary>
+              <div class="row-menu-pop">${menu}</div>
+            </details>`
+          : '';
+        return `
+          <div class="px-row${urgente ? ' is-urgente' : ''}">
+            <span class="px-dot t-${it.tipo}" aria-hidden="true"></span>
+            <div class="px-main">
+              <div class="px-name" title="${nombre}">${nombre}</div>
+              <div class="px-meta">${PX_TIPO[it.tipo]} · ${cuando}</div>
+            </div>
+            <span class="px-amt">−${formatMoney(it.monto)}</span>
+            <span class="px-act">${principal}</span>
+            <span class="px-menu">${menuHtml}</span>
+          </div>`;
+      }
+
+      function renderProximosPagos() {
+        const cont = $('pagos-proximos');
+        if (!cont) return;
+        const items = pxItems();
+        const porGrupo = PX_GRUPOS.map((g) => ({ ...g, items: [] }));
+        items.forEach((it) => porGrupo.find((g) => g.max(it.dias)).items.push(it));
+
+        pagosResumenLinea(items);
+
         if (!items.length) {
-          cont.innerHTML = '';
+          cont.innerHTML = `<p class="px-vacio">No tienes pagos pendientes. Cuando agregues compromisos, gastos programados o tarjetas, aparecen acá por fecha.</p>`;
           return;
         }
-        const filas = items
-          .map((item) => {
-            const c = item.compromiso;
-            const fecha = item.fecha;
-            const texto =
-              item.dias > 0
-                ? `Atrasado ${item.dias} día${item.dias === 1 ? '' : 's'}`
-                : item.dias === 0
-                  ? 'Vence hoy'
-                  : `Vence ${fmtFechaCorta(fecha)}`;
+        cont.innerHTML = porGrupo
+          .filter((g) => g.items.length)
+          .map((g) => {
+            const abierto = !g.limitar || pxExpandidos.has(g.key) || g.items.length <= PX_LIMITE + 1;
+            const visibles = abierto ? g.items : g.items.slice(0, PX_LIMITE);
+            const resto = g.items.length - visibles.length;
             return `
-            <div class="comp-item ${clase}">
-              <div class="comp-item-main">
-                <div class="comp-item-concepto">${escapeHtml(c.concepto)}</div>
-                <div class="comp-item-detalle">${texto} · ${etiquetaFrecuencia(c)}</div>
-              </div>
-              <div class="comp-item-monto">${formatMoney(item.compromiso.monto_centavos)}</div>
-              <button class="btn-submit" type="button"
-                onclick="abrirPagoCompromiso('${c.id}', '${item.periodo_key}', ${item.compromiso.monto_centavos})">
-                Registrar pago
-              </button>
-            </div>`;
+              <div class="px-grp${g.urgente ? ' is-urgente' : ''}">${g.titulo}</div>
+              ${visibles.map((it) => pxFila(it, !!g.urgente)).join('')}
+              ${resto > 0 ? `<button class="px-more" type="button" data-px="ver-mas" data-grupo="${g.key}">Ver ${resto} más ▾</button>` : ''}
+              ${g.limitar && pxExpandidos.has(g.key) && g.items.length > PX_LIMITE + 1 ? `<button class="px-more" type="button" data-px="ver-menos" data-grupo="${g.key}">Ver menos ▴</button>` : ''}`;
           })
           .join('');
-        cont.innerHTML = `<div class="comp-group-title">${titulo}</div>${filas}`;
       }
+
+      /**
+       * Header (option C): one sentence with the amount due in 30 days, an
+       * urgent chip (or "Al día" when nothing is overdue or due today) and the
+       * monthly fixed commitments in grey.
+       */
+      function pagosResumenLinea(items) {
+        const frase = $('pagos-frase');
+        if (!frase) return;
+        const total30 = items.filter((it) => it.dias <= 30).reduce((s, it) => s + it.monto, 0);
+        if (total30 > 0) {
+          frase.replaceChildren(
+            'Tienes ',
+            Object.assign(document.createElement('strong'), {
+              className: 'num',
+              textContent: formatMoney(total30),
+            }),
+            ' por pagar en los próximos 30 días.',
+          );
+        } else {
+          frase.textContent = 'No tienes pagos en los próximos 30 días.';
+        }
+
+        const urgentes = items.filter((it) => it.dias <= 0).length;
+        const chip = $('pagos-chip-urg');
+        chip.classList.toggle('is-ok', urgentes === 0);
+        chip.disabled = urgentes === 0;
+        chip.lastChild.textContent = urgentes
+          ? `${urgentes} ${urgentes === 1 ? 'urgente' : 'urgentes'} · ver`
+          : 'Al día';
+
+        const mensual = (compromisosCache || [])
+          .filter((i) => i.compromiso.estado !== 'pausado')
+          .reduce((s, i) => s + (Number(i.compromiso.monto_centavos) || 0), 0);
+        const fijos = $('pagos-fijos');
+        fijos.hidden = mensual <= 0;
+        fijos.textContent = `Fijos: ${formatMoney(mensual)} al mes`;
+      }
+
+      $('pagos-chip-urg').addEventListener('click', () => {
+        const grupo = document.querySelector('#pagos-proximos .px-grp.is-urgente');
+        if (grupo) grupo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      $('pagos-proximos').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-px]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const accion = btn.dataset.px;
+        if (accion === 'ver-mas' || accion === 'ver-menos') {
+          if (accion === 'ver-mas') pxExpandidos.add(btn.dataset.grupo);
+          else pxExpandidos.delete(btn.dataset.grupo);
+          renderProximosPagos();
+        } else if (accion === 'generar') abrirConfirmarGastoProgramado(id);
+        else if (accion === 'editar-gp') abrirEditarGastoProgramado(id);
+        else if (accion === 'descartar-gp') descartarGastoProgramado(id);
+        else if (accion === 'pagar-comp') abrirPagoCompromiso(id, btn.dataset.periodo, Number(btn.dataset.monto));
+        else if (accion === 'editar-comp') abrirEditarCompromiso(id);
+        else if (accion === 'pagar-tarjeta') {
+          try {
+            await cargarDetalleTarjeta(id);
+          } catch (err) {
+            toast('No se pudo abrir la tarjeta');
+          }
+        }
+      });
 
       let compFiltro = 'todos';
       function compCumpleFiltro(c) {
@@ -12808,7 +12876,7 @@
           renderListaCompromisos();
         });
       });
-      $('btn-pagos-nuevo-gp').addEventListener('click', () => $('btn-abrir-gp').click());
+      $('btn-pagos-nuevo-gp').addEventListener('click', () => abrirModalGastoProgramado());
 
       async function renderListaCompromisos() {
         let items;
@@ -12827,67 +12895,75 @@
         ).length;
         $('comp-filtro-pausados').textContent = pausadosCount ? ` · ${pausadosCount}` : '';
 
-        // Calcular estadísticas para la tarjeta de resumen (KPIs)
-        const listaArray = Array.isArray(items) ? items : [];
-        const activos = listaArray.filter((i) => i.compromiso.estado !== 'pausado');
-        const pausados = listaArray.filter((i) => i.compromiso.estado === 'pausado');
-        const totalMontoCentavos = activos.reduce(
-          (acc, curr) => acc + (curr.compromiso.monto_centavos || 0),
-          0,
-        );
+        const activos = items.filter((i) => i.compromiso.estado !== 'pausado');
+        const mensual = activos.reduce((s, i) => s + (Number(i.compromiso.monto_centavos) || 0), 0);
+        $('comp-sub').textContent = activos.length
+          ? `${formatMoney(mensual)} al mes · se pagan desde Inicio o desde Próximos pagos`
+          : 'Se pagan desde Inicio o desde Próximos pagos';
+        renderProximosPagos();
 
-        if ($('comp-kpi-total-monto'))
-          $('comp-kpi-total-monto').textContent = formatMoney(totalMontoCentavos);
-        if ($('comp-kpi-activos')) $('comp-kpi-activos').textContent = activos.length;
-        if ($('comp-kpi-pausados')) $('comp-kpi-pausados').textContent = pausados.length;
-
+        const verTodos = $('comp-ver-todos');
+        verTodos.hidden = true;
         if (!items.length) {
-          lista.innerHTML = `
-            <div style="grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--ink-2); background: var(--surface-2); border-radius: 16px;">
-              <p style="font-size: 1rem; font-weight: 600; margin-bottom: 6px;">No tienes compromisos registrados aún</p>
-              <p style="font-size: 0.85rem; color: var(--ink-3);">Crea tu primer pago fijo (alquiler, servicios, suscripciones) con «+ Nuevo compromiso» para recibir alertas automáticas.</p>
-            </div>`;
+          lista.innerHTML = `<p class="px-vacio" style="grid-column: 1 / -1">Todavía no tienes compromisos. Crea tu primer pago fijo (alquiler, servicios, suscripciones) con «+ Nuevo» para recibir avisos.</p>`;
           return;
         }
 
-        const visibles = items.filter((item) => compCumpleFiltro(item.compromiso));
-        if (!visibles.length) {
+        const filtrados = items.filter((item) => compCumpleFiltro(item.compromiso));
+        if (!filtrados.length) {
           lista.innerHTML = `<p class="plan-empty-line" style="grid-column: 1 / -1">No hay compromisos en este filtro.</p>`;
           return;
         }
-        const tarjetas = visibles
+        const limitar = !compVerTodos && filtrados.length > COMP_LIMITE + 1;
+        const visibles = limitar ? filtrados.slice(0, COMP_LIMITE) : filtrados;
+        if (filtrados.length > COMP_LIMITE + 1) {
+          verTodos.hidden = false;
+          verTodos.textContent = compVerTodos ? 'Ver menos ▴' : `Ver todos (${filtrados.length}) ▾`;
+        }
+        lista.innerHTML = visibles
           .map((item) => {
             const c = item.compromiso;
             const pausado = c.estado === 'pausado';
-            const prox = item.proximo
-              ? `Próximo vencimiento: ${fmtFechaCorta(item.proximo.fecha)}`
-              : pausado
-                ? 'Estado: En pausa'
-                : 'Sin vencimientos pendientes';
+            const nombre = escapeHtml(c.concepto);
+            const id = escapeHtml(c.id);
+            const meta = pausado
+              ? 'Pausado'
+              : [etiquetaFrecuencia(c), etiquetaDuracion(c)].filter(Boolean).join(' · ');
             return `
-            <div class="comp-card-v2 ${pausado ? 'pausado' : ''}">
-              <div class="comp-card-v2-top">
-                <div>
-                  <div class="comp-card-v2-title">${escapeHtml(c.concepto)}</div>
-                  <div class="comp-card-v2-meta">
-                    <span>${etiquetaFrecuencia(c)} · ${etiquetaDuracion(c)}</span>
-                    <span style="font-weight: 600; color: ${pausado ? 'var(--ink-3)' : 'var(--blue)'};">${prox}</span>
-                  </div>
+            <div class="cl-row${pausado ? ' is-pausado' : ''}">
+              <div class="px-main">
+                <div class="px-name" title="${nombre}">${nombre}</div>
+                <div class="px-meta">${escapeHtml(meta)}</div>
+              </div>
+              <span class="px-amt">${formatMoney(c.monto_centavos)}</span>
+              <details class="row-menu">
+                <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombre}»">⋯</summary>
+                <div class="row-menu-pop">
+                  <button type="button" data-cl="pausa" data-id="${id}" data-pausar="${pausado ? 'false' : 'true'}">${pausado ? 'Reactivar' : 'Pausar'}</button>
+                  <button type="button" data-cl="editar" data-id="${id}">Editar</button>
+                  <hr />
+                  <button type="button" class="is-danger" data-cl="eliminar" data-id="${id}">Eliminar</button>
                 </div>
-                <div class="comp-card-v2-amount">${formatMoney(c.monto_centavos)}</div>
-              </div>
-              <div class="comp-card-v2-actions">
-                <button class="btn-sm-action" type="button" onclick="togglePausaCompromiso('${c.id}', ${pausado ? 'false' : 'true'})">
-                  ${pausado ? 'Reactivar' : 'Pausar'}
-                </button>
-                <button class="btn-sm-action" type="button" onclick="abrirEditarCompromiso('${c.id}')">Editar</button>
-                <button class="btn-sm-action danger" type="button" onclick="eliminarCompromiso('${c.id}')">Eliminar</button>
-              </div>
+              </details>
             </div>`;
           })
           .join('');
-        lista.innerHTML = tarjetas;
       }
+
+      const COMP_LIMITE = 10;
+      let compVerTodos = false;
+      $('comp-ver-todos').addEventListener('click', () => {
+        compVerTodos = !compVerTodos;
+        renderListaCompromisos();
+      });
+      $('comp-lista').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cl]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.cl === 'pausa') togglePausaCompromiso(id, btn.dataset.pausar === 'true');
+        else if (btn.dataset.cl === 'editar') abrirEditarCompromiso(id);
+        else if (btn.dataset.cl === 'eliminar') eliminarCompromiso(id);
+      });
 
       function actualizarVisibilidadFrecuencia() {
         const esMensual = $('comp-frecuencia').value === 'mensual';
@@ -13268,99 +13344,12 @@
       // =======================================================================
       let gastosProgramadosCache = [];
 
-      // Estado visual del programado: pill + tinte de fila reutilizando el
-      // sistema de compromisos (mismos colores ya definidos en el CSS).
-      function infoEstadoGp(g) {
-        const estado = g.estadoVisual || 'pendiente';
-        if (estado === 'atrasado') {
-          return {
-            clase: ' atrasado',
-            texto: 'Atrasado',
-            color: '#e63946',
-            bg: 'rgba(230, 57, 70, 0.05)',
-          };
-        }
-        if (estado === 'hoy') {
-          return {
-            clase: ' hoy',
-            texto: 'Vence hoy',
-            color: '#e9a13b',
-            bg: 'rgba(233, 161, 59, 0.06)',
-          };
-        }
-        if (estado === 'proximo') {
-          const dias = Math.round((new Date(g.fecha) - new Date(todayStr())) / 86400000);
-          return {
-            clase: '',
-            texto: `En ${dias} día${dias === 1 ? '' : 's'}`,
-            color: 'var(--blue)',
-            bg: 'var(--surface-2)',
-          };
-        }
-        return {
-          clase: '',
-          texto: 'Programado',
-          color: 'var(--ink-2)',
-          bg: 'var(--surface-2)',
-        };
-      }
-
       function renderGastosProgramados(res) {
         const lista = res && Array.isArray(res.pendientes) ? res.pendientes : [];
         gastosProgramadosCache = lista;
-
-        const badge = $('gp-badge');
-        const cantidad = Number(res && res.badge) || 0;
-        badge.textContent = cantidad;
-        badge.style.display = cantidad > 0 ? 'inline-block' : 'none';
-
-        const total = Number(res && res.totalPendienteCentavos) || 0;
-        setPagosCount('pagos-count-gp', lista.length);
-        if ($('pagos-kpi-gp')) $('pagos-kpi-gp').textContent = formatMoney(total);
-        const totalEl = $('gp-total');
-        if (lista.length) {
-          totalEl.style.display = 'flex';
-          totalEl.innerHTML = `<span>Total informativo</span><strong>${formatMoney(total)}</strong>`;
-        } else {
-          totalEl.style.display = 'none';
-          totalEl.innerHTML = '';
-        }
-
-        const cont = $('gp-lista');
-        if (!lista.length) {
-          cont.innerHTML = `
-            <div style="padding: 18px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 12px; margin-top: 6px;">
-              <p style="font-size: 0.92rem; font-weight: 600; margin: 0 0 6px;">Sin gastos programados</p>
-              <p style="font-size: 0.8rem; color: var(--ink-3); margin: 0;">
-                Usá «+ Nuevo» para anotar una compra futura: te avisamos 3 días antes y el día que llega.
-              </p>
-            </div>`;
-          return;
-        }
-
-        cont.innerHTML = lista
-          .map((g) => {
-            const info = infoEstadoGp(g);
-            return `
-            <div class="gp-item${info.clase}">
-              <div class="gp-item-top">
-                <div class="gp-item-title">${escapeHtml(g.concepto)}</div>
-                <div class="gp-item-amount">− ${formatMoney(g.montoCentavos)}</div>
-              </div>
-              <div class="gp-item-meta">
-                <span>${fmtFechaCorta(g.fecha)}</span>
-                <span class="gp-pill" style="border: 1px solid ${info.color}; color: ${info.color}; background: ${info.bg};">${info.texto}</span>
-              </div>
-              <div class="gp-item-actions">
-                <button class="btn-sm-action primary" type="button" onclick="abrirConfirmarGastoProgramado('${escapeHtml(g.id)}')">Generar gasto</button>
-                <div class="gp-item-actions-sec">
-                  <button class="btn-sm-action" type="button" onclick="abrirEditarGastoProgramado('${escapeHtml(g.id)}')">Editar</button>
-                  <button class="btn-sm-action danger" type="button" onclick="descartarGastoProgramado('${escapeHtml(g.id)}')">Descartar</button>
-                </div>
-              </div>
-            </div>`;
-          })
-          .join('');
+        pagosDatos.programados = lista;
+        pagosDatos.programadosTotal = Number(res && res.totalPendienteCentavos) || 0;
+        renderProximosPagos();
       }
 
       async function cargarGastosProgramados() {
@@ -13422,7 +13411,6 @@
         $('form-confirmar-gasto').reset();
       }
 
-      $('btn-abrir-gp').addEventListener('click', () => abrirModalGastoProgramado());
       $('btn-cerrar-gp').addEventListener('click', cerrarModalGastoProgramado);
       $('btn-cancelar-gp').addEventListener('click', cerrarModalGastoProgramado);
       $('modal-gasto-programado').addEventListener('click', (e) => {
@@ -13770,13 +13758,6 @@
         return `${d} ${MESES_CORTOS[m - 1]} ${y}`;
       }
 
-      function ritmoTexto(aRitmo, fechaObjetivo) {
-        if (!fechaObjetivo) return '';
-        if (aRitmo === true) return 'Vas a ritmo';
-        if (aRitmo === false) return 'Atrasado respecto al ritmo';
-        return '';
-      }
-
       async function cargarMetas() {
         try {
           cacheMetas = (await invoke('list_metas')) || [];
@@ -13787,21 +13768,36 @@
         }
       }
 
-      function renderMetaCard(item) {
+      function renderMetaCard(item, indice = 0) {
         const m = item.meta;
         const acumulado = Number(item.acumulado_centavos) || 0;
         const objetivo = Number(m.monto_objetivo_centavos) || 0;
         const pct = objetivo > 0 ? Math.min(100, Math.round((acumulado / objetivo) * 100)) : 0;
         const estado = String(m.estado || '').toLowerCase();
         const cerrada = estado !== 'activa';
-        const ritmo = ritmoTexto(item.a_ritmo, m.fecha_objetivo);
-        const ritmoColor = item.a_ritmo === false ? 'var(--expense)' : 'var(--income)';
-        const estadoLabel =
-          estado === 'completada' ? 'Completada' : estado === 'cancelada' ? 'Cancelada' : 'Activa';
         const metaJson = encodeURIComponent(JSON.stringify(m));
         const nombreAttr = escapeHtml(m.nombre);
-        const cuota = cerrada ? null : cuotaMensualMeta(objetivo - acumulado, m.fecha_objetivo);
+        const cuota = cerrada ? null : cuotaQuincenalMeta(objetivo - acumulado, m.fecha_objetivo);
 
+        let anilloClase = '';
+        if (estado === 'completada' || (!cerrada && item.a_ritmo === true)) anilloClase = ' is-ok';
+        else if (!cerrada && item.a_ritmo === false) anilloClase = ' is-late';
+
+        let hint = '';
+        if (!cerrada && cuota) {
+          const monto = `<strong>${formatMoney(cuota)}</strong>`;
+          if (item.a_ritmo === true) {
+            hint = `<div class="mt-hint is-ok">Vas a ritmo · ${monto} por quincena</div>`;
+          } else if (item.a_ritmo === false) {
+            hint = `<div class="mt-hint is-late">Atrasado · aparta ${monto} por quincena</div>`;
+          } else {
+            hint = `<div class="mt-hint">Aparta ${monto} por quincena para llegar a tiempo</div>`;
+          }
+        } else if (!cerrada && acumulado >= objetivo && objetivo > 0) {
+          hint = `<div class="mt-hint is-ok">Ya llegaste al objetivo</div>`;
+        }
+
+        const estadoLabel = estado === 'completada' ? 'Completada' : 'Archivada';
         const verApartados = `<button type="button" data-action="ver-apartados" data-id="${m.id}" data-nombre="${nombreAttr}">Ver apartados</button>`;
         const menuItems = cerrada
           ? verApartados
@@ -13813,48 +13809,36 @@
           `;
         const accionPrincipal = cerrada
           ? estado === 'cancelada'
-            ? `<button class="btn-cancel" type="button" data-action="reactivar-meta" data-id="${m.id}">Reactivar</button>`
-            : `<button class="btn-cancel" type="button" data-action="editar-meta" data-meta="${metaJson}">Ajustar objetivo</button>`
-          : `<button class="btn-submit" type="button" data-action="apartar" data-id="${m.id}" data-nombre="${nombreAttr}">Apartar</button>`;
+            ? `<button class="btn-sm-action" type="button" data-action="reactivar-meta" data-id="${m.id}">Reactivar</button>`
+            : `<button class="btn-sm-action" type="button" data-action="editar-meta" data-meta="${metaJson}">Ajustar objetivo</button>`
+          : `<button class="${indice === 0 ? 'btn-submit' : 'btn-sm-action'} mt-apartar" type="button" data-action="apartar" data-id="${m.id}" data-nombre="${nombreAttr}">Apartar</button>`;
 
         return `
-          <div class="comp-card" style="flex-direction:column;align-items:stretch;gap:12px;">
-            <div class="meta-head">
-              <div class="comp-card-main">
-                <div class="comp-card-title">${nombreAttr}</div>
-                <div class="comp-item-detalle">
-                  ${formatMoney(acumulado)} de ${formatMoney(objetivo)}
-                  ${m.fecha_objetivo ? ` · ${fmtFechaMeta(m.fecha_objetivo)}` : ''}
-                  ${cuota ? ` · <strong>${formatMoney(cuota)}/mes</strong>` : ''}
-                </div>
-                ${ritmo ? `<div style="font-size:12px;font-weight:600;color:${ritmoColor};margin-top:4px;">${ritmo}</div>` : ''}
-              </div>
-              <div class="meta-head-side">
-                <span class="panel-note" style="white-space:nowrap;">${estadoLabel}</span>
-                <details class="row-menu">
-                  <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombreAttr}»">⋯</summary>
-                  <div class="row-menu-pop">${menuItems}</div>
-                </details>
-              </div>
+          <div class="mt-row">
+            <div class="mt-ring${anilloClase}" style="--pct:${pct}%" aria-hidden="true"><span>${pct}%</span></div>
+            <div class="mt-main">
+              <div class="mt-name">${nombreAttr}</div>
+              <div class="mt-meta">${formatMoney(acumulado)} de ${formatMoney(objetivo)}${m.fecha_objetivo ? ` · ${fmtFechaMeta(m.fecha_objetivo)}` : ''}</div>
+              ${hint}
             </div>
-            <div class="meta-progreso">
-              <div class="meta-barra">
-                <div style="height:100%;width:${pct}%;background:${estado === 'completada' ? 'var(--income)' : 'var(--accent, #2563eb)'};border-radius:999px;"></div>
-              </div>
-              <span class="meta-pct num">${pct}%</span>
-              ${accionPrincipal}
-            </div>
+            ${cerrada ? `<span class="mt-estado">${estadoLabel}</span>` : ''}
+            ${accionPrincipal}
+            <details class="row-menu">
+              <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombreAttr}»">⋯</summary>
+              <div class="row-menu-pop">${menuItems}</div>
+            </details>
           </div>
         `;
       }
 
-      /** Monthly amount needed to reach the goal by its target date (null when not applicable). */
-      function cuotaMensualMeta(faltanteCentavos, fechaObjetivo) {
+      /** Amount per fortnight needed to reach the goal by its target date (null when not applicable). */
+      function cuotaQuincenalMeta(faltanteCentavos, fechaObjetivo) {
         if (!fechaObjetivo || faltanteCentavos <= 0) return null;
         const [y, m] = fechaObjetivo.split('-').map(Number);
         const hoy = new Date();
-        const meses = Math.max(1, (y - hoy.getFullYear()) * 12 + (m - 1 - hoy.getMonth()));
-        return Math.ceil(faltanteCentavos / meses);
+        const meses = (y - hoy.getFullYear()) * 12 + (m - 1 - hoy.getMonth());
+        const quincenas = Math.max(1, meses * 2);
+        return Math.ceil(faltanteCentavos / quincenas);
       }
 
       function renderMetas() {
@@ -13864,15 +13848,22 @@
         const cerradas = cacheMetas.filter(
           (x) => String(x.meta.estado || '').toLowerCase() !== 'activa',
         );
+        const totalApartado = activas.reduce((s, x) => s + (Number(x.acumulado_centavos) || 0), 0);
+        $('metas-frase').innerHTML = activas.length
+          ? `Llevas <strong class="num">${formatMoney(totalApartado)}</strong> apartados para ${activas.length} ${activas.length === 1 ? 'meta' : 'metas'}.`
+          : 'Aún no tienes metas activas. Crea una para empezar a apartar.';
+        $('metas-cuenta').textContent = activas.length
+          ? `${activas.length} ${activas.length === 1 ? 'activa' : 'activas'}`
+          : '';
         $('metas-activas').innerHTML = activas.length
-          ? activas.map(renderMetaCard).join('')
+          ? activas.map((x, i) => renderMetaCard(x, i)).join('')
           : `<p class="plan-empty-line">No tienes metas activas. Crea una para empezar a apartar.</p>`;
-        $('metas-cerradas').innerHTML = cerradas.length
-          ? cerradas.map(renderMetaCard).join('')
-          : `<p class="plan-empty-line">No hay metas cerradas.</p>`;
+        $('metas-cerradas').innerHTML = cerradas.map((x) => renderMetaCard(x)).join('');
         $('metas-cerradas-wrap').style.display = cerradas.length ? 'block' : 'none';
+        const resumen = $('metas-cerradas-wrap').querySelector('summary');
+        if (resumen) resumen.textContent = `Cerradas (${cerradas.length})`;
 
-        document.querySelectorAll('#tab-metas [data-action]').forEach((btn) => {
+        document.querySelectorAll('#metas-activas [data-action], #metas-cerradas [data-action]').forEach((btn) => {
           btn.addEventListener('click', () => manejarAccionMeta(btn));
         });
       }
@@ -14007,20 +13998,13 @@
         }
       }
 
-      function deseoDiasTexto(dias) {
-        if (dias <= 0) return 'Lo agregaste hoy';
-        if (dias === 1) return 'Lleva 1 día en tu lista';
-        if (dias >= 30) return `Lleva ${dias} días en tu lista: pasó la prueba de los 30 días`;
-        return `Lleva ${dias} días en tu lista`;
-      }
+      const DESEO_DIAS_PRUEBA = 30;
 
       /** Estimación solo para el primero de la lista (S5). */
       function deseoEstimacion(d) {
         if (d.precioCentavos == null) return 'Ponle un precio para ver en cuántas quincenas lo tendrías.';
-        if (deseosFinQuincena == null) return '';
-        if (deseosFinQuincena <= 0) {
-          return 'Esta quincena no te sobra para apartar: revisa tu plan antes de comprarlo.';
-        }
+        // Sin sobrante, el aviso vive en la cabecera (chip de quincena).
+        if (deseosFinQuincena == null || deseosFinQuincena <= 0) return '';
         const quincenas = Math.ceil(Number(d.precioCentavos) / deseosFinQuincena);
         if (quincenas <= 1) {
           return `Con lo que te sobra esta quincena (${formatMoney(deseosFinQuincena)}) ya te alcanza.`;
@@ -14028,7 +14012,24 @@
         return `Con lo que te sobra por quincena (unos ${formatMoney(deseosFinQuincena)}), lo tendrías en unas ${quincenas} quincenas.`;
       }
 
+      function renderChipQuincena() {
+        const chip = $('metas-chip-quincena');
+        if (!chip) return;
+        if (deseosFinQuincena == null) {
+          chip.hidden = true;
+          return;
+        }
+        const sobra = deseosFinQuincena > 0;
+        chip.hidden = false;
+        chip.classList.toggle('is-ok', sobra);
+        chip.classList.toggle('is-warn', !sobra);
+        chip.lastElementChild.textContent = sobra
+          ? `Esta quincena te sobran ${formatMoney(deseosFinQuincena)} para apartar`
+          : 'Esta quincena no te sobra para apartar';
+      }
+
       function renderDeseos() {
+        renderChipQuincena();
         const lista = deseosCache.deseos || [];
         const ahorro = Number(deseosCache.descartadoEsteAnioCentavos) || 0;
         $('deseos-ahorro').hidden = ahorro <= 0;
@@ -14042,36 +14043,37 @@
         $('deseos-lista').innerHTML = lista
           .map((d, i) => {
             const nombre = escapeHtml(d.nombre);
-            const listo = d.diasEnLista >= 30;
+            const dias = Math.max(0, Number(d.diasEnLista) || 0);
+            const listo = dias >= DESEO_DIAS_PRUEBA;
+            const avance = Math.min(100, Math.round((dias / DESEO_DIAS_PRUEBA) * 100));
             const estimacion = i === 0 ? deseoEstimacion(d) : '';
             return `
-              <li class="deseo">
-                <span class="deseo-pos" aria-hidden="true">${i + 1}</span>
-                <div class="deseo-main">
-                  <div class="deseo-top">
-                    <strong class="deseo-nombre">${nombre}</strong>
-                    ${d.precioCentavos != null ? `<span class="deseo-precio num">${formatMoney(d.precioCentavos)}</span>` : ''}
-                  </div>
-                  <div class="deseo-detalle">
-                    <span class="deseo-dias${listo ? ' is-listo' : ''}">${deseoDiasTexto(Number(d.diasEnLista) || 0)}</span>${d.nota ? ` · ${escapeHtml(d.nota)}` : ''}
-                  </div>
-                  ${estimacion ? `<div class="deseo-estimacion${deseosFinQuincena != null && deseosFinQuincena <= 0 ? ' is-aviso' : ''}">${escapeHtml(estimacion)}</div>` : ''}
+              <li class="deseo${listo ? ' is-listo' : ''}">
+                <div class="deseo-top">
+                  <span class="deseo-pos" aria-hidden="true">${i + 1}</span>
+                  <strong class="deseo-nombre">${nombre}</strong>
+                  ${d.precioCentavos != null ? `<span class="deseo-precio num">${formatMoney(d.precioCentavos)}</span>` : ''}
                 </div>
-                <div class="deseo-orden">
-                  <button type="button" data-deseo="arriba" data-id="${d.id}" aria-label="Subir «${nombre}»" ${i === 0 ? 'disabled' : ''}>↑</button>
-                  <button type="button" data-deseo="abajo" data-id="${d.id}" aria-label="Bajar «${nombre}»" ${i === lista.length - 1 ? 'disabled' : ''}>↓</button>
-                </div>
-                <div class="deseo-acciones">
-                  <details class="row-menu">
-                    <summary class="row-menu-trigger">Decidir ▾</summary>
-                    <div class="row-menu-pop" style="left:0;right:auto;">
-                      <button type="button" data-deseo="meta" data-id="${d.id}">Convertir en meta</button>
-                      <button type="button" data-deseo="programar" data-id="${d.id}">Programar la compra</button>
-                      <hr />
-                      <button type="button" data-deseo="descartar" data-id="${d.id}">Ya no lo quiero</button>
-                    </div>
-                  </details>
-                  <span class="deseo-sec">
+                <div class="deseo-body">
+                  ${d.nota ? `<p class="deseo-nota">${escapeHtml(d.nota)}</p>` : ''}
+                  <div class="deseo-enfr">
+                    <span>${listo ? 'Pasó la prueba de los 30 días' : 'Enfriándose'}</span>
+                    <span class="num">${listo ? `${dias} días` : `día ${dias} de ${DESEO_DIAS_PRUEBA}`}</span>
+                  </div>
+                  <div class="deseo-barra" role="progressbar" aria-label="Días en tu lista" aria-valuemin="0" aria-valuemax="${DESEO_DIAS_PRUEBA}" aria-valuenow="${Math.min(dias, DESEO_DIAS_PRUEBA)}"><span style="width:${avance}%"></span></div>
+                  ${estimacion ? `<p class="deseo-estimacion">${escapeHtml(estimacion)}</p>` : ''}
+                  <div class="deseo-acciones">
+                    <details class="row-menu">
+                      <summary class="row-menu-trigger">Decidir ▾</summary>
+                      <div class="row-menu-pop" style="left:0;right:auto;">
+                        <button type="button" data-deseo="meta" data-id="${d.id}">Convertir en meta</button>
+                        <button type="button" data-deseo="programar" data-id="${d.id}">Programar la compra</button>
+                        <hr />
+                        <button type="button" data-deseo="descartar" data-id="${d.id}">Ya no lo quiero</button>
+                      </div>
+                    </details>
+                    <button type="button" class="deseo-orden" data-deseo="arriba" data-id="${d.id}" aria-label="Subir «${nombre}»" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button type="button" class="deseo-orden" data-deseo="abajo" data-id="${d.id}" aria-label="Bajar «${nombre}»" ${i === lista.length - 1 ? 'disabled' : ''}>↓</button>
                     <details class="row-menu">
                       <summary class="row-menu-trigger is-icon" aria-label="Más acciones para «${nombre}»">⋯</summary>
                       <div class="row-menu-pop">
@@ -14079,7 +14081,7 @@
                         <button type="button" class="is-danger" data-deseo="eliminar" data-id="${d.id}">Eliminar</button>
                       </div>
                     </details>
-                  </span>
+                  </div>
                 </div>
               </li>`;
           })
@@ -14353,8 +14355,8 @@
         try {
           const res = await invoke('get_tarjetas');
           tarjetasCache = (res && res.tarjetas) || [];
-          setPagosCount('pagos-count-tarjetas', tarjetasCache.length);
           renderTarjetas();
+          renderProximosPagos();
           if (detalleTarjetaId) await cargarDetalleTarjeta(detalleTarjetaId);
         } catch (e) {
           $('tarjetas-lista').innerHTML =
