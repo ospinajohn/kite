@@ -194,6 +194,42 @@ fn base_10_acepta_las_claves_nuevas_y_sigue_rechazando_las_malas() {
     }
 }
 
+/// Probe del verificador (p4): filas que siguen en el WAL, sin volcar al
+/// archivo y con otra conexión abierta, sobreviven a la reconstrucción y
+/// quedan también en la copia previa.
+#[test]
+fn las_filas_aun_en_el_wal_se_conservan_y_llegan_a_la_copia() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("kite.db");
+    base_10(&db);
+    let abierta = rusqlite::Connection::open(&db).unwrap();
+    abierta
+        .execute_batch(
+            "PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;
+             INSERT INTO movements VALUES ('44444444-4444-4444-8444-444444444444', 'gasto', 12000,
+                 'Pasaje', '2026-11-25', 'formulario', NULL, '2026-11-25T07:00:00-05:00',
+                 '2026-11-25T07:00:00-05:00', 'transporte');",
+        )
+        .unwrap();
+    assert!(
+        dir.path().join("kite.db-wal").exists(),
+        "la fila debía quedar en el WAL"
+    );
+    let antes = volcado(&db, "movements");
+    assert_eq!(antes.len(), 4);
+
+    SqliteStorage::new(&db).unwrap().migrate().unwrap();
+
+    assert_eq!(volcado(&db, "movements"), antes);
+    let copia = dir.path().join("kite-antes-de-011.db");
+    assert_eq!(volcado(&copia, "movements"), antes);
+    // La conexión que ya estaba abierta sigue funcionando.
+    let n: i64 = abierta
+        .query_row("SELECT COUNT(*) FROM movements", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(n, 4);
+}
+
 #[test]
 fn deja_una_copia_previa_de_la_base_una_sola_vez() {
     let dir = tempdir().unwrap();
