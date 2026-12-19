@@ -185,7 +185,7 @@ fn una_instalacion_nueva_nace_con_tono_y_en_9() {
     let movements = SqliteStorage::new(&db).unwrap();
     movements.migrate().unwrap();
     let t = migrar(&db);
-    assert_eq!(uv(&db), 9);
+    assert_eq!(uv(&db), 11);
 
     let mut nueva = kite::models::Tarjeta::new("Visa".into(), 13, 28, None, None).unwrap();
     nueva.color = ColorTarjeta::Dorado;

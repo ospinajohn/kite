@@ -68,7 +68,7 @@ fn base_7_sube_a_8_y_conserva_los_movimientos_sin_categoria() {
     base_7_con_movimientos(&db);
     let s = SqliteStorage::new(&db).unwrap();
     s.migrate().unwrap();
-    assert_eq!(user_version(&db), 8);
+    assert_eq!(user_version(&db), 11);
     assert!(columnas(&db).contains(&"categoria".to_string()));
 
     let todos = s.query(None, None).unwrap();
@@ -85,7 +85,7 @@ fn base_7_sube_a_8_y_conserva_los_movimientos_sin_categoria() {
     drop(s);
     let otra = SqliteStorage::new(&db).unwrap();
     otra.migrate().unwrap();
-    assert_eq!(user_version(&db), 8);
+    assert_eq!(user_version(&db), 11);
     assert_eq!(
         columnas(&db).iter().filter(|c| *c == "categoria").count(),
         1
@@ -100,7 +100,7 @@ fn instalacion_nueva_llega_a_8_con_la_columna() {
     let s = SqliteStorage::new(&db).unwrap();
     s.migrate().unwrap();
     s.migrate().unwrap();
-    assert_eq!(user_version(&db), 8);
+    assert_eq!(user_version(&db), 11);
     assert!(columnas(&db).contains(&"categoria".to_string()));
 }
 

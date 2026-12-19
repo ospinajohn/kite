@@ -315,7 +315,7 @@ fn verificar_subida(db: &Path) {
 
     let t = arrancar(db);
     let conn = Connection::open(db).unwrap();
-    assert_eq!(uv(&conn), 9);
+    assert_eq!(uv(&conn), 11);
     // Same pre-existing data, column by column, row by row.
     assert_eq!(volcado(&conn, &cols_antes), datos_antes);
     // Same set of tables; tarjetas only gained `tono` at the end.
@@ -387,7 +387,7 @@ fn arranques_repetidos_y_segunda_conexion_no_pisan_tono() {
         drop(arrancar(&db));
     }
     let conn = Connection::open(&db).unwrap();
-    assert_eq!(uv(&conn), 9);
+    assert_eq!(uv(&conn), 11);
     assert_eq!(tono(&conn, T_AZUL), ("grafito".into(), "morado".into()));
     assert_eq!(
         t2.get_tarjeta(id).unwrap().unwrap().color,
@@ -431,7 +431,7 @@ fn tono_presente_con_version_8_sube_a_9_sin_cambiar_datos() {
     };
     drop(arrancar(&db));
     let conn = Connection::open(&db).unwrap();
-    assert_eq!(uv(&conn), 9);
+    assert_eq!(uv(&conn), 11);
     assert_eq!(volcado(&conn, &antes.1), antes.0);
     assert_eq!(tono(&conn, T_GRAFITO).1, "fucsia");
     salud(&conn);

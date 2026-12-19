@@ -35,16 +35,22 @@ pub enum MovementOrigin {
     Mensaje,
 }
 
-/// Categoría de un movimiento (feature categorías, S2): lista fija, guardada
-/// como clave estable; la UI muestra el nombre.
+/// Categoría de un movimiento (feature categorías, S2; ampliada en la 011):
+/// lista fija, guardada como clave estable; la UI muestra el nombre.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CategoriaMovimiento {
     Alimentacion,
+    Restaurantes,
     Transporte,
     Vivienda,
-    Ocio,
+    Suscripciones,
+    Ropa,
+    Cuidado,
     Salud,
+    Educacion,
+    Ocio,
+    Hogar,
     Ingreso,
     Otro,
 }
@@ -53,10 +59,16 @@ impl CategoriaMovimiento {
     pub fn as_str(&self) -> &'static str {
         match self {
             CategoriaMovimiento::Alimentacion => "alimentacion",
+            CategoriaMovimiento::Restaurantes => "restaurantes",
             CategoriaMovimiento::Transporte => "transporte",
             CategoriaMovimiento::Vivienda => "vivienda",
-            CategoriaMovimiento::Ocio => "ocio",
+            CategoriaMovimiento::Suscripciones => "suscripciones",
+            CategoriaMovimiento::Ropa => "ropa",
+            CategoriaMovimiento::Cuidado => "cuidado",
             CategoriaMovimiento::Salud => "salud",
+            CategoriaMovimiento::Educacion => "educacion",
+            CategoriaMovimiento::Ocio => "ocio",
+            CategoriaMovimiento::Hogar => "hogar",
             CategoriaMovimiento::Ingreso => "ingreso",
             CategoriaMovimiento::Otro => "otro",
         }
@@ -66,14 +78,22 @@ impl CategoriaMovimiento {
     pub fn parse(valor: &str) -> Result<Self, MovementError> {
         match valor.trim().to_lowercase().as_str() {
             "alimentacion" => Ok(CategoriaMovimiento::Alimentacion),
+            "restaurantes" => Ok(CategoriaMovimiento::Restaurantes),
             "transporte" => Ok(CategoriaMovimiento::Transporte),
             "vivienda" => Ok(CategoriaMovimiento::Vivienda),
-            "ocio" => Ok(CategoriaMovimiento::Ocio),
+            "suscripciones" => Ok(CategoriaMovimiento::Suscripciones),
+            "ropa" => Ok(CategoriaMovimiento::Ropa),
+            "cuidado" => Ok(CategoriaMovimiento::Cuidado),
             "salud" => Ok(CategoriaMovimiento::Salud),
+            "educacion" => Ok(CategoriaMovimiento::Educacion),
+            "ocio" => Ok(CategoriaMovimiento::Ocio),
+            "hogar" => Ok(CategoriaMovimiento::Hogar),
             "ingreso" => Ok(CategoriaMovimiento::Ingreso),
             "otro" => Ok(CategoriaMovimiento::Otro),
             _ => Err(MovementError::InvalidCategory(
-                "Elige alimentacion, transporte, vivienda, ocio, salud, ingreso u otro".into(),
+                "Elige alimentacion, restaurantes, transporte, vivienda, suscripciones, ropa, \
+                 cuidado, salud, educacion, ocio, hogar, ingreso u otro"
+                    .into(),
             )),
         }
     }

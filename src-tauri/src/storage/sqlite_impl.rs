@@ -428,16 +428,112 @@ impl StoragePort for SqliteStorage {
             |row| row.get(0),
         )?;
         if tiene == 0 {
-            tx.execute_batch(
+            // Una base nueva nace con la lista de la 011 y no necesita reconstruirse.
+            tx.execute_batch(&format!(
                 "ALTER TABLE movements ADD COLUMN categoria TEXT CHECK(categoria IS NULL OR \
-                 categoria IN ('alimentacion','transporte','vivienda','ocio','salud','ingreso','otro'));",
-            )?;
+                 categoria IN ({CATEGORIAS_SQL}));"
+            ))?;
         }
         let version: i64 = tx.query_row("PRAGMA user_version", [], |row| row.get(0))?;
         if version < 8 {
             tx.execute("PRAGMA user_version = 8", [])?;
         }
         tx.commit()?;
+
+        Self::migrar_011(&mut conn)?;
+        Ok(())
+    }
+}
+
+/// Claves de `CategoriaMovimiento` tal como las acepta el CHECK de
+/// `movements.categoria` (011). Mantener en el mismo orden que el enum.
+const CATEGORIAS_SQL: &str = "'alimentacion','restaurantes','transporte','vivienda',\
+    'suscripciones','ropa','cuidado','salud','educacion','ocio','hogar','ingreso','otro'";
+
+impl SqliteStorage {
+    /// 011 (categorías ampliadas, S4-S5): el CHECK de `categoria` no se amplía
+    /// sin reconstruir `movements`. Se decide por el esquema guardado, así que
+    /// es idempotente. `compromisos_pagos`, los pagos de tarjeta y
+    /// `gastos_programados` (`ON DELETE SET NULL`) apuntan a `movements(id)`:
+    /// como en la 004, las llaves foráneas se apagan fuera de la transacción
+    /// para que el DROP no toque esas filas, y se revisan al final.
+    fn migrar_011(conn: &mut Connection) -> Result<(), StorageError> {
+        let esquema: String = conn.query_row(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'movements'",
+            [],
+            |row| row.get(0),
+        )?;
+        if !esquema.contains("'suscripciones'") {
+            Self::respaldar_antes_de_011(conn)?;
+            conn.execute_batch("PRAGMA foreign_keys = OFF;")?;
+            let rebuild = (|| -> Result<(), StorageError> {
+                let tx = conn.transaction()?;
+                tx.execute_batch(&format!(
+                    r#"
+                    CREATE TABLE movements_new (
+                        id TEXT PRIMARY KEY,
+                        tipo TEXT NOT NULL CHECK(tipo IN ('ingreso','gasto','aporte')),
+                        monto_centavos INTEGER NOT NULL CHECK(monto_centavos > 0),
+                        concepto TEXT NOT NULL CHECK(trim(concepto) != ''),
+                        fecha TEXT NOT NULL,
+                        origen TEXT NOT NULL CHECK(origen IN ('formulario','mensaje')) DEFAULT 'formulario',
+                        meta_id TEXT,
+                        creado_en TEXT NOT NULL,
+                        actualizado_en TEXT NOT NULL,
+                        categoria TEXT CHECK(categoria IS NULL OR categoria IN ({CATEGORIAS_SQL}))
+                    );
+                    INSERT INTO movements_new
+                        (id, tipo, monto_centavos, concepto, fecha, origen, meta_id, creado_en, actualizado_en, categoria)
+                    SELECT id, tipo, monto_centavos, concepto, fecha, origen, meta_id, creado_en, actualizado_en, categoria
+                    FROM movements;
+                    DROP TABLE movements;
+                    ALTER TABLE movements_new RENAME TO movements;
+                    CREATE INDEX idx_movements_fecha ON movements(fecha DESC, creado_en DESC);
+                    CREATE INDEX idx_movements_tipo_fecha ON movements(tipo, fecha DESC);
+                    "#
+                ))?;
+                tx.commit()?;
+                Ok(())
+            })();
+            conn.execute_batch("PRAGMA foreign_keys = ON;")?;
+            rebuild?;
+            let rotas: i64 =
+                conn.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |row| {
+                    row.get(0)
+                })?;
+            if rotas > 0 {
+                return Err(StorageError::Migration(
+                    "FKs rotas tras la migración 011".into(),
+                ));
+            }
+        }
+        // Los demás módulos solo suben la versión: ponerla en 11 aquí no los afecta.
+        let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if version < 11 {
+            conn.execute("PRAGMA user_version = 11", [])?;
+        }
+        Ok(())
+    }
+
+    /// Copia de la base antes de reconstruir (S5): `<nombre>-antes-de-011.db`
+    /// junto al archivo. Si ya existe (un intento previo) se conserva la
+    /// primera; una base en memoria no se copia.
+    fn respaldar_antes_de_011(conn: &Connection) -> Result<(), StorageError> {
+        let archivo: String = conn.query_row(
+            "SELECT file FROM pragma_database_list WHERE name = 'main'",
+            [],
+            |row| row.get(0),
+        )?;
+        if archivo.is_empty() {
+            return Ok(());
+        }
+        let ruta = Path::new(&archivo);
+        let nombre = ruta.file_stem().and_then(|s| s.to_str()).unwrap_or("kite");
+        let copia = ruta.with_file_name(format!("{nombre}-antes-de-011.db"));
+        if copia.exists() {
+            return Ok(());
+        }
+        conn.execute("VACUUM INTO ?1", [copia.to_string_lossy()])?;
         Ok(())
     }
 }

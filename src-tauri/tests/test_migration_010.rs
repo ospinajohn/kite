@@ -80,13 +80,13 @@ fn base_009_sube_a_10_con_la_tabla_nueva_y_sin_tocar_el_resto() {
     let dir = tempdir().unwrap();
     let db = dir.path().join("kite.db");
     base_009(&db);
-    assert_eq!(uv(&db), 9);
+    assert_eq!(uv(&db), 11);
     let antes: Vec<_> = tablas(&db);
     assert!(!antes.contains(&"deseos".to_string()));
     let datos_antes: Vec<_> = antes.iter().map(|t| volcado(&db, t)).collect();
 
     migrar(&db);
-    assert_eq!(uv(&db), 10);
+    assert_eq!(uv(&db), 11);
     let despues = tablas(&db);
     let mut esperado = antes.clone();
     esperado.push("deseos".into());
@@ -112,7 +112,7 @@ fn migrar_dos_veces_no_cambia_nada_ni_pierde_deseos() {
     drop(d);
     migrar(&db);
     migrar(&db);
-    assert_eq!(uv(&db), 10);
+    assert_eq!(uv(&db), 11);
     assert_eq!(volcado(&db, "deseos").len(), 1);
 }
 

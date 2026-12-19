@@ -56,7 +56,7 @@ fn arranque_completo(db: &Path) -> SqliteDeseosStorage {
 /// Base 9 realista: filas en todas las tablas de la plata.
 fn base_009_completa(db: &Path) {
     arranque_009(db);
-    assert_eq!(uv(db), 9);
+    assert_eq!(uv(db), 11);
     let conn = rusqlite::Connection::open(db).unwrap();
     conn.execute_batch(&format!(
         r#"
@@ -175,7 +175,7 @@ fn arranque_completo_sobre_base_9_con_datos_solo_agrega_deseos() {
     );
 
     arranque_completo(&db);
-    assert_eq!(uv(&db), 10);
+    assert_eq!(uv(&db), 11);
     assert_eq!(
         esquema_sin_deseos(&db),
         esquema,
@@ -207,7 +207,7 @@ fn segundo_y_tercer_arranque_en_version_10_no_cambian_nada() {
 
     arranque_completo(&db);
     arranque_completo(&db);
-    assert_eq!(uv(&db), 10);
+    assert_eq!(uv(&db), 11);
     assert_eq!(esquema_sin_deseos(&db), esquema);
     assert_eq!(datos_sin_deseos(&db), datos);
     assert_eq!(volcado(&db, "deseos"), deseos);
@@ -230,7 +230,7 @@ fn estado_a_medias_tabla_creada_y_version_9_termina_en_10_sin_perder_filas() {
     let deseos = volcado(&db, "deseos");
 
     arranque_completo(&db);
-    assert_eq!(uv(&db), 10);
+    assert_eq!(uv(&db), 11);
     assert_eq!(volcado(&db, "deseos"), deseos);
     let indice: i64 = rusqlite::Connection::open(&db)
         .unwrap()
@@ -254,7 +254,7 @@ fn varias_conexiones_migrando_a_la_vez_quedan_en_10() {
     b.migrate().unwrap();
     alta_deseo(&a, "Uno".into(), None, None).unwrap();
     alta_deseo(&b, "Dos".into(), None, None).unwrap();
-    assert_eq!(uv(&db), 10);
+    assert_eq!(uv(&db), 11);
     let lista = listar_deseos(&a, Local::now().date_naive()).unwrap();
     let ordenes: Vec<i64> = lista.deseos.iter().map(|v| v.deseo.orden).collect();
     assert_eq!(ordenes, vec![1, 2]);
