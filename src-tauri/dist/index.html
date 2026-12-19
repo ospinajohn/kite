@@ -4404,6 +4404,94 @@
         line-height: 1.45;
         color: #e5e7eb;
       }
+      /* Opción B: la cuenta de la quincena (tienes hoy − por pagar = tendrás). */
+      .dl-cuenta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .dl-cta {
+        flex: 1;
+        min-width: 0;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .dl-cta.is-pagar {
+        background: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.28);
+      }
+      .dl-cta.is-fin {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+      .dl-cta.is-fin.is-falta {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: rgba(239, 68, 68, 0.4);
+      }
+      .dl-cta-v {
+        margin-top: 2px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .dl-cta.is-pagar .dl-cta-v,
+      .dl-cta.is-fin.is-falta .dl-cta-v {
+        color: #f87171;
+      }
+      .dl-cta.is-fin .dl-cta-v {
+        color: #10b981;
+      }
+      .dl-cta-s {
+        margin-top: 2px;
+        font-size: 0.75rem;
+        color: #a1a1aa;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dl-cta-op {
+        flex: none;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #71717a;
+      }
+      :root:not([data-theme='dark']) .dl-cta {
+        background: var(--surface-2);
+        border-color: var(--line);
+      }
+      :root:not([data-theme='dark']) .dl-cta.is-pagar,
+      :root:not([data-theme='dark']) .dl-cta.is-fin.is-falta {
+        background: rgba(239, 68, 68, 0.06);
+        border-color: rgba(239, 68, 68, 0.25);
+      }
+      :root:not([data-theme='dark']) .dl-cta.is-fin {
+        background: rgba(16, 185, 129, 0.07);
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+      :root:not([data-theme='dark']) .dl-cta.is-pagar .dl-cta-v,
+      :root:not([data-theme='dark']) .dl-cta.is-fin.is-falta .dl-cta-v {
+        color: #dc2626;
+      }
+      :root:not([data-theme='dark']) .dl-cta.is-fin .dl-cta-v {
+        color: #059669;
+      }
+      :root:not([data-theme='dark']) .dl-cta-s {
+        color: var(--ink-2);
+      }
+      @media (max-width: 760px) {
+        .dl-cuenta {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 6px;
+        }
+        .dl-cta-op {
+          display: none;
+        }
+      }
       .dl-actions {
         display: flex;
         flex-wrap: wrap;
@@ -7623,6 +7711,26 @@
                 </div>
               </div>
 
+              <div class="dl-cuenta" id="dl-cuenta" hidden>
+                <div class="dl-cta">
+                  <div class="dl-k">Tienes hoy</div>
+                  <div class="dl-cta-v" id="dl-c-tienes">$ 0</div>
+                  <div class="dl-cta-s">Ingresos − gastos − apartados</div>
+                </div>
+                <span class="dl-cta-op" aria-hidden="true">−</span>
+                <div class="dl-cta is-pagar">
+                  <div class="dl-k" id="dl-c-pagar-k">Por pagar hasta el 31</div>
+                  <div class="dl-cta-v" id="dl-c-pagar">$ 0</div>
+                  <div class="dl-cta-s" id="dl-c-pagar-s">Nada por pagar</div>
+                </div>
+                <span class="dl-cta-op" aria-hidden="true">=</span>
+                <div class="dl-cta is-fin" id="dl-c-fin-box">
+                  <div class="dl-k" id="dl-c-fin-k">Tendrás el 31</div>
+                  <div class="dl-cta-v" id="dl-c-fin">$ 0</div>
+                  <div class="dl-cta-s">Si no gastas más</div>
+                </div>
+              </div>
+
               <div class="dl-body" id="dl-view-dia">
                 <div class="dl-readout" aria-live="polite">
                   <div class="dl-date" id="dl-r-date">—</div>
@@ -10221,6 +10329,36 @@
         renderLineaQuincena();
       }
 
+      /** Option B: "Tienes hoy − Por pagar = Tendrás el 31". Por pagar is derived from the
+       *  start and end of the line, so the three boxes always add up. */
+      function renderCuentaQuincena(l, fin, dd) {
+        const tienes = Number(l.inicioCentavos) || 0;
+        const porPagar = tienes - fin;
+        const nombres = [];
+        l.dias.forEach((d) =>
+          (d.eventos || []).forEach((e) => {
+            if (e.tipo === 'programado' && !dlState.prog) return;
+            if (!nombres.includes(e.concepto)) nombres.push(e.concepto);
+          }),
+        );
+        let detalle = 'Nada por pagar';
+        if (nombres.length === 1) detalle = nombres[0];
+        else if (nombres.length === 2) detalle = `${nombres[0]} y ${nombres[1]}`;
+        else if (nombres.length > 2) detalle = `${nombres[0]}, ${nombres[1]} y ${nombres.length - 2} más`;
+
+        $('dl-cuenta').hidden = false;
+        $('dl-c-tienes').textContent = tienes < 0 ? formatSigned(tienes) : formatMoney(tienes);
+        $('dl-c-pagar-k').textContent = dlState.prog
+          ? `Por pagar y programado hasta el ${dd}`
+          : `Por pagar hasta el ${dd}`;
+        $('dl-c-pagar').textContent = formatMoney(Math.max(0, porPagar));
+        $('dl-c-pagar-s').textContent = detalle;
+        $('dl-c-pagar-s').title = nombres.join(', ');
+        $('dl-c-fin-box').classList.toggle('is-falta', fin < 0);
+        $('dl-c-fin-k').textContent = fin < 0 ? `Te faltarán el ${dd}` : `Tendrás el ${dd}`;
+        $('dl-c-fin').textContent = formatMoney(Math.abs(fin));
+      }
+
       function renderLineaQuincena() {
         const l = dlState.linea;
         const vistaDia = $('dl-view-dia');
@@ -10232,6 +10370,7 @@
           vistaDia.hidden = true;
           vistaReparto.hidden = true;
           $('dl-prog').hidden = true;
+          $('dl-cuenta').hidden = true;
           return;
         }
         if (dlState.sel >= l.dias.length) dlState.sel = 0;
@@ -10247,21 +10386,9 @@
 
         const fin = Number(dlState.prog ? l.finConProgramadosCentavos : l.finCentavos) || 0;
         const dd = dlFecha(l.rango.hasta).getDate();
-        const pagos = l.dias.reduce(
-          (a, d) => a + (d.eventos || []).filter((e) => e.tipo !== 'programado').length,
-          0,
-        );
-        let titular;
-        if (fin < 0) {
-          titular = `No te alcanza: el ${dd} te faltarían ${formatMoney(-fin)}${dlState.prog ? ' contando los programados' : ''}.`;
-        } else if (dlState.prog) {
-          titular = `Con los programados, el ${dd} te quedarían ${formatMoney(fin)}.`;
-        } else if (pagos > 0) {
-          titular = `Te alcanza: después de ${plural(pagos, 'pago', 'pagos')}, el ${dd} te quedan ${formatMoney(fin)}.`;
-        } else {
-          titular = `No tienes pagos agendados: el ${dd} te quedan ${formatMoney(fin)}.`;
-        }
-        $('dl-headline').textContent = titular;
+        const alcanza = fin >= 0 ? `Te alcanza hasta el ${dd}.` : `No te alcanza hasta el ${dd}.`;
+        $('dl-headline').textContent = dlState.prog ? `Contando los programados: ${alcanza.charAt(0).toLowerCase()}${alcanza.slice(1)}` : alcanza;
+        renderCuentaQuincena(l, fin, dd);
 
         $('dl-v-dia').setAttribute('aria-pressed', String(dlState.vista === 'dia'));
         $('dl-v-cascada').setAttribute('aria-pressed', String(dlState.vista === 'cascada'));
@@ -11921,6 +12048,7 @@
           closeModalRegistro();
           cargarHistorial();
           cargarResumen();
+          renderDashboard();
         } catch (err) {
           // El backend devuelve el motivo (fecha futura, monto, concepto o la
           // base); el modal queda abierto para corregir.
@@ -12245,6 +12373,7 @@
           cerrarDetalleTx();
           cargarHistorial();
           cargarResumen();
+          renderDashboard();
           if (document.getElementById('tab-planificacion').classList.contains('active')) {
             cargarPlanificacion(planRango ? planRango.desde : null);
           }
@@ -12326,6 +12455,7 @@
           cerrarEditarTx();
           cargarHistorial();
           cargarResumen();
+          renderDashboard();
           if (document.getElementById('tab-planificacion').classList.contains('active')) {
             cargarPlanificacion(planRango ? planRango.desde : null);
           }
@@ -12561,6 +12691,7 @@
           toast('Movimiento guardado con éxito');
           cargarHistorial();
           cargarResumen();
+          renderDashboard();
         } catch (e) {
           toast(typeof e === 'string' ? e : 'No se pudo guardar el movimiento');
         }
@@ -13482,6 +13613,7 @@
             cargarHistorial();
           if (document.getElementById('tab-resumen').classList.contains('active'))
             cargarResumen();
+          renderDashboard();
         } catch (err) {
           toast(typeof err === 'string' ? err : 'No se pudo generar el gasto');
         }
