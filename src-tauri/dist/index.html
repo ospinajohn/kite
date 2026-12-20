@@ -8600,7 +8600,7 @@
             <div class="aj-box">
               <p class="aj-box-title">Guía de bienvenida</p>
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
-                <small class="panel-note" style="margin: 0">Volvé a ver el recorrido rápido de 3 pasos.</small>
+                <small class="panel-note" style="margin: 0">Vuelve a ver el recorrido rápido de 3 pasos.</small>
                 <button class="btn-sm-action" id="btn-ver-guia-inicio" type="button">Ver guía</button>
               </div>
             </div>
@@ -8631,7 +8631,7 @@
         <!-- Paso 1: Bienvenida + Nombre -->
         <div class="ob-step" data-ob-step="1">
           <p class="ob-eyebrow">Bienvenido a Kite</p>
-          <h2 class="ob-title" id="ob-title">¿Cómo te llamás?</h2>
+          <h2 class="ob-title" id="ob-title">¿Cómo te llamas?</h2>
           <p class="ob-desc">
             Kite guarda tus finanzas 100% en tu PC, sin cuentas ni servidores externos. Empecemos personalizando tu espacio.
           </p>
@@ -8650,7 +8650,7 @@
           <p class="ob-eyebrow">Paso 2 de 3</p>
           <h2 class="ob-title">¿Qué día corta tu quincena?</h2>
           <p class="ob-desc">
-            Con esto calculamos cuánto te queda libre hasta el próximo corte. Podés cambiarlo cuando quieras en ⚙ Ajustes.
+            Con esto calculamos cuánto te queda libre hasta el próximo corte. Puedes cambiarlo cuando quieras en ⚙ Ajustes.
           </p>
           <div class="ob-corte-chips" role="group" aria-label="Días de corte comunes">
             <button type="button" class="btn-sm-action" data-ob-corte="15">Día 15</button>
@@ -8659,7 +8659,7 @@
             <button type="button" class="btn-sm-action" data-ob-corte="28">Día 28</button>
           </div>
           <div class="form-row" style="margin-top: 12px">
-            <label for="ob-corte">O escribí el día (1–28)</label>
+            <label for="ob-corte">O escribe el día (1–28)</label>
             <input type="number" id="ob-corte" min="1" max="28" value="15" style="width: 100px; text-align: center" />
           </div>
           <div class="ob-foot">
@@ -8674,15 +8674,15 @@
           <h2 class="ob-title">Tu flujo en 30 segundos</h2>
           <div class="ob-tips">
             <div class="ob-tip">
-              <strong>1. Registrá rápido con <kbd>Ctrl K</kbd></strong>
-              <span>Escribí «gasté 18 mil en almuerzo» o «tenis 300 mil en 3 cuotas con visa» y listo.</span>
+              <strong>1. Registra rápido con <kbd>Ctrl K</kbd></strong>
+              <span>Escribe «gasté 18 mil en almuerzo» o «tenis 300 mil en 3 cuotas con visa» y listo.</span>
             </div>
             <div class="ob-tip">
-              <strong>2. Mirá tu quincena en Inicio</strong>
+              <strong>2. Mira tu quincena en Inicio</strong>
               <span>La gráfica Día a día y Cascada te dicen al instante cuánto te queda libre hasta el corte.</span>
             </div>
             <div class="ob-tip">
-              <strong>3. Controlá Pagos y Metas</strong>
+              <strong>3. Controla Pagos y Metas</strong>
               <span>Tarjetas de crédito, compromisos, gastos programados, metas de ahorro y tu lista de deseos.</span>
             </div>
           </div>
@@ -11528,7 +11528,7 @@
         (tab) => switchTab(tab.dataset.vista),
       );
 
-      // Ajustes (⚙): el día de corte vive acá; se lee al abrir para mostrar el actual.
+      // Ajustes (⚙): el día de corte vive aquí; se lee al abrir para mostrar el actual.
       function switchAjustesTab(tab) {
         document.querySelectorAll('[data-aj-tab]').forEach((b) => {
           const activa = b.dataset.ajTab === tab;
@@ -11596,7 +11596,7 @@
           } else {
             btnInstall.style.display = 'none';
             pill.style.display = 'none';
-            if (!silencioso) status.textContent = 'Ya tenés la última versión instalada.';
+            if (!silencioso) status.textContent = 'Ya tienes la última versión instalada.';
           }
         } catch (_) {
           if (!silencioso) status.textContent = 'Sin conexión o no se pudo consultar GitHub Releases.';
@@ -13144,7 +13144,7 @@
         pagosResumenLinea(items);
 
         if (!items.length) {
-          cont.innerHTML = `<p class="px-vacio">No tienes pagos pendientes. Cuando agregues compromisos, gastos programados o tarjetas, aparecen acá por fecha.</p>`;
+          cont.innerHTML = `<p class="px-vacio">No tienes pagos pendientes. Cuando agregues compromisos, gastos programados o tarjetas, aparecen aquí por fecha.</p>`;
           return;
         }
         cont.innerHTML = porGrupo
@@ -15402,7 +15402,7 @@
         head.append(wlEl('h2', 'td-h2', 'Compras y sus cuotas'), wlEl('span', 'td-muted', 'No son movimientos de caja'));
         sec.appendChild(head);
         if (!consumos.length) {
-          sec.appendChild(wlEl('p', 'td-muted', 'No hay compras cargadas. Usá «+ Consumo».'));
+          sec.appendChild(wlEl('p', 'td-muted', 'No hay compras cargadas. Usa «+ Consumo».'));
           return sec;
         }
         consumos.forEach((c) => {
