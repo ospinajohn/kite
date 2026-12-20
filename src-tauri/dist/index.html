@@ -3202,6 +3202,19 @@
         background: #b91c1c;
         color: #fff;
       }
+      .carga-error {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        margin: 8px 0;
+        border-radius: 12px;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        background: rgba(239, 68, 68, 0.08);
+        color: var(--ink);
+        font-size: 0.85rem;
+      }
 
       /* ==========================================================================
          Responsive
@@ -6354,7 +6367,7 @@
         width: 88px;
         height: 88px;
         border-radius: 50%;
-        background: conic-gradient(#7c3aed 0 45%, #334155 45% 100%);
+        background: conic-gradient(var(--line) 0% 100%);
         display: grid;
         place-items: center;
       }
@@ -8154,6 +8167,8 @@
               </div>
             </div>
 
+            <div id="resumen-error"></div>
+
             <!-- FILA 1: TARJETAS PRINCIPALES 2 COLUMNAS (ALINEADAS Y SIMÉTRICAS) -->
             <div class="grid-2col-ref6" style="margin-bottom: 20px">
               <div class="left">
@@ -8302,6 +8317,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="plan-error"></div>
 
             <!-- Dos números: lo que tienes hoy y lo que queda libre tras pagar -->
             <section class="plan-cuenta" aria-label="Cuenta de la quincena">
@@ -10132,6 +10149,26 @@
         }
       }
 
+      // Bloque de error de carga con «Reintentar» (revision-ux S4): reemplaza
+      // al $0 o a la lista vacía que antes se veían cuando el backend fallaba.
+      function errorCarga(texto, reintentar) {
+        const box = document.createElement('div');
+        box.className = 'carga-error';
+        box.setAttribute('role', 'alert');
+        const p = document.createElement('span');
+        p.textContent = texto;
+        box.appendChild(p);
+        if (reintentar) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-sm-action';
+          b.textContent = 'Reintentar';
+          b.addEventListener('click', () => reintentar());
+          box.appendChild(b);
+        }
+        return box;
+      }
+
       let toastTimer = null;
       function toast(message, isError) {
         const el = $('toast-el');
@@ -10505,7 +10542,9 @@
         if (!l || !Array.isArray(l.dias) || !l.dias.length) {
           $('dl-headline').textContent = dlState.error
             ? 'No pudimos calcular tu quincena. Prueba de nuevo en un momento.'
-            : 'Calculando tu quincena…';
+            : l
+              ? 'Aún no hay datos para esta quincena.'
+              : 'Calculando tu quincena…';
           vistaDia.hidden = true;
           vistaReparto.hidden = true;
           $('dl-prog').hidden = true;
@@ -11302,146 +11341,28 @@
       });
       $('dash-meta-ver').addEventListener('click', () => switchTab('metas'));
 
+      // Inicio: la línea de la quincena, «Para hoy» y la meta cargan en
+      // paralelo; cada bloque muestra su propio error con «Reintentar» si su
+      // carga falla, en vez de quedarse en $0 o vacío (revision-ux S4).
       async function renderDashboard() {
-        const hoy = new Date();
-        const y = hoy.getFullYear();
-        const m = hoy.getMonth();
-        const dia = hoy.getDate();
-        const dias = new Date(y, m + 1, 0).getDate();
-        const desde = fechaISO(y, m, 1);
-        const hasta = fechaISO(y, m, dias);
-        const hoyISO = fechaISO(y, m, dia);
+        await Promise.all([cargarLineaQuincena(), cargarParaHoy(), cargarMetaInicio()]);
+      }
 
-        $('dash-periodo').textContent =
-          `${MESES[m].charAt(0).toUpperCase()}${MESES[m].slice(1)} ${y}`;
-
-        try {
-          const [historial, resumen] = await Promise.all([
-            invoke('get_history', { desde, hasta }),
-            invoke('get_summary', { desde, hasta }),
-          ]);
-
-          const movimientos = Array.isArray(historial) ? historial : [];
-          const ingresos = Number(resumen && resumen.ingresos_centavos) || 0;
-          const gastos = Number(resumen && resumen.gastos_centavos) || 0;
-          const balance = Number(resumen && resumen.diferencia_centavos) || ingresos - gastos;
-
-          const ingresosCount = movimientos.filter((x) => x.tipo === 'ingreso').length;
-          const gastosCount = movimientos.filter(
-            (x) => x.tipo === 'gasto' || x.tipo === 'aporte',
-          ).length;
-
-          // Panel protagonista
-          tweenFigure($('dash-balance'), balance, formatSigned);
-          $('dash-hero-sub').innerHTML =
-            `Ingresos <strong>${formatSigned(ingresos)}</strong> menos gastos <strong>${formatSigned(-gastos)}</strong>`;
-
-          // Par de métricas (el count de registros vive en el pie de la gráfica)
-          tweenFigure($('dash-ingresos-total'), ingresos, formatSigned);
-          tweenFigure($('dash-gastos-total'), -gastos, formatSigned);
-          $('dash-ingresos-foot').textContent = plural(ingresosCount, 'registro', 'registros');
-          $('dash-gastos-foot').textContent = plural(gastosCount, 'registro', 'registros');
-          // Movimientos recientes: 5 más nuevos
-          const recientes = [...movimientos]
-            .sort((a, b) => {
-              if (a.fecha !== b.fecha) return a.fecha < b.fecha ? 1 : -1;
-              return String(b.creado_en || '').localeCompare(String(a.creado_en || ''));
-            })
-            .slice(0, 5);
-
-          $('dash-recent-list').innerHTML = recientes.length
-            ? recientes
-                .map((mov) => {
-                  const isIncome = mov.tipo === 'ingreso';
-                  return `
-                    <div class="tx-row" onclick="switchTab('historial')">
-                      <div class="tx-left">
-                        <div class="tx-icon-box ${isIncome ? 'income' : ''}">${getOutlineIcon(mov.categoria || mov.concepto)}</div>
-                        <div class="tx-details">
-                          <span class="tx-concept">${mov.concepto}</span>
-                          <span class="tx-date-category">${fechaCorta(mov.fecha)} · ${mov.origen === 'mensaje' ? 'Rápido' : 'Manual'}</span>
-                        </div>
-                      </div>
-                      <div class="tx-amount ${isIncome ? 'income' : 'expense'}">
-                        ${isIncome ? '+' : '−'} ${formatMoney(mov.monto_centavos)}
-                      </div>
-                    </div>
-                  `;
-                })
-                .join('')
-            : `<div class="empty-line">Aún no hay movimientos este mes. Registra el primero con “+ Gasto” o “+ Ingreso”.</div>`;
-
-          // Día del mes en curso
-          const pct = Math.round((dia / dias) * 100);
-          $('dash-dia-mes').textContent = `Día ${dia} de ${dias}`;
-          $('dash-dia-status').textContent = `${dia} de ${dias} días`;
-          $('dash-dia-sub').textContent =
-            dias - dia === 0 ? 'Último día del mes' : `Quedan ${dias - dia} días`;
-          $('dash-dia-pct').textContent = `${pct}%`;
-          $('dash-dia-ring').style.strokeDashoffset = String(144.51 * (1 - dia / dias));
-
-          // Promedio diario de gasto
-          if (gastos > 0) {
-            $('dash-promedio').innerHTML =
-              `Gasto promedio de <strong>${formatMoney(Math.round(gastos / dia))}</strong> por día en lo que va del mes.`;
-          } else {
-            $('dash-promedio').textContent = 'Sin gastos registrados en el período.';
-          }
-        } catch (e) {
-          console.error('No se pudo cargar el dashboard', e);
-        }
-
-        // 1. Datos reales de Planificación Quincenal (Desglose rápido y Libre Real)
-        try {
-          const plan = await invoke('get_planificacion');
-          if (plan) {
-            const libreReal = Number(plan.libre_real_centavos) || 0;
-            const libreQuincena = Number(plan.libre_quincena_centavos) || 0;
-            // Contrato mixto a propósito: PlanQuincena sale en snake_case, salvo
-            // `resumenesTarjeta` (serde rename, service.rs:149) y sus ítems en
-            // camelCase (`totalCentavos`, service.rs:121). Lo fija el test
-            // test_tarjetas_planificacion.rs:176-184.
-            const atrasados =
-              (plan.atrasados || []).reduce((a, p) => a + (Number(p.monto_centavos) || 0), 0) +
-              (plan.resumenesTarjeta || [])
-                .filter((r) => r.atrasado)
-                .reduce((a, r) => a + (Number(r.totalCentavos) || 0), 0);
-            const apartados = Number(plan.apartados_periodo_centavos) || 0;
-
-            tweenFigure($('dash-libre-real'), libreReal, formatSigned);
-            $('dash-libre-foot').textContent =
-              `Corte ${planCorte || 15} · ${fmtFechaCorta(plan.rango.desde)} a ${fmtFechaCorta(plan.rango.hasta)}`;
-
-            // Actualizar Desglose Rápido en la tarjeta derecha
-            if ($('dash-desglose-quincena'))
-              $('dash-desglose-quincena').textContent = formatSigned(libreQuincena);
-            if ($('dash-desglose-atrasados'))
-              $('dash-desglose-atrasados').textContent = formatSigned(-atrasados);
-            if ($('dash-desglose-apartados'))
-              $('dash-desglose-apartados').textContent = formatSigned(-apartados);
-            if ($('dash-desglose-real'))
-              $('dash-desglose-real').textContent = formatSigned(libreReal);
-          } else {
-            $('dash-libre-real').textContent = formatMoney(0);
-            $('dash-libre-foot').textContent = '—';
-          }
-        } catch (e) {
-          console.error('Error cargando planificacion en dashboard', e);
-          $('dash-libre-real').textContent = formatMoney(0);
-        }
-
-        // Línea de la quincena (rediseño B, etapa 1)
-        await cargarLineaQuincena();
-
-        // 2. Compromisos Reales en Próximos Pagos (Vencimientos reales)
+      async function cargarParaHoy() {
         try {
           const v = await invoke('get_vencimientos');
-          renderParaHoy(v);
+          renderParaHoy(v || {});
         } catch (e) {
           console.error('Error cargando vencimientos en dashboard', e);
+          $('dash-hoy-cuenta').textContent = '';
+          $('dash-para-hoy').replaceChildren(
+            errorCarga('No se pudieron cargar tus pagos de hoy', cargarParaHoy),
+          );
         }
+      }
 
-        // 3. Meta Real en Tarjeta de Plan de Ahorro
+      async function cargarMetaInicio() {
+        $('dash-meta-error')?.remove();
         try {
           const metas = await invoke('list_metas');
           const activas = (metas || []).filter((m) => m.meta.estado === 'activa');
@@ -11462,7 +11383,7 @@
             const objetivo = Number(m.monto_objetivo_centavos) || 0;
             const faltante = Math.max(0, objetivo - acumulado);
             const pct = objetivo > 0 ? Math.min(100, Math.round((acumulado / objetivo) * 100)) : 0;
-
+  
             $('dash-meta-nombre').textContent = m.nombre;
             $('dash-meta-montos-wrap').style.display = 'block';
             $('dash-meta-ahorrado').textContent = formatMoney(acumulado);
@@ -11481,6 +11402,15 @@
           }
         } catch (e) {
           console.error('Error cargando metas en dashboard', e);
+          dashMetaActiva = null;
+          $('dash-meta-nombre').textContent = 'Tu meta';
+          $('dash-meta-montos-wrap').style.display = 'none';
+          $('dash-meta-estado').style.display = 'none';
+          $('dash-meta-pct').textContent = '—';
+          $('dash-meta-ring-wrap').style.background = 'conic-gradient(var(--line) 0% 100%)';
+          const err = errorCarga('No se pudo cargar tu meta', cargarMetaInicio);
+          err.id = 'dash-meta-error';
+          $('dash-meta-apartar').before(err);
         }
       }
 
@@ -12628,6 +12558,7 @@
 
       // RESUMEN SQLITE (ENRIQUECIDO CON MÉTRICAS, CATEGORÍAS Y EQUILIBRIO DE PESOS)
       async function cargarResumen() {
+        $('resumen-error').replaceChildren();
         try {
           const desde = $('resumen-desde').value || null;
           const hasta = $('resumen-hasta').value || null;
@@ -12747,6 +12678,11 @@
           }
         } catch (e) {
           console.error('No se pudo cargar el resumen', e);
+          $('resumen-balance').textContent = '—';
+          $('resumen-rango').textContent = 'Sin datos';
+          $('resumen-error').replaceChildren(
+            errorCarga('No se pudo cargar el resumen del período', cargarResumen),
+          );
         }
       }
 
@@ -12917,11 +12853,15 @@
       async function renderVencimientos() {
         let v;
         try {
-          v = await invoke('get_vencimientos');
+          v = (await invoke('get_vencimientos')) || {};
+          pagosDatos.errorVenc = false;
         } catch (e) {
           console.error('Error cargando vencimientos', e);
+          pagosDatos.errorVenc = true;
+          renderProximosPagos();
           return;
         }
+        pagosDatos.vencCargados = true;
         const badge = $('badge-compromisos');
         const pendientes = (v.atrasados?.length || 0) + (v.hoy?.length || 0);
         badge.textContent = pendientes;
@@ -12941,7 +12881,15 @@
       // card statements. Urgent and near groups are always complete; far
       // groups show PX_LIMITE rows and the rest behind "Ver N más".
       // =======================================================================
-      const pagosDatos = { vencimientos: [], programados: [], programadosTotal: 0 };
+      // vencCargados/errorVenc: hasta que llega la primera respuesta (o si
+      // falla) la lista no dice «No tienes pagos» ni el chip «Al día» (S4).
+      const pagosDatos = {
+        vencimientos: [],
+        programados: [],
+        programadosTotal: 0,
+        vencCargados: false,
+        errorVenc: false,
+      };
       const pxExpandidos = new Set();
       const PX_LIMITE = 3;
       const PX_GRUPOS = [
@@ -13057,6 +13005,21 @@
       function renderProximosPagos() {
         const cont = $('pagos-proximos');
         if (!cont) return;
+        if (pagosDatos.errorVenc || !pagosDatos.vencCargados) {
+          const chip = $('pagos-chip-urg');
+          chip.classList.remove('is-ok');
+          chip.disabled = true;
+          chip.lastChild.textContent = pagosDatos.errorVenc ? 'Sin datos' : 'Cargando…';
+          $('pagos-frase').textContent = pagosDatos.errorVenc
+            ? 'No pudimos revisar tus pagos.'
+            : 'Revisando tus pagos…';
+          if (pagosDatos.errorVenc) {
+            cont.replaceChildren(errorCarga('No se pudieron cargar tus pagos', cargarCompromisos));
+          } else {
+            cont.innerHTML = '<p class="px-vacio">Cargando pagos…</p>';
+          }
+          return;
+        }
         const items = pxItems();
         const porGrupo = PX_GRUPOS.map((g) => ({ ...g, items: [] }));
         items.forEach((it) => porGrupo.find((g) => g.max(it.dias)).items.push(it));
@@ -13171,10 +13134,13 @@
       async function renderListaCompromisos() {
         let items;
         try {
-          items = await invoke('list_compromisos');
+          items = (await invoke('list_compromisos')) || [];
           compromisosCache = items;
         } catch (e) {
           console.error('Error cargando compromisos', e);
+          $('comp-lista').replaceChildren(
+            errorCarga('No se pudieron cargar tus pagos fijos', renderListaCompromisos),
+          );
           return;
         }
         const lista = $('comp-lista');
@@ -13618,9 +13584,22 @@
       async function cargarPlanificacion(desde = null) {
         try {
           const plan = await invoke('get_planificacion', desde ? { desde } : {});
+          $('plan-error').replaceChildren();
           if (plan) renderPlanificacion(plan);
         } catch (e) {
           console.error('No se pudo cargar la planificación', e);
+          ['plan-tienes', 'plan-por-pagar', 'plan-libre-real'].forEach((id) => {
+            $(id).textContent = '—';
+          });
+          $('plan-tienes-s').textContent = '';
+          $('plan-por-pagar-s').textContent = '';
+          $('plan-libre-s').textContent = '';
+          $('plan-por-pagar-lista').replaceChildren();
+          $('plan-error').replaceChildren(
+            errorCarga('No se pudo calcular esta quincena', () =>
+              cargarPlanificacion(planRango ? planRango.desde : desde),
+            ),
+          );
         }
         // La sección de gastos programados se refresca junto con el plan
         // (apertura de Planificación, cambio de quincena y post-acciones).
@@ -13695,6 +13674,8 @@
           );
         } catch (e) {
           console.error('No se pudieron cargar los gastos programados', e);
+          // Sin aviso, Próximos pagos se vería completo aunque le falten estos.
+          toast('No se pudieron cargar los gastos programados', true);
         }
       }
 
