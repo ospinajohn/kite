@@ -3671,7 +3671,8 @@
         transition: background-color 140ms ease;
       }
 
-      .table-row:hover {
+      .table-row:hover,
+      .table-row:focus-visible {
         background: var(--surface-2);
       }
 
@@ -9732,7 +9733,7 @@
           ></div>
           <div style="display: flex; justify-content: flex-end; gap: 8px">
             <button class="btn-cancel" id="btn-cancelar-propuesta" type="button">Cancelar</button>
-            <button class="btn-submit" id="btn-confirmar-propuesta" type="button">
+            <button class="btn-submit" id="btn-confirmar-propuesta" data-foco-inicial type="button">
               Confirmar y guardar
             </button>
           </div>
@@ -9911,7 +9912,7 @@
         <div class="modal-body">
           <p class="confirm-copy" id="confirmacion-mensaje"></p>
           <div class="modal-actions" style="margin-top: 20px; justify-content: flex-end">
-            <button class="btn-cancel" id="btn-cancelar-confirmacion" type="button">
+            <button class="btn-cancel" id="btn-cancelar-confirmacion" data-foco-inicial type="button">
               Cancelar
             </button>
             <button class="btn-danger" id="btn-aceptar-confirmacion" type="button">
@@ -10189,7 +10190,6 @@
           $('modal-confirmacion').classList.add('open');
           $('modal-confirmacion').setAttribute('aria-hidden', 'false');
           document.body.classList.add('modal-open');
-          setTimeout(() => $('btn-aceptar-confirmacion').focus(), 0);
         });
       }
 
@@ -12228,7 +12228,7 @@
                     ? 'Rápido'
                     : 'Manual';
                 return `
-                  <tr class="table-row" onclick="abrirDetalleTx('${m.id}')" title="Ver detalle">
+                  <tr class="table-row" tabindex="0" data-tx-id="${m.id}" onclick="abrirDetalleTx('${m.id}')" title="Ver detalle">
                     <td class="table-cell-concept">
                       <div class="tx-left">
                         <div class="tx-icon-box ${iconClass}">${isAporte ? '◎' : getOutlineIcon(m.categoria || m.concepto)}</div>
@@ -12376,6 +12376,15 @@
       // DETALLE Y ELIMINACIÓN
       let movimientoSeleccionado = null;
       let editandoEsAporte = false;
+
+      // Las filas de movimientos se abren también con Enter o Espacio (revision-ux S10).
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const fila = e.target.closest?.('tr.table-row[data-tx-id]');
+        if (!fila || e.target !== fila) return;
+        e.preventDefault();
+        abrirDetalleTx(fila.dataset.txId);
+      });
 
       function abrirDetalleTx(id) {
         const m = cacheHistorial.find((x) => x.id === id);
@@ -12807,23 +12816,123 @@
           e.preventDefault();
           openCommand();
         } else if (e.key === 'Escape') {
-          if (commandOpen) closeCommand();
-          if ($('modal-ajustes').classList.contains('open')) cerrarAjustes();
-          if ($('modal-apartado').classList.contains('open')) cerrarModalApartado();
-          if ($('modal-registro').classList.contains('open')) closeModalRegistro();
-          if ($('modal-detalle-tx').classList.contains('open')) cerrarDetalleTx();
-          if ($('modal-propuesta').classList.contains('open')) {
-            $('modal-propuesta').classList.remove('open');
-            document.body.classList.remove('modal-open');
+          if (commandOpen) {
+            closeCommand();
+            return;
           }
-          if ($('modal-compromiso').classList.contains('open')) cerrarModalCompromiso();
-          if ($('modal-pago-compromiso').classList.contains('open')) cerrarModalPagoCompromiso();
-          if ($('modal-lista-apartados').classList.contains('open')) cerrarModalListaApartados();
-          if ($('modal-gasto-programado').classList.contains('open'))
-            cerrarModalGastoProgramado();
-          if ($('modal-confirmar-gasto').classList.contains('open'))
-            cerrarModalConfirmarGasto();
+          // Un menú de fila abierto se cierra primero (tiene su propio handler).
+          if (document.querySelector('details.row-menu[open]')) return;
+          const modal = modalDeArriba();
+          if (modal) {
+            e.preventDefault();
+            cerrarModalConEscape(modal);
+          }
+        } else if (e.key === 'Tab') {
+          const modal = modalDeArriba();
+          if (modal) atraparTab(e, modal);
         }
+      });
+
+      // Modales accesibles (revision-ux S11). Cada .modal-overlay, al abrirse
+      // (clase .open), deja de estar aria-hidden, recibe el foco y no lo deja
+      // salir con Tab; al cerrarse, el foco vuelve a donde estaba.
+      const SELECTOR_FOCO =
+        'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), ' +
+        'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      // Botones que cierran cada modal, en orden de preferencia.
+      const CIERRES_ESC = [
+        '#ob-skip',
+        '#btn-cancelar-propuesta',
+        '#btn-cancelar-confirmacion',
+        '.modal-close',
+        '[id^="btn-cerrar"]',
+      ];
+      const modalFocoPrevio = new WeakMap();
+
+      function modalDeArriba() {
+        const abiertos = document.querySelectorAll('.modal-overlay.open');
+        return abiertos.length ? abiertos[abiertos.length - 1] : null;
+      }
+
+      function focusablesDe(modal) {
+        return [...modal.querySelectorAll(SELECTOR_FOCO)].filter(
+          (el) => el.getClientRects().length > 0,
+        );
+      }
+
+      function cerrarModalConEscape(modal) {
+        for (const sel of CIERRES_ESC) {
+          const btn = modal.querySelector(sel);
+          if (btn) {
+            btn.click();
+            return;
+          }
+        }
+        modal.classList.remove('open');
+      }
+
+      function atraparTab(e, modal) {
+        const items = focusablesDe(modal);
+        if (!items.length) {
+          e.preventDefault();
+          return;
+        }
+        const primero = items[0];
+        const ultimo = items[items.length - 1];
+        const dentro = modal.contains(document.activeElement);
+        if (e.shiftKey && (document.activeElement === primero || !dentro)) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && (document.activeElement === ultimo || !dentro)) {
+          e.preventDefault();
+          primero.focus();
+        }
+      }
+
+      function alAbrirModal(modal) {
+        modal.setAttribute('aria-hidden', 'false');
+        const previo = document.activeElement;
+        if (previo && !modal.contains(previo)) modalFocoPrevio.set(modal, previo);
+        // Después del código que abrió el modal: si ya movió el foco adentro, se respeta.
+        // Mientras la transición arranca el modal sigue en visibility: hidden y
+        // focus() no tiene efecto, así que se reintenta unos cuadros.
+        let intentos = 0;
+        const enfocar = () => {
+          if (!modal.classList.contains('open') || modal.contains(document.activeElement)) return;
+          const items = focusablesDe(modal);
+          const inicial =
+            items.find((el) => el.hasAttribute('data-foco-inicial')) ||
+            items.find((el) => el.matches('input, select, textarea')) ||
+            items.find((el) => !el.matches('.modal-close, .btn-danger')) ||
+            items[0];
+          inicial?.focus();
+          if (!modal.contains(document.activeElement) && ++intentos < 20) {
+            requestAnimationFrame(enfocar);
+          }
+        };
+        setTimeout(enfocar, 0);
+      }
+
+      function alCerrarModal(modal) {
+        modal.setAttribute('aria-hidden', 'true');
+        const previo = modalFocoPrevio.get(modal);
+        modalFocoPrevio.delete(modal);
+        const foco = document.activeElement;
+        const focoPerdido = !foco || foco === document.body || modal.contains(foco);
+        if (previo && previo.isConnected && focoPerdido) previo.focus();
+        // Si queda otro modal abierto debajo, el fondo sigue bloqueado.
+        if (modalDeArriba()) document.body.classList.add('modal-open');
+      }
+
+      document.querySelectorAll('.modal-overlay').forEach((modal) => {
+        let abierto = modal.classList.contains('open');
+        new MutationObserver(() => {
+          const ahora = modal.classList.contains('open');
+          if (ahora === abierto) return;
+          abierto = ahora;
+          if (ahora) alAbrirModal(modal);
+          else alCerrarModal(modal);
+        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
       });
 
       // =======================================================================
