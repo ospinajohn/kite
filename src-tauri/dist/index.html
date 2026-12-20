@@ -4492,6 +4492,187 @@
           display: none;
         }
       }
+      /* Planificación opción B: tienes hoy → menos por pagar → libre. */
+      .plan-cuenta {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .pc-box {
+        flex: 1;
+        min-width: 0;
+        padding: 22px;
+        border-radius: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .pc-box.is-libre {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+      .pc-box.is-libre.is-falta {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: rgba(239, 68, 68, 0.4);
+      }
+      .pc-k {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink-3);
+      }
+      .pc-v {
+        margin-top: 4px;
+        font-size: 2.4rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+      .pc-box.is-libre .pc-v {
+        color: #10b981;
+      }
+      .pc-box.is-libre.is-falta .pc-v {
+        color: #f87171;
+      }
+      .pc-s {
+        margin-top: 6px;
+        font-size: 0.78rem;
+        color: var(--ink-3);
+      }
+      .pc-mid {
+        flex: none;
+        width: 170px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .pc-mid .pc-s {
+        margin-top: 2px;
+      }
+      .pc-mid-v {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #f87171;
+        white-space: nowrap;
+      }
+      .pc-arrow {
+        margin-top: 4px;
+        font-size: 1.4rem;
+        color: var(--ink-3);
+      }
+      .pc-lineas {
+        display: grid;
+        margin-top: 10px;
+        font-size: 1rem;
+      }
+      .pc-lineas > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 54px;
+        border-top: 1px solid var(--line);
+      }
+      .pc-lineas > div > span {
+        color: var(--ink-2);
+      }
+      .pc-lineas > div > strong {
+        font-size: 1.05rem;
+        font-weight: 750;
+        color: var(--ink);
+      }
+      .plan-abajo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .plan-abajo > .card {
+        margin: 0;
+      }
+      .pp-lista {
+        margin-top: 10px;
+      }
+      .pp-fila {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 54px;
+        border-top: 1px solid var(--line);
+      }
+      .pp-dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #f43f5e;
+      }
+      .pp-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .pp-concepto {
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .pp-detalle {
+        font-size: 0.78rem;
+        color: var(--ink-3);
+      }
+      .pp-monto {
+        font-weight: 750;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .pp-pie {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 44px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        font-size: 0.8rem;
+        color: var(--ink-3);
+      }
+      .plan-sim {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .plan-sim h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 750;
+      }
+      .pc-lineas > .is-total > span,
+      .pc-lineas > .is-total > strong {
+        color: var(--ink);
+        font-weight: 800;
+      }
+      :root:not([data-theme='dark']) .pc-box.is-libre .pc-v {
+        color: #059669;
+      }
+      :root:not([data-theme='dark']) .pc-box.is-libre.is-falta .pc-v,
+      :root:not([data-theme='dark']) .pc-mid-v {
+        color: #dc2626;
+      }
+      @media (max-width: 760px) {
+        .plan-cuenta {
+          flex-direction: column;
+        }
+        .pc-mid {
+          width: auto;
+        }
+        .pc-arrow {
+          transform: rotate(90deg);
+        }
+        .plan-abajo {
+          grid-template-columns: 1fr;
+        }
+      }
       .dl-actions {
         display: flex;
         flex-wrap: wrap;
@@ -8100,7 +8281,7 @@
             <div class="top-title">
               <div>
                 <h1>Planificación</h1>
-                <p>Tu dinero libre real quincenal y proyección de compromisos.</p>
+                <p id="plan-sub">&mdash;</p>
               </div>
               <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
                 <div class="quick-period-pills">
@@ -8118,156 +8299,63 @@
               </div>
             </div>
 
-            <div class="grid-2col-ref6">
-              <!-- Columna Izquierda: Proyecciones Clave (Libre Real) + Ajuste Quincenal -->
-              <div class="left">
-                <!-- Anchor Card con el Libre Real Protagonista -->
-                <section class="anchor">
-                  <p class="label">Dinero Libre Real (Quincena)</p>
-                  <p class="val num" id="plan-libre-real">+ $ 0</p>
-                  <p class="meta">Descuenta gastos registrados y atrasados previos</p>
-                  <div class="row" role="list">
-                    <div class="mini" role="listitem">
-                      <div class="k">Libre período</div>
-                      <div class="v num" id="plan-libre-quincena">+ $ 0</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Ingresos est.</div>
-                      <div class="v num" id="plan-ingresos" style="color: var(--income)">+ $ 0</div>
-                    </div>
-                    <div class="mini" role="listitem">
-                      <div class="k">Gastos est.</div>
-                      <div class="v num" id="plan-gastos" style="color: var(--expense)">− $ 0</div>
-                    </div>
-                  </div>
-                  <div class="logo-mark">KITE PLAN</div>
-                </section>
-
-                <!-- Simulador de Nuevas Deudas / Decisiones -->
-                <section
-                  class="card"
-                  style="border-style: dashed; border-color: var(--line-strong)"
-                >
-                  <div class="head">
-                    <div>
-                      <h2>Simulador de Impacto</h2>
-                      <span class="sub">Evalúa un nuevo crédito o cuota sin alterar tus datos</span>
-                    </div>
-                  </div>
-                  <p class="sub" style="margin: 4px 0 14px; line-height: 1.4">
-                    Proyecta cómo afectaría una nueva cuota a tu disponible quincenal antes de
-                    adquirirla.
-                  </p>
-                  <button
-                    class="btn-sm-action primary"
-                    id="btn-abrir-simulador-deuda"
-                    type="button"
-                    style="width: 100%; justify-content: center; padding: 9px 16px"
-                  >
-                    + Simular nueva cuota o deuda
-                  </button>
-                </section>
+            <!-- Dos números: lo que tienes hoy y lo que queda libre tras pagar -->
+            <section class="plan-cuenta" aria-label="Cuenta de la quincena">
+              <div class="pc-box">
+                <div class="pc-k" id="plan-tienes-k">Tienes hoy</div>
+                <div class="pc-v num" id="plan-tienes">$ 0</div>
+                <div class="pc-s" id="plan-tienes-s">&mdash;</div>
               </div>
-
-              <!-- Columna Derecha: Desglose Analítico + Compromisos del período -->
-              <div class="right">
-                <!-- Desglose Quincenal Detallado (Espejo simétrico de la tarjeta ancla) -->
-                <section
-                  class="card"
-                  id="plan-card-desglose-top"
-                  style="
-                    min-height: 215px;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                  "
-                >
-                  <div class="head">
-                    <div>
-                      <h2>Desglose del período</h2>
-                      <span class="sub">Flujos calculados para este ciclo</span>
-                    </div>
-                  </div>
-                  <div style="display: grid; gap: 10px; font-size: 0.92rem; margin-top: 4px">
-                    <div style="display: flex; justify-content: space-between; align-items: center">
-                      <span style="color: var(--ink-3)">Ingresos calculados</span>
-                      <strong
-                        class="num"
-                        id="plan-desglose-ingresos-mirror"
-                        style="color: var(--income)"
-                        >+ $ 0</strong
-                      >
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center">
-                      <span style="color: var(--ink-3)">Gastos calculados</span>
-                      <strong
-                        class="num"
-                        id="plan-desglose-gastos-mirror"
-                        style="color: var(--expense)"
-                        >− $ 0</strong
-                      >
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center">
-                      <span style="color: var(--ink-3)">Apartados a metas</span>
-                      <strong class="num" id="plan-apartados" style="color: var(--ink)"
-                        >− $ 0</strong
-                      >
-                    </div>
-                    <div
-                      style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        padding-top: 10px;
-                        border-top: 1px solid var(--line);
-                      "
-                    >
-                      <span style="font-weight: 700">Balance proyectado</span>
-                      <strong class="num" style="color: var(--blue); font-weight: 800"
-                        >En curso</strong
-                      >
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Compromisos y Atrasados -->
-                <section class="card">
-                  <div class="head">
-                    <div>
-                      <h2>Compromisos pendientes del período</h2>
-                      <span class="sub">Pagos fijos aún no registrados</span>
-                    </div>
-                  </div>
-                  <div id="plan-pendientes" style="margin-top: 6px"></div>
-                </section>
-
-                <!-- Resúmenes de tarjeta (feature 009): línea propia del libre -->
-                <section class="card" id="card-resumenes-tarjeta">
-                  <div class="head">
-                    <div>
-                      <h2>Resúmenes de tarjeta</h2>
-                      <span class="sub">Cerrados sin pagar — restan del libre</span>
-                    </div>
-                  </div>
-                  <p class="panel-note" style="margin: 0 0 4px">
-                    Un resumen cerrado sin pagar resta del «Libre de la quincena» en la quincena de su
-                    vencimiento, igual que un compromiso.
-                  </p>
-                  <div id="plan-resumenes-tarjeta" style="margin-top: 6px"></div>
-                </section>
-
-
-                <section class="card">
-                  <div class="head">
-                    <div>
-                      <h2 style="color: #dc2626">Atrasados de quincenas anteriores</h2>
-                      <span class="sub">Impactan directamente tu libre real</span>
-                    </div>
-                  </div>
-                  <div id="plan-atrasados" style="margin-top: 6px"></div>
-                </section>
+              <div class="pc-mid">
+                <div class="pc-s">menos por pagar</div>
+                <div class="pc-mid-v num" id="plan-por-pagar">$ 0</div>
+                <div class="pc-s" id="plan-por-pagar-s">&mdash;</div>
+                <div class="pc-arrow" aria-hidden="true">&rarr;</div>
               </div>
+              <div class="pc-box is-libre" id="plan-libre-box">
+                <div class="pc-k">Libre de la quincena</div>
+                <div class="pc-v num" id="plan-libre-real">$ 0</div>
+                <div class="pc-s" id="plan-libre-s">Lo que puedes gastar sin quedar corto</div>
+              </div>
+            </section>
+
+            <div class="plan-abajo">
+              <section class="card">
+                <div class="head">
+                  <div>
+                    <h2>Por pagar en esta quincena</h2>
+                    <span class="sub">Pagos fijos sin marcar como pagados</span>
+                  </div>
+                </div>
+                <div class="pp-lista" id="plan-por-pagar-lista"></div>
+              </section>
+
+              <section class="card">
+                <div class="head">
+                  <div>
+                    <h2>De dónde salen</h2>
+                    <span class="sub">Solo cuenta lo que ya registraste</span>
+                  </div>
+                </div>
+                <div class="pc-lineas">
+                  <div><span>Ingresos registrados</span><strong class="num" id="plan-ingresos" style="color: var(--income)">$ 0</strong></div>
+                  <div><span>Gastos registrados</span><strong class="num" id="plan-gastos" style="color: var(--expense)">$ 0</strong></div>
+                  <div><span>Apartado a metas</span><strong class="num" id="plan-apartados">$ 0</strong></div>
+                  <div class="is-total"><span id="plan-tienes-2-k">Tienes hoy</span><strong class="num" id="plan-tienes-2">$ 0</strong></div>
+                </div>
+              </section>
             </div>
+
+            <!-- Simulador de nuevas deudas: barra compacta al final -->
+            <section class="card plan-sim">
+              <div>
+                <h2>Simulador de impacto</h2>
+                <span class="sub">Mira cómo te afectaría una cuota nueva antes de tomarla</span>
+              </div>
+              <button class="btn-sm-action" id="btn-abrir-simulador-deuda" type="button">
+                + Simular cuota
+              </button>
+            </section>
           </div>
         </section>
 
@@ -13289,6 +13377,8 @@
           await cargarCompromisos();
           await cargarHistorial();
           renderDashboard();
+          // Planificación también muestra el botón Pagar: recalcula su libre.
+          if (planRango) cargarPlanificacion(planRango.desde);
           toast('Pago registrado');
         } catch (err) {
           toast(`Error: ${err}`);
@@ -13348,85 +13438,128 @@
         return planQuincenaDeFecha(new Date(y, m, 1), corte);
       }
 
-      function listaPlanCompromisos(titulo, items, clase) {
-        const filas = items.length
-          ? items
-              .map(
-                (p) => `
-              <div class="comp-item ${clase}">
-                <div class="comp-item-main">
-                  <div class="comp-item-concepto">${escapeHtml(p.concepto)}</div>
-                  <div class="comp-item-detalle">Vence ${fmtFechaCorta(p.fecha)}</div>
-                </div>
-                <div class="comp-item-monto">− ${formatMoney(p.monto_centavos)}</div>
-              </div>`,
-              )
-              .join('')
-          : `<p class="plan-empty-line">Ninguno.</p>`;
-        return `<div class="comp-group-title">${titulo}</div>${filas}`;
+      // Opción B: "Tienes hoy" − "por pagar" = "Libre de la quincena".
+      // Tienes hoy = ingresos − gastos − apartados (el mismo número de Inicio);
+      // por pagar = todo lo que el backend restó después (compromisos del
+      // período, resúmenes de tarjeta y atrasados), así la cuenta siempre cuadra.
+      function renderCuentaPlan(plan) {
+        const ingresos = Number(plan.ingresos_centavos) || 0;
+        const gastos = Number(plan.gastos_centavos) || 0;
+        const apartados = Number(plan.apartados_periodo_centavos) || 0;
+        const libre = Number(plan.libre_real_centavos) || 0;
+        const tienes = ingresos - gastos - apartados;
+        const porPagar = tienes - libre;
+        const fmt = (c) => (c < 0 ? formatSigned(c) : formatMoney(c));
+
+        tweenFigure($('plan-tienes'), tienes, fmt);
+        tweenFigure($('plan-libre-real'), libre, fmt);
+        $('plan-tienes-2').textContent = fmt(tienes);
+        $('plan-ingresos').textContent = ingresos ? formatSigned(ingresos) : formatMoney(0);
+        $('plan-gastos').textContent = gastos ? formatSigned(-gastos) : formatMoney(0);
+        const enCurso = planQuincenaDeFecha(new Date(), planCorte);
+        const esHoy = plan.rango.desde === enCurso.desde && plan.rango.hasta === enCurso.hasta;
+        const tienesK = esHoy ? 'Tienes hoy' : 'Tienes en esta quincena';
+        $('plan-tienes-k').textContent = tienesK;
+        $('plan-tienes-2-k').textContent = tienesK;
+        $('plan-apartados').textContent = apartados ? formatSigned(-apartados) : formatMoney(0);
+        $('plan-tienes-s').textContent = apartados
+          ? `Entró ${formatMoney(ingresos)} − gastaste ${formatMoney(gastos)} − apartaste ${formatMoney(apartados)}`
+          : `Entró ${formatMoney(ingresos)} − gastaste ${formatMoney(gastos)}`;
+
+        const nombres = [
+          ...(plan.pendientes_periodo || []).map((p) => p.concepto),
+          ...(Array.isArray(plan.resumenesTarjeta) ? plan.resumenesTarjeta : []).map(
+            (r) => r.tarjetaNombre || r.nombre || 'Tarjeta',
+          ),
+          ...(plan.atrasados || []).map((p) => p.concepto),
+        ].filter(Boolean);
+        $('plan-por-pagar').textContent = porPagar > 0 ? formatSigned(-porPagar) : formatMoney(0);
+        $('plan-por-pagar-s').textContent = !nombres.length
+          ? 'Nada por pagar'
+          : nombres.length <= 2
+            ? nombres.join(' y ')
+            : `${nombres.slice(0, 2).join(', ')} y ${nombres.length - 2} más`;
+
+        $('plan-libre-box').classList.toggle('is-falta', libre < 0);
+        $('plan-libre-s').textContent =
+          libre < 0
+            ? 'Te falta esta plata para cubrir lo que debes pagar'
+            : `Lo que puedes gastar hasta el ${Number(String(plan.rango.hasta).slice(8, 10))} sin quedar corto`;
       }
 
-      // Resúmenes de tarjeta cerrados sin pagar (feature 009): línea propia en
-      // el desglose del libre. El backend ya los restó del libre (C1/FR-T08);
-      // aquí solo se muestran. El campo todavía puede no venir → lista vacía.
-      function listaPlanResumenesTarjeta(items) {
-        const filas = items.length
-          ? items
-              .map(
-                (r) => `
-              <div class="comp-item">
-                <div class="comp-item-main">
-                  <div class="comp-item-concepto">${escapeHtml(
-                    r.tarjetaNombre || r.nombre || 'Tarjeta',
-                  )} · ${escapeHtml(r.periodo || '')}</div>
-                  <div class="comp-item-detalle">${
-                    r.fechaVencimiento
-                      ? `Vence ${fmtFechaCorta(r.fechaVencimiento)} — `
-                      : ''
-                  }resta del libre de esa quincena</div>
-                </div>
-                <div class="comp-item-monto">− ${formatMoney(r.totalCentavos || 0)}</div>
-              </div>`,
-              )
-              .join('')
-          : `<p class="plan-empty-line">Ninguno.</p>`;
-        return `<div class="comp-group-title">Resúmenes de tarjeta sin pagar</div>${filas}`;
+      // "16 al 31 de diciembre · en curso" (o "21 de diciembre al 20 de enero").
+      function subtituloQuincena(rango) {
+        const [, m1, d1] = String(rango.desde).split('-').map(Number);
+        const [, m2, d2] = String(rango.hasta).split('-').map(Number);
+        const fechas =
+          m1 === m2
+            ? `${d1} al ${d2} de ${MESES[m2 - 1]}`
+            : `${d1} de ${MESES[m1 - 1]} al ${d2} de ${MESES[m2 - 1]}`;
+        const hoy = todayStr();
+        const estado =
+          hoy < rango.desde ? 'próxima' : hoy > rango.hasta ? 'ya pasó' : 'en curso';
+        return `${fechas} · ${estado}`;
       }
+
+      // Una sola lista con todo lo que resta del libre: compromisos del período,
+      // atrasados de antes y resúmenes de tarjeta. Los compromisos tienen "Pagar"
+      // (abre el mismo modal de Pagos); las tarjetas se pagan desde Pagos.
+      function listaPorPagar(plan) {
+        const fila = (concepto, detalle, monto, boton) => `
+          <div class="pp-fila">
+            <span class="pp-dot" aria-hidden="true"></span>
+            <div class="pp-main">
+              <div class="pp-concepto">${escapeHtml(concepto)}</div>
+              <div class="pp-detalle">${detalle}</div>
+            </div>
+            <div class="pp-monto num">${formatMoney(monto)}</div>
+            ${boton}
+          </div>`;
+        const botonPagar = (p) =>
+          `<button class="btn-sm-action" type="button" data-plan-pagar="${escapeHtml(String(p.compromiso_id))}" data-periodo="${escapeHtml(p.periodo_key || '')}" data-monto="${Number(p.monto_centavos) || 0}" data-concepto="${escapeHtml(p.concepto || '')}">Pagar</button>`;
+        const pendientes = plan.pendientes_periodo || [];
+        const atrasados = plan.atrasados || [];
+        const tarjetas = Array.isArray(plan.resumenesTarjeta) ? plan.resumenesTarjeta : [];
+        const filas = [
+          ...atrasados.map((p) =>
+            fila(p.concepto, `Atrasado · venció ${fechaCorta(p.fecha)}`, p.monto_centavos, botonPagar(p)),
+          ),
+          ...pendientes.map((p) =>
+            fila(p.concepto, `Vence ${fechaCorta(p.fecha)}`, p.monto_centavos, botonPagar(p)),
+          ),
+          ...tarjetas.map((r) =>
+            fila(
+              `${r.tarjetaNombre || r.nombre || 'Tarjeta'}${r.periodo ? ` · ${r.periodo}` : ''}`,
+              r.fechaVencimiento ? `Resumen de tarjeta · vence ${fechaCorta(r.fechaVencimiento)}` : 'Resumen de tarjeta',
+              r.totalCentavos || 0,
+              '',
+            ),
+          ),
+        ];
+        const vacios = [];
+        if (!pendientes.length) vacios.push('Pagos fijos');
+        if (!tarjetas.length) vacios.push('Tarjetas sin pagar');
+        if (!atrasados.length) vacios.push('Atrasados de antes');
+        const pie = vacios.length
+          ? `<div class="pp-pie"><span>${vacios.join(' · ')}</span><span>Ninguno</span></div>`
+          : '';
+        return (filas.length ? filas.join('') : '') + pie;
+      }
+
+      $('plan-por-pagar-lista').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-plan-pagar]');
+        if (!btn) return;
+        abrirPagoCompromiso(btn.dataset.planPagar, btn.dataset.periodo, Number(btn.dataset.monto));
+        if (btn.dataset.concepto) $('pago-concepto').textContent = btn.dataset.concepto;
+      });
 
       function renderPlanificacion(plan) {
         planRango = plan.rango;
         $('plan-rango').textContent =
-          `${fmtFechaCorta(plan.rango.desde)} — ${fmtFechaCorta(plan.rango.hasta)}`;
-        tweenFigure(
-          $('plan-libre-quincena'),
-          Number(plan.libre_quincena_centavos) || 0,
-          formatSigned,
-        );
-        tweenFigure($('plan-libre-real'), Number(plan.libre_real_centavos) || 0, formatSigned);
-        const valIngresos = formatSigned(Number(plan.ingresos_centavos) || 0);
-        const valGastos = formatSigned(-(Number(plan.gastos_centavos) || 0));
-        $('plan-ingresos').textContent = valIngresos;
-        $('plan-gastos').textContent = valGastos;
-        if ($('plan-desglose-ingresos-mirror'))
-          $('plan-desglose-ingresos-mirror').textContent = valIngresos;
-        if ($('plan-desglose-gastos-mirror'))
-          $('plan-desglose-gastos-mirror').textContent = valGastos;
-        $('plan-apartados').textContent = formatSigned(
-          -(Number(plan.apartados_periodo_centavos) || 0),
-        );
-        $('plan-pendientes').innerHTML = listaPlanCompromisos(
-          'Compromisos del período (sin pagar)',
-          plan.pendientes_periodo || [],
-          '',
-        );
-        $('plan-atrasados').innerHTML = listaPlanCompromisos(
-          'Atrasados de quincenas anteriores',
-          plan.atrasados || [],
-          'atrasado',
-        );
-        $('plan-resumenes-tarjeta').innerHTML = listaPlanResumenesTarjeta(
-          Array.isArray(plan.resumenesTarjeta) ? plan.resumenesTarjeta : [],
-        );
+          `${fechaCorta(plan.rango.desde)} – ${fechaCorta(plan.rango.hasta)}`;
+        $('plan-sub').textContent = subtituloQuincena(plan.rango);
+        renderCuentaPlan(plan);
+        $('plan-por-pagar-lista').innerHTML = listaPorPagar(plan);
         const enCurso = planQuincenaDeFecha(new Date(), planCorte);
         $('btn-plan-hoy').classList.toggle(
           'active',
