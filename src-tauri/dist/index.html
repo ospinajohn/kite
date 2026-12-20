@@ -10099,6 +10099,39 @@
       // Aviso breve, anunciado por el lector de pantalla (role=status). Los
       // errores se quedan más tiempo para que alcancen a leerse; sin `isError`
       // se deduce del texto. Un aviso nuevo reinicia el tiempo del anterior.
+      // Envío de formulario sin duplicados (revision-ux S3): mientras el
+      // handler espera al backend, los botones de envío del formulario (también
+      // los asociados con form="...") quedan desactivados y un segundo envío
+      // (doble clic, doble Enter) se ignora.
+      function alEnviar(formId, handler) {
+        const form = $(formId);
+        let ocupado = false;
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (ocupado) return;
+          ocupado = true;
+          const botones = [...form.elements].filter((el) => el.type === 'submit');
+          botones.forEach((b) => (b.disabled = true));
+          try {
+            await handler(e);
+          } finally {
+            ocupado = false;
+            botones.forEach((b) => (b.disabled = false));
+          }
+        });
+      }
+
+      // Lo mismo para un botón suelto que llama al backend.
+      async function conBotonOcupado(btn, fn) {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        try {
+          return await fn();
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
       let toastTimer = null;
       function toast(message, isError) {
         const el = $('toast-el');
@@ -11108,7 +11141,7 @@
       $('ir-frec').addEventListener('change', () => {
         $('ir-dia2').hidden = $('ir-frec').value !== 'quincenal';
       });
-      $('btn-ir-agregar').addEventListener('click', async () => {
+      $('btn-ir-agregar').addEventListener('click', () => conBotonOcupado($('btn-ir-agregar'), async () => {
         const concepto = $('ir-concepto').value.trim();
         const monto = parseInt($('ir-monto').value, 10);
         const frecuencia = $('ir-frec').value;
@@ -11134,7 +11167,7 @@
         } catch (e) {
           toast(`No se pudo guardar: ${e}`, true);
         }
-      });
+      }));
 
       // «Para hoy» (rediseño B, T5c): atrasados y lo que vence hoy, con su
       // pago directo; si no hay nada, lo próximo. Datos con textContent.
@@ -11166,7 +11199,7 @@
           btn.type = 'button';
           btn.className = 'btn-sm-action primary';
           btn.textContent = 'Confirmar ingreso';
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', () => conBotonOcupado(btn, async () => {
             try {
               await invoke('confirmar_ingreso_recurrente', {
                 id: item.id,
@@ -11181,7 +11214,7 @@
               // Si ya estaba confirmado, la lista refrescada quita el botón.
               cargarIngresosRecurrentes();
             }
-          });
+          }));
           fila.append(chip, info, monto, btn);
           cont.appendChild(fila);
         });
@@ -12119,7 +12152,7 @@
         $('chip-date-yesterday').classList.toggle('active', val === yesterdayStr());
       });
 
-      $('form-registro-unificado').addEventListener('submit', async (e) => {
+      alEnviar('form-registro-unificado', async (e) => {
         e.preventDefault();
         const monto = parseInt($('modal-reg-monto').value, 10);
         const concepto = $('modal-reg-concepto').value.trim();
@@ -12555,7 +12588,7 @@
       $('btn-cerrar-modal-editar').addEventListener('click', cerrarEditarTx);
       $('btn-cancelar-editar').addEventListener('click', cerrarEditarTx);
 
-      $('form-editar-tx').addEventListener('submit', async (e) => {
+      alEnviar('form-editar-tx', async (e) => {
         e.preventDefault();
         const id = $('edit-tx-id').value;
         const monto = parseInt($('edit-tx-monto').value, 10);
@@ -13290,7 +13323,7 @@
         document.body.classList.remove('modal-open');
       }
 
-      $('form-compromiso').addEventListener('submit', async (e) => {
+      alEnviar('form-compromiso', async (e) => {
         e.preventDefault();
         const id = $('comp-id').value;
         const concepto = $('comp-concepto').value.trim();
@@ -13377,7 +13410,7 @@
         document.body.classList.remove('modal-open');
       }
 
-      $('form-pago-compromiso').addEventListener('submit', async (e) => {
+      alEnviar('form-pago-compromiso', async (e) => {
         e.preventDefault();
         try {
           await invoke('confirmar_pago_compromiso', {
@@ -13719,7 +13752,7 @@
         if (e.target === $('modal-gasto-programado')) cerrarModalGastoProgramado();
       });
 
-      $('form-gasto-programado').addEventListener('submit', async (e) => {
+      alEnviar('form-gasto-programado', async (e) => {
         e.preventDefault();
         const id = $('gp-id').value || null;
         const concepto = $('gp-concepto').value.trim();
@@ -13759,7 +13792,7 @@
         if (e.target === $('modal-confirmar-gasto')) cerrarModalConfirmarGasto();
       });
 
-      $('form-confirmar-gasto').addEventListener('submit', async (e) => {
+      alEnviar('form-confirmar-gasto', async (e) => {
         e.preventDefault();
         const id = $('gp-confirm-id').value;
         const monto = parseInt($('gp-confirm-monto').value, 10);
@@ -13997,7 +14030,7 @@
       $('sim-dia-mes').addEventListener('change', simAjustarPrimerVencimiento);
       $('sim-quincena').addEventListener('change', simAjustarPrimerVencimiento);
 
-      $('form-simulador-deuda').addEventListener('submit', async (e) => {
+      alEnviar('form-simulador-deuda', async (e) => {
         e.preventDefault();
         const frec = $('sim-frecuencia').value;
         simAjustarPrimerVencimiento();
@@ -14489,7 +14522,7 @@
         if (e.target === $('modal-deseo')) cerrarModalDeseo();
       });
 
-      $('form-deseo').addEventListener('submit', async (e) => {
+      alEnviar('form-deseo', async (e) => {
         e.preventDefault();
         const id = $('deseo-id').value || null;
         const nombre = $('deseo-nombre').value.trim();
@@ -14545,7 +14578,7 @@
         if (e.target === $('modal-meta')) cerrarModalMeta();
       });
 
-      $('form-meta').addEventListener('submit', async (e) => {
+      alEnviar('form-meta', async (e) => {
         e.preventDefault();
         const id = $('meta-id').value || null;
         const nombre = $('meta-nombre').value.trim();
@@ -14606,7 +14639,7 @@
         if (e.target === $('modal-apartado')) cerrarModalApartado();
       });
 
-      $('form-apartado').addEventListener('submit', async (e) => {
+      alEnviar('form-apartado', async (e) => {
         e.preventDefault();
         const apartadoId = $('apartado-id').value || null;
         const metaId = $('apartado-meta-id').value;
@@ -15192,7 +15225,7 @@
         };
         input.addEventListener('input', actualizar);
         actualizar();
-        confirmar.addEventListener('click', async () => {
+        confirmar.addEventListener('click', () => conBotonOcupado(confirmar, async () => {
           const monto = Math.floor(Number(input.value) || 0);
           if (monto <= 0) return;
           try {
@@ -15205,9 +15238,9 @@
             toast('Pago registrado: el gasto quedó en el Historial');
             await refrescarTrasPagoTarjeta();
           } catch (err) {
-            toast(typeof err === 'string' ? err : 'No se pudo registrar el pago');
+            toast(typeof err === 'string' ? err : 'No se pudo registrar el pago', true);
           }
-        });
+        }));
         panel.appendChild(confirmar);
         panel.appendChild(
           wlEl('p', 'td-muted', 'Estimado con las cuotas que cargaste; el valor real es el de tu extracto.'),
@@ -15502,7 +15535,7 @@
         if (e.target === $('modal-tarjeta')) cerrarModalTarjeta();
       });
 
-      $('form-tarjeta').addEventListener('submit', async (e) => {
+      alEnviar('form-tarjeta', async (e) => {
         e.preventDefault();
         const id = $('tarjeta-id').value || null;
         const nombre = $('tarjeta-nombre').value.trim();
@@ -15663,7 +15696,7 @@
       });
       $('consumo-fecha').addEventListener('change', actualizarPreviewConsumo);
 
-      $('form-consumo-tarjeta').addEventListener('submit', async (e) => {
+      alEnviar('form-consumo-tarjeta', async (e) => {
         e.preventDefault();
         const tarjetaId = $('consumo-tarjeta-id').value;
         const concepto = $('consumo-concepto').value.trim();
@@ -15813,7 +15846,7 @@
         if (e.target === $('modal-pago-parcial')) cerrarModalPagoParcial();
       });
 
-      $('form-pago-parcial').addEventListener('submit', async (e) => {
+      alEnviar('form-pago-parcial', async (e) => {
         e.preventDefault();
         const tarjetaId = $('pago-parcial-tarjeta-id').value;
         const periodo = $('pago-parcial-periodo').value;
