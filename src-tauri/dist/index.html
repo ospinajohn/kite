@@ -8202,7 +8202,7 @@
                     </div>
                     <div class="mini" role="listitem">
                       <div class="k">Actividad</div>
-                      <div class="v num" id="resumen-ingresos-foot">0 regs</div>
+                      <div class="v num" id="resumen-ingresos-foot">0 movimientos</div>
                     </div>
                   </div>
                   <div class="logo-mark">KITE RESUMEN</div>
@@ -12568,22 +12568,32 @@
           ]);
 
           const ingresos = Number(r && r.ingresos_centavos) || 0;
-          const gastos = Number(r && r.gastos_centavos) || 0;
-          const balance = Number(r && r.diferencia_centavos) || ingresos - gastos;
+          const gastosYAportes = Number(r && r.gastos_centavos) || 0;
+          const balance = Number(r && r.diferencia_centavos) || ingresos - gastosYAportes;
           const lista = Array.isArray(historial) ? historial : [];
+          // El resumen del backend suma gastos y apartados juntos. Apartar a
+          // una meta es ahorrar, no gastar: gastos, tasa de ahorro, promedio y
+          // categorías cuentan solo gastos; el balance sí descuenta lo apartado
+          // porque esa plata ya no está disponible (revision-ux S5).
+          const apartados = lista
+            .filter((x) => x.tipo === 'aporte')
+            .reduce((s, x) => s + (Number(x.monto_centavos) || 0), 0);
+          const gastos = Math.max(0, gastosYAportes - apartados);
           const ingresosCount = lista.filter((x) => x.tipo === 'ingreso').length;
-          const gastosList = lista.filter((x) => x.tipo === 'gasto' || x.tipo === 'aporte');
+          const gastosList = lista.filter((x) => x.tipo === 'gasto');
           const gastosCount = gastosList.length;
 
           $('resumen-ingresos').textContent = formatSigned(ingresos);
-          $('resumen-gastos').textContent = formatSigned(-gastos);
+          $('resumen-gastos').textContent = gastos ? formatSigned(-gastos) : formatMoney(0);
           $('resumen-balance').textContent = formatSigned(balance);
-          $('resumen-ingresos-foot').textContent = `${ingresosCount + gastosCount} ops`;
-          $('resumen-gastos-foot').textContent = plural(
-            gastosCount,
-            'gasto registrado',
-            'gastos registrados',
+          $('resumen-ingresos-foot').textContent = plural(
+            ingresosCount + gastosCount,
+            'movimiento',
+            'movimientos',
           );
+          $('resumen-gastos-foot').textContent =
+            plural(gastosCount, 'gasto registrado', 'gastos registrados') +
+            (apartados ? ` · apartaste ${formatMoney(apartados)} a metas` : '');
           $('resumen-rango').textContent = rangoTexto(desde, hasta);
 
           // Cifra en Resultado Final de la tarjeta derecha
@@ -12605,14 +12615,17 @@
 
           // Gasto diario promedio
           if ($('resumen-promedio-diario')) {
-            let diasCalculados = 30;
+            // Días del período elegido. Con «Todo» (sin fechas) el período va
+            // del primer movimiento a hoy, no del 1 del mes (revision-ux S6).
+            const DIA_MS = 1000 * 60 * 60 * 24;
+            const diasEntre = (a, b) =>
+              Math.max(1, Math.round(Math.abs(new Date(b) - new Date(a)) / DIA_MS) + 1);
+            let diasCalculados = 1;
             if (desde && hasta) {
-              const d1 = new Date(desde);
-              const d2 = new Date(hasta);
-              const diffMs = Math.abs(d2 - d1);
-              diasCalculados = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)) + 1);
-            } else {
-              diasCalculados = new Date().getDate();
+              diasCalculados = diasEntre(desde, hasta);
+            } else if (lista.length) {
+              const primera = lista.reduce((min, x) => (x.fecha < min ? x.fecha : min), lista[0].fecha);
+              diasCalculados = diasEntre(desde || primera, hasta || todayStr());
             }
             const diario = gastos > 0 ? Math.round(gastos / diasCalculados) : 0;
             $('resumen-promedio-diario').textContent = `${formatMoney(diario)} / día`;
@@ -12621,9 +12634,7 @@
           // Agrupación y render de Categorías
           const catMap = new Map();
           gastosList.forEach((g) => {
-            // Un apartado no es una categoría de gasto: va a su propio grupo.
-            const cat =
-              g.tipo === 'aporte' ? 'Apartados a metas' : categoriaNombre(categoriaDeducida(g));
+            const cat = categoriaNombre(categoriaDeducida(g));
             catMap.set(cat, (catMap.get(cat) || 0) + Number(g.monto_centavos || 0));
           });
 
