@@ -14109,14 +14109,18 @@
         else if (!cerrada && item.a_ritmo === false) anilloClase = ' is-late';
 
         let hint = '';
-        if (!cerrada && cuota) {
-          const monto = `<strong>${formatMoney(cuota)}</strong>`;
+        if (!cerrada && cuota && cuota.vencida) {
+          hint = `<div class="mt-hint is-late">La fecha objetivo ya pasó · faltan <strong>${formatMoney(objetivo - acumulado)}</strong></div>`;
+        } else if (!cerrada && cuota) {
+          const monto = `<strong>${formatMoney(cuota.monto)}</strong>`;
+          const cuantas =
+            cuota.quincenas === 1 ? 'en esta quincena' : `por quincena (${cuota.quincenas} quincenas)`;
           if (item.a_ritmo === true) {
-            hint = `<div class="mt-hint is-ok">Vas a ritmo · ${monto} por quincena</div>`;
+            hint = `<div class="mt-hint is-ok">Vas a ritmo · ${monto} ${cuantas}</div>`;
           } else if (item.a_ritmo === false) {
-            hint = `<div class="mt-hint is-late">Atrasado · aparta ${monto} por quincena</div>`;
+            hint = `<div class="mt-hint is-late">Atrasado · aparta ${monto} ${cuantas}</div>`;
           } else {
-            hint = `<div class="mt-hint">Aparta ${monto} por quincena para llegar a tiempo</div>`;
+            hint = `<div class="mt-hint">Aparta ${monto} ${cuantas} para llegar a tiempo</div>`;
           }
         } else if (!cerrada && acumulado >= objetivo && objetivo > 0) {
           hint = `<div class="mt-hint is-ok">Ya llegaste al objetivo</div>`;
@@ -14157,13 +14161,24 @@
       }
 
       /** Amount per fortnight needed to reach the goal by its target date (null when not applicable). */
+      // Cuánto apartar por quincena para llegar a la fecha (revision-ux S8):
+      // cuenta las quincenas reales, según el día de corte, desde la quincena
+      // en curso hasta la que contiene la fecha objetivo, ambas incluidas.
+      // Una fecha que ya pasó devuelve { vencida: true }.
       function cuotaQuincenalMeta(faltanteCentavos, fechaObjetivo) {
         if (!fechaObjetivo || faltanteCentavos <= 0) return null;
-        const [y, m] = fechaObjetivo.split('-').map(Number);
-        const hoy = new Date();
-        const meses = (y - hoy.getFullYear()) * 12 + (m - 1 - hoy.getMonth());
-        const quincenas = Math.max(1, meses * 2);
-        return Math.ceil(faltanteCentavos / quincenas);
+        const objetivo = String(fechaObjetivo).slice(0, 10);
+        if (objetivo < todayStr()) return { vencida: true };
+        const corte = planCorte || 15;
+        let q = planQuincenaDeFecha(new Date(), corte);
+        let quincenas = 1;
+        while (q.hasta < objetivo && quincenas < 600) {
+          const siguiente = planQuincenaSiguiente(q, corte);
+          if (siguiente.desde <= q.desde) break;
+          q = siguiente;
+          quincenas++;
+        }
+        return { monto: Math.ceil(faltanteCentavos / quincenas), quincenas };
       }
 
       function renderMetas() {
