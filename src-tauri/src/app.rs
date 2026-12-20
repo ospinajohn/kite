@@ -948,19 +948,41 @@ pub async fn confirmar_ingreso_recurrente(
     periodo_key: String,
     monto_centavos: Option<i64>,
 ) -> Result<(), String> {
-    let lista = state
-        .config()
+    confirmar_ingreso_recurrente_en(
+        state.config().as_ref(),
+        state.storage().as_ref(),
+        &id,
+        &periodo_key,
+        monto_centavos,
+        chrono::Local::now().date_naive(),
+    )
+}
+
+/// Registra el ingreso del período y lo marca como confirmado. Un período ya
+/// confirmado se rechaza antes de guardar nada, así un segundo clic no
+/// duplica el ingreso (revision-ux S2).
+pub fn confirmar_ingreso_recurrente_en(
+    config: &dyn ConfigPort,
+    storage: &dyn StoragePort,
+    id: &str,
+    periodo_key: &str,
+    monto_centavos: Option<i64>,
+    hoy: NaiveDate,
+) -> Result<(), String> {
+    let lista = config
         .list_ingresos_recurrentes()
         .map_err(|e| e.to_string())?;
     let item = lista
         .into_iter()
         .find(|i| i.id == id)
         .ok_or_else(|| "No se encontró el ingreso recurrente".to_string())?;
+    if item.ultimo_periodo_confirmado.as_deref() == Some(periodo_key) {
+        return Err("Este ingreso ya se registró en este período".to_string());
+    }
     let monto = monto_centavos.unwrap_or(item.monto_centavos);
     if monto <= 0 {
         return Err("El monto debe ser mayor a cero".to_string());
     }
-    let hoy = chrono::Local::now().date_naive();
     let mov = Movement::new(
         MovementType::Ingreso,
         monto,
@@ -971,10 +993,9 @@ pub async fn confirmar_ingreso_recurrente(
     .map_err(|e| e.to_string())?
     .con_categoria(Some(CategoriaMovimiento::Ingreso))
     .map_err(|e| e.to_string())?;
-    state.storage().save(mov).map_err(|e| e.to_string())?;
-    state
-        .config()
-        .mark_ingreso_recurrente_confirmado(&id, &periodo_key)
+    storage.save(mov).map_err(|e| e.to_string())?;
+    config
+        .mark_ingreso_recurrente_confirmado(id, periodo_key)
         .map_err(|e| e.to_string())?;
     Ok(())
 }

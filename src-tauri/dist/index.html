@@ -11178,6 +11178,8 @@
               renderDashboard();
             } catch (e) {
               toast(`No se pudo registrar: ${e}`, true);
+              // Si ya estaba confirmado, la lista refrescada quita el botón.
+              cargarIngresosRecurrentes();
             }
           });
           fila.append(chip, info, monto, btn);
