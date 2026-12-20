@@ -9056,10 +9056,7 @@
           <div class="spotlight-footer-hint">
             <span>Usa</span>
             <kbd class="spotlight-kbd" style="font-size: 10px; padding: 1px 5px">↵ Enter</kbd>
-            <span>para interpretar con IA</span>
-          </div>
-          <div class="spotlight-footer-hint">
-            <span>Kite AI Engine 2026</span>
+            <span>para leer el monto y el concepto</span>
           </div>
         </div>
       </div>
@@ -12025,13 +12022,13 @@
           tipo: 'gasto',
           concepto: $('modal-reg-concepto').value,
         });
-        $('modal-reg-categoria').value = sugerida === 'otro' ? 'alimentacion' : sugerida;
+        $('modal-reg-categoria').value = sugerida;
       });
 
       function openModalRegistro(tipo = 'gasto') {
         $('reg-cuotas').value = '1';
         $('reg-cuota-valor').value = '';
-        $('modal-reg-categoria').value = 'alimentacion';
+        $('modal-reg-categoria').value = 'otro';
         regCategoriaElegida = false;
         // Vuelve a efectivo al instante; las tarjetas llegan después.
         regElegirMedio('efectivo');
@@ -12502,7 +12499,7 @@
         $('edit-tx-categoria').value = m.tipo === 'gasto' ? m.categoria || '' : '';
         if ($('edit-tx-origen-display')) {
           $('edit-tx-origen-display').textContent =
-            m.origen === 'mensaje' ? 'Registro rápido (NLP)' : 'Formulario';
+            m.origen === 'mensaje' ? 'Registro rápido' : 'Formulario';
         }
 
         $('modal-editar-tx').classList.add('open');
@@ -13375,7 +13372,7 @@
         $('pago-concepto').textContent = concepto;
         $('pago-monto').value = montoBase;
         actualizadoresPreviewMonetario['pago-monto']();
-        $('pago-periodo-label').textContent = `Período: ${periodo}`;
+        $('pago-periodo-label').textContent = `Período: ${tdNombrePeriodo(periodo)}`;
         $('pago-fecha').value = todayStr();
         $('modal-pago-compromiso').classList.add('open');
         document.body.classList.add('modal-open');
@@ -15088,9 +15085,17 @@
       // punteado: todavía no descuenta), compras con su avance y cupo.
       // Todo dato entra con textContent.
       // =======================================================================
+      // `2026-12` → «diciembre 2026»; `2026-12-Q1` (compromiso quincenal) →
+      // «1ª quincena de diciembre 2026». Otra forma se devuelve tal cual.
       function tdNombrePeriodo(periodo) {
-        const [y, m] = String(periodo).split('-').map(Number);
-        return Number.isFinite(m) && MESES[m - 1] ? `${MESES[m - 1]} ${y}` : String(periodo);
+        const [ys, ms, q] = String(periodo).split('-');
+        const y = Number(ys);
+        const m = Number(ms);
+        if (!Number.isFinite(y) || !MESES[m - 1]) return String(periodo);
+        const mes = `${MESES[m - 1]} ${y}`;
+        if (q === 'Q1') return `1ª quincena de ${mes}`;
+        if (q === 'Q2') return `2ª quincena de ${mes}`;
+        return mes;
       }
 
       function tdLinea(concepto, detalle, monto) {
@@ -15796,7 +15801,7 @@
         $('pago-parcial-periodo').value = r.periodo;
         $('pago-parcial-tarjeta-nombre').textContent = t.nombre;
         $('pago-parcial-periodo-label').textContent =
-          `Resumen ${r.periodo} — total ${formatMoney(r.totalCentavos)}`;
+          `Resumen de ${tdNombrePeriodo(r.periodo)} · total ${formatMoney(r.totalCentavos)}`;
         $('pago-parcial-monto').value = r.totalCentavos;
         if (actualizadoresPreviewMonetario['pago-parcial-monto'])
           actualizadoresPreviewMonetario['pago-parcial-monto']();

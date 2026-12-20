@@ -376,6 +376,37 @@ fn validaciones_de_pago_rechazadas_sin_efectos() {
     assert_eq!(res.pago.monto_centavos, 230_000);
 }
 
+/// revision-ux S9: el mensaje de un pago mayor que el resumen habla en pesos
+/// y con el mes por su nombre, no en «centavos» ni con la clave `2026-12`.
+#[test]
+fn pago_mayor_que_el_resumen_explica_el_total_en_pesos() {
+    let dir = tempdir().unwrap();
+    let db = dir.path().join("kite.db");
+    let (_movements, storage) = storages(&db);
+    let t = storage
+        .save_tarjeta(Tarjeta::new("Visa".into(), 15, 5, None, None).unwrap())
+        .unwrap();
+    storage
+        .save_consumo(consumo(
+            t.id,
+            "Celular",
+            1_200_000,
+            d(2026, 11, 20),
+            6,
+            230_000,
+        ))
+        .unwrap();
+
+    let hoy = d(2026, 12, 20);
+    match storage.pagar_resumen_atomico(t.id, "2026-12", 230_001, hoy, hoy) {
+        Err(TarjetasError::Integrity(msg)) => assert_eq!(
+            msg,
+            "El monto supera el total del resumen de diciembre 2026 ($ 230.000)"
+        ),
+        other => panic!("esperaba Integrity, obtuve: {other:?}"),
+    }
+}
+
 /// FR-T06/C3: el resumen **abierto** no se paga. Si se permitiera, las cuotas
 /// que entren después en ese mismo período quedarían impagables para siempre
 /// (`UNIQUE(tarjeta, período)`) y el resumen mostraría «pagado» un total que

@@ -3,12 +3,39 @@ use crate::models::tarjeta::{
     ConsumoTarjetaFila, PagoResumen, Tarjeta, TarjetaFila,
 };
 use crate::models::{Movement, MovementOrigin, MovementType};
+use crate::gastos_programados::service::formatear_monto_centavos;
 use crate::tarjetas::port::{ConfirmacionPagoResumen, TarjetasError, TarjetasPort};
 use chrono::{DateTime, Local, NaiveDate};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
+
+/// `2026-12` → `diciembre 2026`, para mensajes que lee el usuario. Una clave
+/// que no tenga esa forma se devuelve tal cual.
+fn nombre_periodo(periodo: &str) -> String {
+    const MESES: [&str; 12] = [
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre",
+    ];
+    match periodo.split_once('-') {
+        Some((anio, mes)) => match mes.parse::<usize>() {
+            Ok(m) if (1..=12).contains(&m) => format!("{} {anio}", MESES[m - 1]),
+            _ => periodo.to_string(),
+        },
+        None => periodo.to_string(),
+    }
+}
 
 pub struct SqliteTarjetasStorage {
     conn: Arc<Mutex<Connection>>,
@@ -503,8 +530,9 @@ impl TarjetasPort for SqliteTarjetasStorage {
         }
         if monto_centavos > resumen.total_centavos {
             return Err(TarjetasError::Integrity(format!(
-                "El monto supera el total del resumen {periodo} ({} centavos)",
-                resumen.total_centavos
+                "El monto supera el total del resumen de {} ({})",
+                nombre_periodo(periodo),
+                formatear_monto_centavos(resumen.total_centavos)
             )));
         }
 
