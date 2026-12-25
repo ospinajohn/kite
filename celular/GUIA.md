@@ -58,9 +58,11 @@ Crea dos automatizaciones iguales, una por cada frase: `Compraste` y `ransferist
    |---|---|
    | `clave` | tu clave `cel_…` |
    | `accion` | `sms` |
-   | `texto` | la variable **Entrada del atajo** |
+   | `texto` | la variable **Entrada de atajo** |
 
-5. Agrega **Mostrar notificación** con el resultado.
+5. Agrega **Mostrar notificación** con la variable **Contenido de URL**. Toca la variable y cambia **Tipo** de Archivo a **Texto**, o verás el nombre de un archivo en vez de la respuesta.
+
+El botón ▶ no sirve para probarla: sin un SMS responde «Este mensaje no es un gasto de Bancolombia». Pide que te envíen un mensaje de ejemplo o espera la próxima compra.
 
 El script guarda el valor, el comercio y la fecha, no el mensaje completo. Ignora el dinero que recibes y los mensajes con códigos. Una transferencia entre tus propias cuentas también llega: descártala en Kite.
 
