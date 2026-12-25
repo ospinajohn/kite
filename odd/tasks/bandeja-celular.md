@@ -14,6 +14,7 @@ Fuera de alcance por ahora: leer correos de Bancolombia y avisar de posibles dup
 - S6 — Ajustes › Celular: "un lugar en Ajustes para pegar la URL y la clave". Solo acepta URL de Apps Script; la clave nunca vuelve a la interfaz.
 - S7 — Inicio: "Del celular: 1 gasto por revisar"; al abrirlo "ya viene lleno" el formulario. Diseño: 3 opciones en canvas y elige el usuario.
 - S8 — Guía: crear la hoja, publicar el script y armar el atajo del iPhone (4 acciones).
+- S10 — Revisar juntos: «Revisar» abre una lista con todos los pendientes, categoría sugerida y medio de pago por fila; un solo botón guarda los elegidos. Si uno falla, los demás se guardan y ese queda con su motivo. Tocar un gasto abre el formulario completo.
 
 ## Tasks
 
@@ -24,6 +25,7 @@ Fuera de alcance por ahora: leer correos de Bancolombia y avisar de posibles dup
 | T3 | S6 | inline | hecho (navegador con mock: clave mala, conectar, desconectar) | feat(ajustes) |
 | T4 | S8 | inline | hecho (sin probar en un iPhone ni con una cuenta de Google reales) | feat(celular) script |
 | T5 | S7 | inline | hecho (navegador con mock: aviso, 1 de 3, doble envío, error de guardado, tarjeta, descartar, sin internet, claro y oscuro) | feat(inicio) |
+| T6 | S10 | inline | hecho (navegador con mock) | feat(inicio) lista |
 
 ## Log
 
@@ -41,3 +43,5 @@ Fuera de alcance por ahora: leer correos de Bancolombia y avisar de posibles dup
 - L12 (2026-12-25) S9: acción `sms` en el script (clave del celular): lee valor, detalle y fecha; no guarda el texto; ignora ingresos y códigos. Sin cambios en Kite. Un SMS repetido no se deduplica: dos pasajes iguales en el mismo minuto son reales. RED/GREEN en Codigo.test.js con datos inventados. Sin probar en iPhone: que «Entrada del atajo» lleve el texto completo.
 - L13 (2026-12-25) prueba real del usuario: un SMS de compra llegó al iPhone, la automatización lo envió y se guardó. «Entrada de atajo» lleva el texto completo. Falta: la automatización de transferencias, confirmar en Kite y cambiar las dos claves (quedaron expuestas en el chat).
 - L14 (2026-12-25) el usuario pidió no repetir la automatización: una sola con la frase `ste $`. Probada por él con una compra y una transferencia de ejemplo: ambas en la hoja con valor, fecha y detalle correctos. Falta: revisarlas en Kite y cambiar las claves.
+- L15 (2026-12-25) usuario: "la visual de cuando llega a kite lo que se ponga en la tabla no esta bien porque por jemplo si son 3 toca que darle el proceso compleot". Vio 3 opciones en el canvas, pidió verlas "con la app completa" y eligió la 1 (lista y guardar todos). Reemplaza el recorrido uno por uno («1 de 3», «Guardar y seguir»).
+- L16 (2026-12-25) checks de T6 en navegador: categorías sugeridas, tarjeta a 1 cuota, abrir y volver del formulario sin perder lo elegido, guardar uno, descartar y cancelar, doble clic, fallo parcial, desmarcar uno, gasto sin concepto, 9 gastos a 800×560, claro y oscuro, registro a mano igual que antes. Sin cambios en Rust. Risk: item 6 (la interfaz no tiene pruebas automáticas).

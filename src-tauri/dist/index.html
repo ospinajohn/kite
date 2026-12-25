@@ -965,12 +965,94 @@
         min-width: 96px;
         justify-content: center;
       }
-      .reg-paso {
-        margin-left: auto;
-        margin-right: 12px;
-        font-size: 0.8rem;
+      /* Revisar los gastos del celular juntos (S10) */
+      #modal-celular .modal-card {
+        width: 880px;
+      }
+      #modal-celular .modal-body {
+        padding: 8px 24px;
+        max-height: min(56vh, 480px);
+        overflow-y: auto;
+      }
+      #modal-celular .modal-foot {
+        align-items: center;
+      }
+      #celular-lista-total {
+        margin-right: auto;
         font-weight: 700;
+      }
+      .cel-fila {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) 160px 180px 92px 40px;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+      }
+      .cel-fila + .cel-fila {
+        border-top: 1px solid var(--line);
+      }
+      .cel-fila input[type='checkbox'] {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: var(--ink);
+        cursor: pointer;
+      }
+      .cel-fila select {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 0 32px 0 12px !important;
+        font-size: 0.82rem !important;
+        text-overflow: ellipsis;
+      }
+      .cel-fila select:disabled {
+        opacity: 0.45;
+        cursor: default !important;
+      }
+      .cel-nombre {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .cel-nombre:hover {
+        text-decoration: underline;
+      }
+      .cel-fila .sub {
+        display: block;
+      }
+      .cel-fila .sub.is-error {
+        color: var(--expense);
+      }
+      .cel-monto {
+        text-align: right;
+        font-weight: 800;
+        color: var(--expense);
+        white-space: nowrap;
+      }
+      .cel-quitar {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: var(--surface-2);
         color: var(--ink-2);
+        cursor: pointer;
+      }
+      .cel-quitar:hover {
+        color: var(--ink);
       }
       #btn-reg-descartar {
         margin-right: auto;
@@ -8854,11 +8936,29 @@
     <!-- ===================================================================
          MODAL DE REGISTRO UNIFICADO
          =================================================================== -->
+    <!-- Va antes de modal-registro: tocar un gasto abre ese formulario encima -->
+    <div class="modal-overlay" id="modal-celular" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-celular-title">
+        <div class="modal-head">
+          <div>
+            <h3 class="modal-title" id="modal-celular-title">Gastos del celular</h3>
+            <span class="sub" id="celular-lista-sub"></span>
+          </div>
+          <button class="modal-close" id="btn-cerrar-celular" type="button" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="modal-body" id="celular-lista"></div>
+        <div class="modal-foot">
+          <span id="celular-lista-total" aria-live="polite"></span>
+          <button class="btn-cancel" id="btn-celular-ahora-no" type="button">Ahora no</button>
+          <button class="btn-submit" id="btn-celular-guardar" type="button">Guardar</button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal-overlay" id="modal-registro" aria-hidden="true">
       <div class="modal-card" role="dialog" aria-modal="true">
         <div class="modal-head">
           <h3 class="modal-title" id="modal-registro-title">Registrar Movimiento</h3>
-          <span class="reg-paso" id="reg-paso" aria-live="polite"></span>
           <button class="modal-close" id="btn-cerrar-modal-reg" type="button">✕</button>
         </div>
 
@@ -12256,21 +12356,23 @@
       function closeModalRegistro() {
         $('modal-registro').classList.remove('open');
         document.body.classList.remove('modal-open');
+        const veniaDeLaLista = !!regCelular;
         ponerModoCelular(null);
+        if (veniaDeLaLista) abrirListaCelular();
       }
 
       // ---- Gastos del celular (bandeja-celular, S2-S7) ----
       // Kite los trae de la hoja al abrirse y al volver a la ventana. «Revisar»
-      // los pasa uno por uno por este mismo formulario, ya lleno; nada se
-      // registra hasta guardar.
+      // los muestra juntos en una lista; tocar uno lo abre en el formulario de
+      // registro, ya lleno. Nada se registra hasta guardar.
       const BANDEJA_ESPERA_MS = 60000;
       let bandejaPendientes = [];
       let bandejaSincronizando = false;
       let bandejaUltimaSinc = 0;
       let bandejaFallo = false;
-      let regCelular = null; // { cola, indice } mientras se revisan
-      // Al guardar, el siguiente gasto aparece en el mismo formulario: un doble
-      // clic o Enter sostenido lo guardaría sin revisar.
+      let regCelular = null; // { gasto } mientras se edita uno en el formulario
+      // La lista y el formulario se abren uno sobre otro: un doble clic o Enter
+      // sostenido caería en el botón de guardar sin haber revisado.
       const REG_CELULAR_PAUSA_MS = 700;
       let regCelularDesde = 0;
       $('form-registro-unificado').addEventListener('keydown', (e) => {
@@ -12281,6 +12383,7 @@
         bandejaPendientes = (b && b.pendientes) || [];
         const n = bandejaPendientes.length;
         $('dash-celular').hidden = !n;
+        if ($('modal-celular').classList.contains('open')) renderListaCelular();
         if (!n) return;
         const nombres = bandejaPendientes.map((g) => g.detalle || 'Sin detalle');
         const visibles = nombres.length > 3 ? [...nombres.slice(0, 2), `${nombres.length - 2} más`] : nombres;
@@ -12327,8 +12430,7 @@
         $('reg-tipo-switch').hidden = !!modo;
         $('reg-tipo-switch').style.display = modo ? 'none' : '';
         $('btn-reg-descartar').hidden = !modo;
-        $('btn-cancelar-modal-reg-btn').textContent = modo ? 'Ahora no' : 'Cancelar';
-        $('reg-paso').textContent = modo ? `${modo.indice + 1} de ${modo.cola.length}` : '';
+        $('btn-cancelar-modal-reg-btn').textContent = modo ? 'Volver' : 'Cancelar';
         $('modal-registro').classList.toggle('is-celular', !!modo);
         actualizarBotonGuardarRegistro();
       }
@@ -12336,15 +12438,13 @@
       function actualizarBotonGuardarRegistro() {
         const t = regTarjetaActual();
         let texto = t ? `Guardar en ${t.nombre}` : 'Guardar movimiento';
-        if (regCelular) {
-          const quedan = regCelular.indice + 1 < regCelular.cola.length;
-          texto = quedan ? 'Guardar y seguir' : 'Guardar gasto';
-        }
+        if (regCelular) texto = 'Guardar gasto';
         $('btn-guardar-registro').textContent = texto;
       }
 
       function abrirPendienteCelular(modo) {
-        const g = modo.cola[modo.indice];
+        const g = modo.gasto;
+        const eleccion = eleccionCelular(g);
         openModalRegistro('gasto');
         ponerModoCelular(modo);
         regCelularDesde = Date.now();
@@ -12354,48 +12454,272 @@
           $(id).dispatchEvent(new Event(evento, { bubbles: true }));
         };
         poner('modal-reg-monto', g.montoCentavos, 'input');
-        poner('modal-reg-concepto', g.detalle, 'input'); // también sugiere la categoría
+        poner('modal-reg-concepto', g.detalle, 'input');
         poner('modal-reg-fecha', g.fecha, 'change');
+        poner('modal-reg-categoria', eleccion.categoria, 'change');
+        regElegirMedio(eleccion.medio);
       }
 
-      // Tras guardar o descartar `modo`: el siguiente, o cerrar y avisar a la
-      // hoja. Si el modal se cerró mientras tanto, no se vuelve a abrir.
-      function siguientePendienteCelular(modo) {
-        const { cola, indice } = modo;
-        renderBandeja({ pendientes: bandejaPendientes.filter((g) => g.id !== cola[indice].id) });
-        if (regCelular !== modo) {
-          sincronizarBandeja();
-          return;
-        }
-        if (indice + 1 < cola.length) {
-          abrirPendienteCelular({ cola, indice: indice + 1 });
-          return;
-        }
-        closeModalRegistro();
+      // Tras guardar o descartar `modo`: vuelve a la lista con los que queden.
+      // Si el formulario se cerró mientras tanto, la lista ya está a la vista.
+      function terminarPendienteCelular(modo) {
+        quitarPendienteCelular(modo.gasto.id);
+        if (regCelular === modo) closeModalRegistro();
         sincronizarBandeja();
       }
 
-      $('btn-celular-revisar').addEventListener('click', () => {
-        if (bandejaPendientes.length) abrirPendienteCelular({ cola: bandejaPendientes, indice: 0 });
+      function quitarPendienteCelular(id) {
+        renderBandeja({ pendientes: bandejaPendientes.filter((g) => g.id !== id) });
+      }
+
+      // Lo elegido en la lista por gasto; sobrevive a una sincronización y a
+      // entrar y salir del formulario.
+      const celElecciones = new Map();
+      let celGuardando = false;
+      let celListaDesde = 0;
+
+      // Los SMS del banco traen el nombre del comercio, no lo que se compró.
+      function categoriaDelSms(concepto) {
+        if (/\b(d1|ara|exito|éxito|olimpica|olímpica|carulla|jumbo|oxxo|supermercado)\b/i.test(concepto))
+          return 'alimentacion';
+        return categoriaDeducida({ tipo: 'gasto', concepto });
+      }
+
+      function eleccionCelular(g) {
+        if (!celElecciones.has(g.id)) {
+          celElecciones.set(g.id, {
+            incluir: true,
+            categoria: categoriaDelSms(g.detalle),
+            medio: 'efectivo',
+            error: '',
+          });
+        }
+        return celElecciones.get(g.id);
+      }
+
+      const elegidosCelular = () =>
+        bandejaPendientes.filter((g) => g.detalle.trim() && eleccionCelular(g).incluir);
+
+      function actualizarPieCelular() {
+        const elegidos = elegidosCelular();
+        const n = elegidos.length;
+        const total = elegidos.reduce((a, g) => a + g.montoCentavos, 0);
+        $('celular-lista-total').textContent = `${plural(n, 'elegido', 'elegidos')} · ${formatMoney(total)}`;
+        if (celGuardando) return;
+        $('btn-celular-guardar').disabled = !n;
+        $('btn-celular-guardar').textContent = n ? `Guardar ${plural(n, 'gasto', 'gastos')}` : 'Guardar';
+      }
+
+      function filaCelular(g) {
+        const eleccion = eleccionCelular(g);
+        const nombre = g.detalle.trim();
+        if (!regTarjetas.some((t) => t.id === eleccion.medio)) eleccion.medio = 'efectivo';
+        const conTarjeta = eleccion.medio !== 'efectivo';
+        const fila = document.createElement('div');
+        fila.className = 'cel-fila';
+
+        const incluir = document.createElement('input');
+        incluir.type = 'checkbox';
+        incluir.checked = eleccion.incluir && !!nombre;
+        incluir.disabled = celGuardando || !nombre;
+        incluir.setAttribute('aria-label', `Incluir ${nombre || 'gasto sin concepto'}`);
+        incluir.addEventListener('change', () => {
+          eleccion.incluir = incluir.checked;
+          actualizarPieCelular();
+        });
+
+        const info = document.createElement('div');
+        info.style.minWidth = '0';
+        const abrir = document.createElement('button');
+        abrir.type = 'button';
+        abrir.className = 'cel-nombre';
+        abrir.textContent = nombre || 'Sin concepto';
+        abrir.title = `${nombre || 'Sin concepto'}: editar valor, concepto, fecha o cuotas`;
+        abrir.disabled = celGuardando;
+        abrir.addEventListener('click', () => {
+          cerrarListaCelular();
+          abrirPendienteCelular({ gasto: g });
+        });
+        const sub = document.createElement('span');
+        sub.className = eleccion.error ? 'sub is-error' : 'sub';
+        sub.textContent =
+          eleccion.error ||
+          (nombre
+            ? `${dlFechaTexto(g.fecha)}${conTarjeta ? ' · 1 cuota' : ''}`
+            : 'Tócalo para escribir el concepto');
+        info.append(abrir, sub);
+
+        const lista = (opciones, valor, etiqueta) => {
+          const sel = document.createElement('select');
+          sel.setAttribute('aria-label', `${etiqueta} de ${nombre || 'gasto sin concepto'}`);
+          opciones.forEach(([v, texto]) => sel.add(new Option(texto, v)));
+          sel.value = valor;
+          sel.disabled = celGuardando;
+          return sel;
+        };
+        const categoria = lista(
+          [...$('modal-reg-categoria').options].map((o) => [o.value, o.textContent]),
+          eleccion.categoria,
+          'Categoría',
+        );
+        if (conTarjeta) {
+          categoria.disabled = true;
+          categoria.title = 'Las compras con tarjeta no llevan categoría';
+        }
+        categoria.addEventListener('change', () => {
+          eleccion.categoria = categoria.value;
+        });
+        const medio = lista(
+          [['efectivo', 'Efectivo o débito'], ...regTarjetas.map((t) => [t.id, t.nombre])],
+          eleccion.medio,
+          'Medio de pago',
+        );
+        medio.addEventListener('change', () => {
+          eleccion.medio = medio.value;
+          const nueva = filaCelular(g);
+          fila.replaceWith(nueva);
+          nueva.querySelectorAll('select')[1].focus();
+        });
+
+        const monto = document.createElement('div');
+        monto.className = 'cel-monto num';
+        monto.textContent = formatMoney(g.montoCentavos);
+
+        const quitar = document.createElement('button');
+        quitar.type = 'button';
+        quitar.className = 'cel-quitar';
+        quitar.textContent = '✕';
+        quitar.title = 'Descartar';
+        quitar.setAttribute('aria-label', `Descartar ${nombre || 'gasto sin concepto'}`);
+        quitar.disabled = celGuardando;
+        quitar.addEventListener('click', () =>
+          conBotonOcupado(quitar, async () => {
+            if (!(await descartarPendienteCelular(g))) return;
+            quitarPendienteCelular(g.id);
+            sincronizarBandeja();
+          }),
+        );
+
+        fila.append(incluir, info, categoria, medio, monto, quitar);
+        return fila;
+      }
+
+      function renderListaCelular() {
+        // Al guardar varios, la lista se redibuja una sola vez, al terminar.
+        if (celGuardando) return;
+        if (!bandejaPendientes.length) {
+          cerrarListaCelular();
+          return;
+        }
+        cerrarKmenu();
+        $('celular-lista-sub').textContent =
+          `${bandejaPendientes.length} por revisar. Cambia lo que haga falta y guárdalos juntos.`;
+        $('celular-lista').replaceChildren(...bandejaPendientes.map(filaCelular));
+        actualizarPieCelular();
+      }
+
+      function abrirListaCelular() {
+        if (!bandejaPendientes.length) return;
+        celListaDesde = Date.now();
+        $('modal-celular').classList.add('open');
+        document.body.classList.add('modal-open');
+        renderListaCelular();
+      }
+
+      function cerrarListaCelular() {
+        $('modal-celular').classList.remove('open');
+        document.body.classList.remove('modal-open');
+      }
+
+      function registrarPendienteCelular(g) {
+        const { categoria, medio } = eleccionCelular(g);
+        const base = {
+          montoCentavos: g.montoCentavos,
+          concepto: g.detalle.trim(),
+          fecha: g.fecha,
+          bandejaId: g.id,
+        };
+        return medio === 'efectivo'
+          ? invoke('register_expense', { ...base, categoria: categoria || null }, true)
+          : invoke(
+              'add_consumo_tarjeta',
+              { ...base, tarjetaId: medio, cuotas: 1, cuotaCentavos: g.montoCentavos },
+              true,
+            );
+      }
+
+      // Uno tras otro: si alguno falla, los demás se guardan igual y ese queda
+      // en la lista con su motivo.
+      async function guardarListaCelular() {
+        const abierta = $('modal-celular').classList.contains('open');
+        if (celGuardando || !abierta || Date.now() - celListaDesde < REG_CELULAR_PAUSA_MS) return;
+        const elegidos = elegidosCelular();
+        if (!elegidos.length) return;
+        celGuardando = true;
+        const boton = $('btn-celular-guardar');
+        boton.disabled = true;
+        $('celular-lista')
+          .querySelectorAll('input, select, button')
+          .forEach((el) => (el.disabled = true));
+        const guardados = new Set();
+        for (const [i, g] of elegidos.entries()) {
+          boton.textContent = `Guardando ${i + 1} de ${elegidos.length}…`;
+          const eleccion = eleccionCelular(g);
+          try {
+            await registrarPendienteCelular(g);
+            eleccion.error = '';
+            guardados.add(g.id);
+          } catch (e) {
+            eleccion.error = typeof e === 'string' ? e : 'No se pudo guardar';
+          }
+        }
+        celGuardando = false;
+        const fallaron = elegidos.length - guardados.size;
+        // Sin fallos se cierra; los que no elegiste siguen en el aviso de Inicio.
+        if (!fallaron) cerrarListaCelular();
+        renderBandeja({ pendientes: bandejaPendientes.filter((g) => !guardados.has(g.id)) });
+        const texto = guardados.size === 1 ? '1 gasto guardado' : `${guardados.size} gastos guardados`;
+        if (!fallaron) toast(texto);
+        else if (!guardados.size) toast('No se pudo guardar: revisa el motivo en la lista', true);
+        else toast(`${texto}, ${fallaron} sin guardar: revisa el motivo en la lista`, true);
+        if (!guardados.size) return;
+        sincronizarBandeja();
+        cargarHistorial();
+        cargarResumen();
+        cargarTarjetas();
+        renderDashboard();
+      }
+
+      $('btn-celular-revisar').addEventListener('click', async () => {
+        await cargarMediosRegistro();
+        abrirListaCelular();
       });
+      $('btn-cerrar-celular').addEventListener('click', cerrarListaCelular);
+      $('btn-celular-ahora-no').addEventListener('click', cerrarListaCelular);
+      $('btn-celular-guardar').addEventListener('click', guardarListaCelular);
+
+      // Devuelve si quedó descartado.
+      async function descartarPendienteCelular(g) {
+        const ok = await confirmarAccion(
+          `¿Descartar «${g.detalle || 'este gasto'}»? No se registra y no vuelve a aparecer.`,
+          'Descartar gasto del celular',
+        );
+        if (!ok) return false;
+        try {
+          await invoke('descartar_gasto_celular', { id: g.id });
+          toast('Gasto descartado');
+          return true;
+        } catch (e) {
+          toast('No se pudo descartar el gasto', true);
+          return false;
+        }
+      }
 
       $('btn-reg-descartar').addEventListener('click', () =>
         conBotonOcupado($('btn-reg-descartar'), async () => {
           const modo = regCelular;
           if (!modo) return;
-          const g = modo.cola[modo.indice];
-          const ok = await confirmarAccion(
-            `¿Descartar «${g.detalle || 'este gasto'}»? No se registra y no vuelve a aparecer.`,
-            'Descartar gasto del celular',
-          );
-          if (!ok || regCelular !== modo) return;
-          try {
-            await invoke('descartar_gasto_celular', { id: g.id });
-            toast('Gasto descartado');
-            siguientePendienteCelular(modo);
-          } catch (e) {
-            toast('No se pudo descartar el gasto', true);
-          }
+          if (await descartarPendienteCelular(modo.gasto)) terminarPendienteCelular(modo);
         }),
       );
 
@@ -12435,9 +12759,9 @@
         if (!monto || !concepto || !fecha) return;
         const modoCelular = regCelular;
         if (modoCelular && Date.now() - regCelularDesde < REG_CELULAR_PAUSA_MS) return;
-        const bandejaId = modoCelular ? modoCelular.cola[modoCelular.indice].id : null;
+        const bandejaId = modoCelular ? modoCelular.gasto.id : null;
         const terminar = () =>
-          modoCelular ? siguientePendienteCelular(modoCelular) : closeModalRegistro();
+          modoCelular ? terminarPendienteCelular(modoCelular) : closeModalRegistro();
 
         // Compra con tarjeta: se guarda como consumo, con las mismas reglas
         // que el modal de consumo de la tarjeta.
