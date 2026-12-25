@@ -1,0 +1,34 @@
+# bandeja-celular — gastos desde el iPhone por una hoja de Google
+Objetivo: anotar un gasto con un atajo del iPhone y confirmarlo después en Kite. Rama: `feat/bandeja-celular` (desde `feat/plan-programados`). Entrega: ask-on-risk.
+Tests: `cargo test` (backend), `node --test celular/` (Apps Script), navegador con mock de `__TAURI__` (frontend).
+
+## Specs
+
+Fuera de alcance por ahora: leer correos de Bancolombia y avisar de posibles duplicados (etapa 2, con correos reales).
+
+- S1 — Script de Google (`agregar`, `pendientes`, `marcar`): cada gasto queda en la hoja con ID único y estado "Pendiente". La clave del celular (`cel_…`) solo agrega; leer y marcar exige la de Kite (`kite_…`). El texto nunca se interpreta como fórmula.
+- S2 — Kite trae los pendientes al abrirse: "¿qué hay pendiente?". Los guarda en su base; el mismo ID nunca entra dos veces.
+- S3 — "Nada se registra sin que lo confirmes": confirmar crea el gasto (o el consumo de tarjeta) una sola vez, y marca la fila "Importado". "Si ese aviso falla, el ID evita que se registre dos veces": se reintenta en la siguiente sincronización.
+- S4 — Descartar un pendiente no crea ningún gasto y tampoco vuelve a aparecer.
+- S5 — Sin internet, Kite abre igual y muestra lo último que trajo.
+- S6 — Ajustes › Celular: "un lugar en Ajustes para pegar la URL y la clave". Solo acepta URL de Apps Script; la clave nunca vuelve a la interfaz.
+- S7 — Inicio: "Del celular: 1 gasto por revisar"; al abrirlo "ya viene lleno" el formulario. Diseño: 3 opciones en canvas y elige el usuario.
+- S8 — Guía: crear la hoja, publicar el script y armar el atajo del iPhone (4 acciones).
+
+## Tasks
+
+| ID | Specs | Ruta | Estado | Commit |
+|---|---|---|---|---|
+| T1 | S1 | inline | hecho (RED: falta Codigo.gs; GREEN: node --test 6/6) | feat(celular) script |
+| T2 | S2, S3, S4, S5 | inline | hecho (RED: no existe kite::bandeja; GREEN: test_bandeja 8/8) | feat(bandeja) backend |
+| T3 | S6 | inline | hecho (navegador con mock: clave mala, conectar, desconectar) | feat(ajustes) |
+| T4 | S8 | inline | hecho (sin probar en un iPhone ni con una cuenta de Google reales) | feat(celular) script |
+| T5 | S7 | inline | espera la elección del usuario en el canvas | |
+
+## Log
+
+- L1 (2026-12-24) usuario: "es iphone, pero como llegaria hasta nuestra app entonces ?" y, tras la explicación del recorrido y la propuesta de terminar `feat/plan-programados` y arrancar la bandeja en una rama nueva: "adelante por favor"
+- L2 (2026-12-24) base: `v8_real_sube_a_9_sin_tocar_nada_mas` falla desde antes (ver revision-ux L5); el resto pasa.
+- L3 (2026-12-24) HTTP: `reqwest` + `rustls` con ring, los mismos que ya trae tauri-plugin-updater (no se compila nada nuevo).
+- L4 (2026-12-24) checks: `cargo test --no-fail-fast` 44 binarios, 385 pasan, 1 falla (la de L2). TLS real contra script.google.com con una URL inventada: responde el error esperado.
+- L5 (2026-12-24) Risk: item 2 (clave guardada en Kite.db y enviada a Google). Mitigación: la URL solo puede ser de script.google.com, la clave no vuelve a la interfaz y los errores HTTP no incluyen la URL.
