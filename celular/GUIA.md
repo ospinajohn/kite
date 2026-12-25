@@ -47,10 +47,10 @@ Ponle nombre, ícono y color, y elige **Agregar a pantalla de inicio**. También
 
 El iPhone reconoce el SMS del banco y lo manda a la hoja sin que toques nada. Usa el atajo del paso 4 solo para efectivo y lo que no genere SMS: si anotas los dos, el gasto sale repetido.
 
-Crea dos automatizaciones iguales, una por cada frase: `Compraste` y `ransferiste` (sin la T, para que sirva con mayúscula y con minúscula).
+Basta una automatización con la frase `ste $` (con el espacio): está en «Compraste $…» y en «Transferiste $…», pero no en los mensajes con códigos. Si otra persona te escribe algo con esa frase, el script lo rechaza y no lo guarda.
 
 1. En **Atajos › Automatización**, toca **+** y elige **Mensaje**.
-2. Deja vacío el remitente. En **El mensaje contiene**, escribe la frase.
+2. Deja vacío el remitente. En **El mensaje contiene**, escribe `ste $`.
 3. Elige **Ejecutar inmediatamente** y crea una automatización en blanco.
 4. Agrega **Obtener contenido de URL** con la URL `/exec`, método **POST**, cuerpo **JSON** y tres campos de tipo Texto:
 
