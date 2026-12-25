@@ -43,6 +43,27 @@ Abre **Atajos**, toca **+** y agrega estas cuatro acciones. Los nombres pueden v
 
 Ponle nombre, ícono y color, y elige **Agregar a pantalla de inicio**. También puedes abrirlo con dos toques en la parte de atrás del iPhone: **Ajustes › Accesibilidad › Tocar › Tocar atrás**.
 
+## 5. Compras y transferencias de Bancolombia (automático)
+
+El iPhone reconoce el SMS del banco y lo manda a la hoja sin que toques nada. Usa el atajo del paso 4 solo para efectivo y lo que no genere SMS: si anotas los dos, el gasto sale repetido.
+
+Crea dos automatizaciones iguales, una por cada frase: `Compraste` y `ransferiste` (sin la T, para que sirva con mayúscula y con minúscula).
+
+1. En **Atajos › Automatización**, toca **+** y elige **Mensaje**.
+2. Deja vacío el remitente. En **El mensaje contiene**, escribe la frase.
+3. Elige **Ejecutar inmediatamente** y crea una automatización en blanco.
+4. Agrega **Obtener contenido de URL** con la URL `/exec`, método **POST**, cuerpo **JSON** y tres campos de tipo Texto:
+
+   | Campo | Valor |
+   |---|---|
+   | `clave` | tu clave `cel_…` |
+   | `accion` | `sms` |
+   | `texto` | la variable **Entrada del atajo** |
+
+5. Agrega **Mostrar notificación** con el resultado.
+
+El script guarda el valor, el comercio y la fecha, no el mensaje completo. Ignora el dinero que recibes y los mensajes con códigos. Una transferencia entre tus propias cuentas también llega: descártala en Kite.
+
 ## Si algo falla
 
 - **No aparece la notificación:** el iPhone no tenía internet. El gasto no se guardó; repítelo.

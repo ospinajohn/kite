@@ -155,3 +155,64 @@ test('un cuerpo dañado o una acción desconocida responden con error', () => {
   assert.equal(e.enviar('{no es json').ok, false);
   assert.equal(e.enviar({ clave: e.kite, accion: 'borrar' }).ok, false);
 });
+
+// Mensajes con la forma real de los de Bancolombia y datos inventados.
+const SMS = {
+  debito:
+    'Bancolombia: Compraste $19.400,00 en CINE EJEMPLO PLAZA con tu T.Deb *1234, el 23/12/2026 a las 18:34. Si tienes dudas, encuentranos aqui: 6040000000 o 018000000000. Estamos cerca.',
+  asterisco:
+    'Bancolombia: Compraste $10.932,00 en DLO APP*RIDES con tu T.Deb *1234, el 24/12/2026 a las 18:39. Si tienes dudas, encuentranos aqui: 6040000000 o 018000000000. Estamos cerca.',
+  credito: 'Bancolombia: Compraste $1.250.000,00 en ALMACEN con tu T.Cred *9876, el 24/12/2026 a las 10:00.',
+  cuenta:
+    'Bancolombia: Transferiste $20,000.00 desde tu cuenta *1234 a la cuenta *3000005678 el 24/12/26 a las 12:08. ¿Dudas? Llamanos al 018000000000. Estamos cerca.',
+  llave:
+    'Bancolombia: ANA, transferiste $35,000.00 a la llave 3000005678 desde tu cuenta *1234 a LUIS EJEMPLO PRUEBA el 24/12/26 a las 13:13. Con Bre-b es de una y gratis. Dudas al 018000000000',
+  recibido:
+    'Bancolombia: Recibiste un pago PROVEEDOR de EMPRESA S.A.S por $200,000.00 en tu cuenta de Ahorros el 24/12/2026 a las 16:34. Si tienes dudas, llamanos al 018000000000. A tu lado siempre.',
+};
+
+test('lee las compras y transferencias de los SMS de Bancolombia', () => {
+  const casos = [
+    [SMS.debito, 19400, 'CINE EJEMPLO PLAZA', '2026-12-23'],
+    [SMS.asterisco, 10932, 'DLO APP*RIDES', '2026-12-24'],
+    [SMS.credito, 1250000, 'ALMACEN (T.Cred *9876)', '2026-12-24'],
+    [SMS.cuenta, 20000, 'Transferencia a cuenta *5678', '2026-12-24'],
+    [SMS.llave, 35000, 'Transferencia a LUIS EJEMPLO PRUEBA', '2026-12-24'],
+    [SMS.cuenta.replace('$20,000.00', '$7,500.00'), 7500, 'Transferencia a cuenta *5678', '2026-12-24'],
+    [SMS.debito.replace(/ /g, '\n'), 19400, 'CINE EJEMPLO PLAZA', '2026-12-23'],
+  ];
+  for (const [texto, valor, detalle, fecha] of casos) {
+    const e = entorno();
+    const r = e.enviar({ clave: e.cel, accion: 'sms', texto });
+    assert.equal(r.ok, true, texto);
+    assert.deepEqual(e.enviar({ clave: e.kite, accion: 'pendientes' }).pendientes, [
+      { id: r.id, fecha, valor, detalle, origen: 'SMS' },
+    ]);
+  }
+});
+
+test('un gasto con redacción desconocida entra para revisarlo, sin números largos', () => {
+  const e = entorno();
+  const texto = 'Bancolombia: Pagaste $45,300.00 a ENERGIA desde tu cuenta 12345678901 el 24/12/26.';
+  assert.equal(e.enviar({ clave: e.cel, accion: 'sms', texto }).ok, true);
+  const [p] = e.enviar({ clave: e.kite, accion: 'pendientes' }).pendientes;
+  assert.equal(p.valor, 45300);
+  assert.match(p.detalle, /^Pagaste .* a ENERGIA/);
+  assert.doesNotMatch(p.detalle, /\d{7}/);
+});
+
+test('no guarda dinero recibido, códigos ni mensajes ajenos', () => {
+  const e = entorno();
+  for (const texto of [
+    SMS.recibido,
+    'Bancolombia: Tu codigo es 123456. No lo compartas.',
+    'Otro banco: Compraste $10.000,00 en TIENDA',
+    'Bancolombia: Compraste algo sin monto',
+    '',
+    undefined,
+  ]) {
+    assert.equal(e.enviar({ clave: e.cel, accion: 'sms', texto }).ok, false, String(texto));
+  }
+  assert.equal(e.enviar({ clave: 'otra', accion: 'sms', texto: SMS.debito }).ok, false);
+  assert.equal(e.filas.length, 1);
+});

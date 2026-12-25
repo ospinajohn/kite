@@ -5,7 +5,7 @@
  * Instalación paso a paso: GUIA.md.
  *
  * Claves (Propiedades del script):
- *   CLAVE_CELULAR  cel_…   solo puede agregar gastos.
+ *   CLAVE_CELULAR  cel_…   solo puede agregar gastos (a mano o desde un SMS).
  *   CLAVE_KITE     kite_…  puede leer los pendientes y marcarlos.
  */
 const NOMBRE_HOJA = 'Gastos';
@@ -56,6 +56,7 @@ function atender(datos) {
   if (!esKite && !esCelular) return { ok: false, error: 'Clave incorrecta.' };
 
   if (datos.accion === 'agregar') return conCandado(() => agregar(datos));
+  if (datos.accion === 'sms') return conCandado(() => agregarSms(datos.texto));
   if (!esKite) return { ok: false, error: 'Esta clave solo puede agregar gastos.' };
   if (datos.accion === 'pendientes') return conCandado(listarPendientes);
   if (datos.accion === 'marcar') return conCandado(() => marcar(datos.marcas));
@@ -71,18 +72,63 @@ function agregar(datos) {
   if (!valor) return { ok: false, error: 'El valor no es válido.' };
   const detalle = String(datos.detalle == null ? '' : datos.detalle).trim().slice(0, LARGO_DETALLE);
   if (!detalle) return { ok: false, error: 'Falta el detalle.' };
+  const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
+  return guardar(hoy, valor, detalle, 'Atajo');
+}
 
+function agregarSms(texto) {
+  const gasto = leerSms(texto);
+  if (!gasto) return { ok: false, error: 'Este mensaje no es un gasto de Bancolombia.' };
+  const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
+  return guardar(gasto.fecha || hoy, gasto.valor, gasto.detalle.slice(0, LARGO_DETALLE), 'SMS');
+}
+
+/**
+ * { valor, detalle, fecha } de un SMS de gasto de Bancolombia, o null. El texto
+ * completo no se guarda. Un gasto con redacción desconocida entra igual, con
+ * el mensaje como detalle, para corregirlo al revisar.
+ */
+function leerSms(crudo) {
+  const texto = String(crudo == null ? '' : crudo).replace(/\s+/g, ' ').trim();
+  const gasto = /^Bancolombia: .*?\b(compraste|transferiste|pagaste|retiraste)\b.*?\$ ?(\d[\d.,]*)/i.exec(texto);
+  const valor = gasto ? leerMontoBanco(gasto[2]) : 0;
+  if (!valor) return null;
+
+  const f = /\b(\d{2})\/(\d{2})\/(\d{4}|\d{2})\b/.exec(texto);
+  const fecha = f ? (f[3].length === 2 ? '20' + f[3] : f[3]) + '-' + f[2] + '-' + f[1] : '';
+
+  const compra = /\$ ?[\d.,]+ en (.+?) con tu (T\.\w+) (\*\d+)/i.exec(texto);
+  const persona = /desde tu cuenta \*?\d+ a (?!la cuenta)(.+?) el \d/i.exec(texto);
+  const cuenta = /a la cuenta \*?\d*(\d{4}) el \d/i.exec(texto);
+  let detalle;
+  if (compra) {
+    // Con crédito se deja a la vista la tarjeta: en Kite no resta de hoy.
+    const esDebito = /^T\.Deb/i.test(compra[2]);
+    detalle = compra[1] + (esDebito ? '' : ' (' + compra[2] + ' ' + compra[3] + ')');
+  } else if (persona) detalle = 'Transferencia a ' + persona[1];
+  else if (cuenta) detalle = 'Transferencia a cuenta *' + cuenta[1];
+  else detalle = texto.replace(/^Bancolombia: /i, '').replace(/\d{3,}(\d{4})/g, '*$1');
+  return { valor: valor, detalle: detalle, fecha: fecha };
+}
+
+/** El banco escribe "$19.400,00" en compras y "$20,000.00" en transferencias. */
+function leerMontoBanco(texto) {
+  const entero = texto.replace(/[.,]+$/, '').replace(/[.,]\d{1,2}$/, '');
+  const valor = Number(entero.replace(/[.,]/g, ''));
+  return valor > 0 && valor <= VALOR_MAXIMO ? valor : 0;
+}
+
+function guardar(fecha, valor, detalle, origen) {
   const hoja = obtenerHoja();
   // Una hoja nueva trae 1000 filas y no crece sola al escribir por rango.
   if (hoja.getLastRow() >= hoja.getMaxRows()) hoja.insertRowsAfter(hoja.getMaxRows(), 500);
   const id = Utilities.getUuid();
-  const fecha = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
   // Formato de texto antes de escribir: Sheets no convierte la fecha ni
   // ejecuta como fórmula un detalle que empiece por «=».
   hoja
     .getRange(hoja.getLastRow() + 1, 1, 1, COLUMNAS.length)
     .setNumberFormat('@')
-    .setValues([[id, fecha, String(valor), detalle, 'Atajo', PENDIENTE]]);
+    .setValues([[id, fecha, String(valor), detalle, origen, PENDIENTE]]);
   return { ok: true, id: id, mensaje: 'Guardado: ' + detalle };
 }
 
