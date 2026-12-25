@@ -66,6 +66,15 @@ El botón ▶ no sirve para probarla: sin un SMS responde «Este mensaje no es u
 
 El script guarda el valor, el comercio y la fecha, no el mensaje completo. Ignora el dinero que recibes y los mensajes con códigos. Una transferencia entre tus propias cuentas también llega: descártala en Kite.
 
+## 6. Revisar los gastos en Kite
+
+Al abrir Kite, Inicio avisa cuántos gastos llegaron. Pulsa **Revisar**, cambia la categoría o el medio de pago si hace falta y guárdalos todos juntos.
+
+![Lista de gastos del celular en Kite](../docs/capturas/celular.png)
+
+- Desmarca uno para dejarlo pendiente, o descártalo con la ✕.
+- Toca el nombre para corregir valor, fecha o cuotas.
+
 ## Si algo falla
 
 - **No aparece la notificación:** el iPhone no tenía internet. El gasto no se guardó; repítelo.
