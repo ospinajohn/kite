@@ -206,6 +206,58 @@ pub fn calcular_plan(
     }
 }
 
+/// Gasto programado pendiente que cae en la quincena (o antes, todavía sin
+/// confirmar), tal como lo muestra Planificación.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ProgramadoQuincena {
+    pub id: Uuid,
+    pub concepto: String,
+    pub monto_centavos: i64,
+    pub fecha: NaiveDate,
+    /// Su fecha ya pasó antes de la quincena y sigue pendiente.
+    pub atrasado: bool,
+}
+
+/// Plan de la quincena más sus gastos programados pendientes. Los programados
+/// NO restan del libre (008/C2): se muestran aparte con un segundo número,
+/// `libre_con_programados = libre_real − programados`. El plan se serializa
+/// plano, así que la UI lee sus campos igual que antes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PlanConProgramados {
+    #[serde(flatten)]
+    pub plan: PlanQuincena,
+    pub programados: Vec<ProgramadoQuincena>,
+    pub programados_centavos: i64,
+    pub libre_con_programados_centavos: i64,
+}
+
+/// Agrega al plan los programados pendientes con fecha hasta el fin de la
+/// quincena (los de antes quedan marcados `atrasado`), ordenados por fecha.
+/// Los de quincenas futuras no aparecen. No modifica el plan.
+pub fn con_programados(
+    plan: PlanQuincena,
+    programados: Vec<ProgramadoQuincena>,
+) -> PlanConProgramados {
+    let rango = plan.rango;
+    let mut programados: Vec<ProgramadoQuincena> = programados
+        .into_iter()
+        .filter(|p| p.fecha <= rango.hasta)
+        .map(|p| ProgramadoQuincena {
+            atrasado: p.fecha < rango.desde,
+            ..p
+        })
+        .collect();
+    programados.sort_by(|a, b| a.fecha.cmp(&b.fecha).then(a.concepto.cmp(&b.concepto)));
+    let programados_centavos: i64 = programados.iter().map(|p| p.monto_centavos).sum();
+    let libre_con_programados_centavos = plan.libre_real_centavos - programados_centavos;
+    PlanConProgramados {
+        plan,
+        programados,
+        programados_centavos,
+        libre_con_programados_centavos,
+    }
+}
+
 /// Ensambla el plan de una quincena desde el estado persistido: movimientos del
 /// rango + vencimientos no pagados de los compromisos (pagados, pausados y
 /// agotados no descuentan, FR-P04, garantizado por `vencimientos_recordar`).

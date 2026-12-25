@@ -4600,6 +4600,52 @@
         font-weight: 750;
         color: var(--ink);
       }
+      /* Segundo número: los programados no restan del libre (008/C2), se muestran aparte. */
+      .pc-con-prog {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 0.78rem;
+        color: var(--ink-3);
+      }
+      .pc-con-prog[hidden] {
+        display: none;
+      }
+      .pc-con-prog strong {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #f59e0b;
+        white-space: nowrap;
+      }
+      .pp-grupo {
+        padding: 14px 0 4px;
+        border-top: 1px solid var(--line);
+        font-size: 0.7rem;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+      }
+      /* Mismo ancho para Pagar y Confirmar: los montos quedan en columna. */
+      .pp-fila .btn-sm-action {
+        min-width: 88px;
+        justify-content: center;
+      }
+      .pp-dot.is-prog {
+        box-sizing: border-box;
+        background: transparent;
+        border: 2px solid #f59e0b;
+      }
+      :root:not([data-theme='dark']) .pc-con-prog strong {
+        color: #b45309;
+      }
+      :root:not([data-theme='dark']) .pp-dot.is-prog {
+        border-color: #d97706;
+      }
       .plan-abajo {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -8338,6 +8384,10 @@
                 <div class="pc-k">Libre de la quincena</div>
                 <div class="pc-v num" id="plan-libre-real">$ 0</div>
                 <div class="pc-s" id="plan-libre-s">Lo que puedes gastar sin quedar corto</div>
+                <div class="pc-con-prog" id="plan-con-prog" hidden>
+                  <span>Si pagas también los programados</span>
+                  <strong class="num" id="plan-con-prog-v"></strong>
+                </div>
               </div>
             </section>
 
@@ -13610,6 +13660,11 @@
             : `${nombres.slice(0, 2).join(', ')} y ${nombres.length - 2} más`;
 
         $('plan-libre-box').classList.toggle('is-falta', libre < 0);
+        const programados = Array.isArray(plan.programados) ? plan.programados : [];
+        $('plan-con-prog').hidden = !programados.length;
+        $('plan-con-prog-v').textContent = programados.length
+          ? fmt(Number(plan.libre_con_programados_centavos) || 0)
+          : '';
         $('plan-libre-s').textContent =
           libre < 0
             ? 'Te falta esta plata para cubrir lo que debes pagar'
@@ -13633,10 +13688,12 @@
       // Una sola lista con todo lo que resta del libre: compromisos del período,
       // atrasados de antes y resúmenes de tarjeta. Los compromisos tienen "Pagar"
       // (abre el mismo modal de Pagos); las tarjetas se pagan desde Pagos.
+      // Debajo, aparte, los gastos programados: no restan del libre y tienen
+      // "Confirmar" (el mismo modal de Pagos).
       function listaPorPagar(plan) {
-        const fila = (concepto, detalle, monto, boton) => `
+        const fila = (concepto, detalle, monto, boton, punto = '') => `
           <div class="pp-fila">
-            <span class="pp-dot" aria-hidden="true"></span>
+            <span class="pp-dot${punto}" aria-hidden="true"></span>
             <div class="pp-main">
               <div class="pp-concepto">${escapeHtml(concepto)}</div>
               <div class="pp-detalle">${detalle}</div>
@@ -13672,10 +13729,35 @@
         const pie = vacios.length
           ? `<div class="pp-pie"><span>${vacios.join(' · ')}</span><span>Ninguno</span></div>`
           : '';
-        return (filas.length ? filas.join('') : '') + pie;
+        const programados = Array.isArray(plan.programados) ? plan.programados : [];
+        const bloqueProgramados = programados.length
+          ? '<div class="pp-grupo">Programados · no restan del libre</div>' +
+            programados
+              .map((g) =>
+                fila(
+                  g.concepto,
+                  g.atrasado
+                    ? `Programado · era para el ${fechaCorta(g.fecha)}`
+                    : `Programado · ${fechaCorta(g.fecha)}`,
+                  g.monto_centavos,
+                  `<button class="btn-sm-action" type="button" data-plan-confirmar-gp="${escapeHtml(String(g.id))}">Confirmar</button>`,
+                  ' is-prog',
+                ),
+              )
+              .join('')
+          : '';
+        return (filas.length ? filas.join('') : '') + bloqueProgramados + pie;
       }
 
-      $('plan-por-pagar-lista').addEventListener('click', (e) => {
+      $('plan-por-pagar-lista').addEventListener('click', async (e) => {
+        const gp = e.target.closest('[data-plan-confirmar-gp]');
+        if (gp) {
+          const id = gp.dataset.planConfirmarGp;
+          // El modal lee el caché de Pagos; si aún no cargó, se carga primero.
+          if (!gastosProgramadosCache.some((x) => x.id === id)) await cargarGastosProgramados();
+          abrirConfirmarGastoProgramado(id);
+          return;
+        }
         const btn = e.target.closest('[data-plan-pagar]');
         if (!btn) return;
         abrirPagoCompromiso(btn.dataset.planPagar, btn.dataset.periodo, Number(btn.dataset.monto));
@@ -13879,6 +13961,7 @@
           }
           cerrarModalGastoProgramado();
           await cargarGastosProgramados();
+          if (planRango) cargarPlanificacion(planRango.desde);
         } catch (err) {
           toast(typeof err === 'string' ? err : 'No se pudo guardar el gasto programado');
         }

@@ -693,7 +693,7 @@ pub async fn get_planificacion(
     state: tauri::State<'_, AppState>,
     desde: Option<String>,
     hasta: Option<String>,
-) -> Result<crate::planificacion::PlanQuincena, String> {
+) -> Result<crate::planificacion::service::PlanConProgramados, String> {
     // La quincena se deriva de `desde` (o de hoy). Si se recibe `hasta`, debe
     // coincidir con el fin del período calculado; no se acepta un rango ajeno.
     let hasta = hasta
@@ -713,7 +713,24 @@ pub async fn get_planificacion(
             );
         }
     }
-    Ok(plan)
+    // Los programados pendientes se muestran aparte y no restan del libre (008/C2).
+    let programados = state
+        .gastos_programados()
+        .list_pendientes()
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .map(|g| crate::planificacion::service::ProgramadoQuincena {
+            id: g.id,
+            concepto: g.concepto,
+            monto_centavos: g.monto_centavos,
+            fecha: g.fecha,
+            atrasado: false,
+        })
+        .collect();
+    Ok(crate::planificacion::service::con_programados(
+        plan,
+        programados,
+    ))
 }
 
 /// Plan de la quincena que contiene `referencia` (o hoy) con el día de corte
