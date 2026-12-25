@@ -11,8 +11,17 @@
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0a0a0a?style=for-the-badge" alt="Windows 10 y 11" />
   </p>
 
-  <img src="docs/capturas/inicio.png" alt="Inicio de Kite: lo que tienes hoy, lo que falta por pagar y lo que tendrás al final de la quincena, con una gráfica día a día" width="900" />
+  <a href="docs/video/kite.mp4">
+    <img src="docs/video/kite.gif" alt="Demostración: llega el SMS de una compra, el gasto aparece en Kite, se guarda con un clic, se anota otro escribiéndolo y se ve cuánto queda hasta el fin de la quincena" width="900" />
+  </a>
+  <p><a href="docs/video/kite.mp4">Ver el video en alta calidad (46 s)</a></p>
 </div>
+
+## La quincena de un vistazo
+
+Lo que tienes hoy, menos lo que falta por pagar: eso es lo que te queda.
+
+<img src="docs/capturas/inicio.png" alt="Inicio de Kite: lo que tienes hoy, lo que falta por pagar y lo que tendrás al final de la quincena, con una gráfica día a día" width="900" />
 
 ## Pagas con el banco y el gasto llega solo a Kite
 
