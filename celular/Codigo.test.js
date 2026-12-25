@@ -10,10 +10,18 @@ function entorno() {
   const formatos = [];
   const props = {};
   let uuid = 0;
+  let maximo = 1000;
   const hoja = {
     getLastRow: () => filas.length,
+    getMaxRows: () => maximo,
+    insertRowsAfter: (_, n) => (maximo += n),
     setFrozenRows() {},
-    getRange: (fila, col, alto = 1, ancho = 1) => ({
+    getRange: (fila, col, alto = 1, ancho = 1) => {
+      if (fila + alto - 1 > maximo) throw new Error('coordenadas fuera de la hoja');
+      return rango(fila, col, alto, ancho);
+    },
+  };
+  const rango = (fila, col, alto, ancho) => ({
       setNumberFormat(f) {
         formatos.push([fila, f]);
         return this;
@@ -30,8 +38,7 @@ function entorno() {
       },
       getValues: () =>
         Array.from({ length: alto }, (_, i) => filas[fila - 1 + i].slice(col - 1, col - 1 + ancho)),
-    }),
-  };
+  });
   const propiedades = {
     getProperty: (k) => props[k] ?? null,
     setProperty: (k, v) => (props[k] = v),
@@ -133,6 +140,14 @@ test('exige el detalle y lo guarda como texto, nunca como fórmula', () => {
   e.enviar({ clave: e.cel, accion: 'agregar', valor: 1000, detalle: '=1+1' });
   assert.equal(e.filas[1][3], '=1+1');
   assert.ok(e.formatos.some(([fila, f]) => fila === 2 && f === '@'));
+});
+
+test('sigue aceptando gastos cuando la hoja se llena', () => {
+  const e = entorno();
+  for (let i = 0; i < 1005; i++) {
+    const r = e.enviar({ clave: e.cel, accion: 'agregar', valor: 1000, detalle: 'Tinto' });
+    assert.equal(r.ok, true, `gasto ${i + 1}`);
+  }
 });
 
 test('un cuerpo dañado o una acción desconocida responden con error', () => {

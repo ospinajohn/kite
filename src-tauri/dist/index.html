@@ -12269,6 +12269,13 @@
       let bandejaUltimaSinc = 0;
       let bandejaFallo = false;
       let regCelular = null; // { cola, indice } mientras se revisan
+      // Al guardar, el siguiente gasto aparece en el mismo formulario: un doble
+      // clic o Enter sostenido lo guardaría sin revisar.
+      const REG_CELULAR_PAUSA_MS = 700;
+      let regCelularDesde = 0;
+      $('form-registro-unificado').addEventListener('keydown', (e) => {
+        if (regCelular && e.key === 'Enter' && e.repeat) e.preventDefault();
+      });
 
       function renderBandeja(b) {
         bandejaPendientes = (b && b.pendientes) || [];
@@ -12340,6 +12347,7 @@
         const g = modo.cola[modo.indice];
         openModalRegistro('gasto');
         ponerModoCelular(modo);
+        regCelularDesde = Date.now();
         $('modal-registro-title').textContent = 'Revisar gasto del celular';
         const poner = (id, valor, evento) => {
           $(id).value = valor;
@@ -12350,10 +12358,15 @@
         poner('modal-reg-fecha', g.fecha, 'change');
       }
 
-      // Tras guardar o descartar: el siguiente, o cerrar y avisar a la hoja.
-      function siguientePendienteCelular() {
-        const { cola, indice } = regCelular;
+      // Tras guardar o descartar `modo`: el siguiente, o cerrar y avisar a la
+      // hoja. Si el modal se cerró mientras tanto, no se vuelve a abrir.
+      function siguientePendienteCelular(modo) {
+        const { cola, indice } = modo;
         renderBandeja({ pendientes: bandejaPendientes.filter((g) => g.id !== cola[indice].id) });
+        if (regCelular !== modo) {
+          sincronizarBandeja();
+          return;
+        }
         if (indice + 1 < cola.length) {
           abrirPendienteCelular({ cola, indice: indice + 1 });
           return;
@@ -12379,7 +12392,7 @@
           try {
             await invoke('descartar_gasto_celular', { id: g.id });
             toast('Gasto descartado');
-            siguientePendienteCelular();
+            siguientePendienteCelular(modo);
           } catch (e) {
             toast('No se pudo descartar el gasto', true);
           }
@@ -12420,8 +12433,11 @@
         const concepto = $('modal-reg-concepto').value.trim();
         const fecha = $('modal-reg-fecha').value;
         if (!monto || !concepto || !fecha) return;
-        const bandejaId = regCelular ? regCelular.cola[regCelular.indice].id : null;
-        const terminar = () => (bandejaId ? siguientePendienteCelular() : closeModalRegistro());
+        const modoCelular = regCelular;
+        if (modoCelular && Date.now() - regCelularDesde < REG_CELULAR_PAUSA_MS) return;
+        const bandejaId = modoCelular ? modoCelular.cola[modoCelular.indice].id : null;
+        const terminar = () =>
+          modoCelular ? siguientePendienteCelular(modoCelular) : closeModalRegistro();
 
         // Compra con tarjeta: se guarda como consumo, con las mismas reglas
         // que el modal de consumo de la tarjeta.

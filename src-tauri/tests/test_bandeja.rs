@@ -228,6 +228,28 @@ fn la_migracion_se_repite_sin_perder_datos_y_empezar_de_cero_la_limpia() {
 
     let config = SqliteConfigStorage::new(&db).unwrap();
     config.migrate().unwrap();
+    b.guardar_nuevos(&[gasto("c", 5000, "Tinto")]).unwrap();
+    b.cerrar("c", EstadoPendiente::Importado).unwrap();
     config.reset_user_data().unwrap();
     assert!(ids(&b).is_empty());
+    // La hoja aún los tiene como «Pendiente»: no reaparecen y queda el aviso.
+    b.guardar_nuevos(&[gasto("a", 18000, "Almuerzo"), gasto("c", 5000, "Tinto")])
+        .unwrap();
+    assert!(ids(&b).is_empty());
+    assert_eq!(
+        b.sin_sincronizar().unwrap(),
+        [
+            ("a".to_string(), EstadoPendiente::Descartado),
+            ("c".to_string(), EstadoPendiente::Importado)
+        ]
+    );
+    let con_detalle: i64 = rusqlite::Connection::open(&db)
+        .unwrap()
+        .query_row(
+            "SELECT COUNT(*) FROM bandeja_celular WHERE detalle <> ''",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(con_detalle, 0);
 }

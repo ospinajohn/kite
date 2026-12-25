@@ -73,6 +73,8 @@ function agregar(datos) {
   if (!detalle) return { ok: false, error: 'Falta el detalle.' };
 
   const hoja = obtenerHoja();
+  // Una hoja nueva trae 1000 filas y no crece sola al escribir por rango.
+  if (hoja.getLastRow() >= hoja.getMaxRows()) hoja.insertRowsAfter(hoja.getMaxRows(), 500);
   const id = Utilities.getUuid();
   const fecha = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
   // Formato de texto antes de escribir: Sheets no convierte la fecha ni

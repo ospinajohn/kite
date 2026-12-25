@@ -195,7 +195,6 @@ impl ConfigPort for SqliteConfigStorage {
             "deseos",
             "movements",
             "metas",
-            "bandeja_celular",
         ];
         let tx = conn.transaction()?;
         for tabla in tablas {
@@ -207,6 +206,20 @@ impl ConfigPort for SqliteConfigStorage {
             if existe {
                 tx.execute(&format!("DELETE FROM {tabla}"), [])?;
             }
+        }
+        // Los gastos del celular siguen en la hoja: si se borraran sus ID,
+        // volverían a entrar. Se vacían sus datos y se descarta lo pendiente.
+        let hay_bandeja: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bandeja_celular')",
+            [],
+            |row| row.get(0),
+        )?;
+        if hay_bandeja {
+            tx.execute_batch(
+                "UPDATE bandeja_celular SET estado = 'descartado', sincronizado = 0
+                 WHERE estado = 'pendiente';
+                 UPDATE bandeja_celular SET detalle = '', monto_centavos = 1;",
+            )?;
         }
         tx.commit()?;
         Ok(())
