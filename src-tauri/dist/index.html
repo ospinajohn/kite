@@ -896,6 +896,7 @@
         gap: 10px;
       }
       .aj-row input[type='text'],
+      .aj-row input[type='password'],
       .aj-row input[type='number'] {
         flex: 1;
         min-width: 0;
@@ -4142,6 +4143,7 @@
 
       /* OBSIDIAN INPUTS & FORM CONTROLS (PULIDO INTEGRAL, CERO FONDOS BLANCOS INVOLUNTARIOS) */
       :root[data-theme='dark'] input[type='text'],
+      :root[data-theme='dark'] input[type='password'],
       :root[data-theme='dark'] input[type='number'],
       :root[data-theme='dark'] input[type='date'],
       :root[data-theme='dark'] select,
@@ -4153,6 +4155,7 @@
       }
 
       :root[data-theme='dark'] input[type='text']:focus,
+      :root[data-theme='dark'] input[type='password']:focus,
       :root[data-theme='dark'] input[type='number']:focus,
       :root[data-theme='dark'] input[type='date']:focus,
       :root[data-theme='dark'] select:focus,
@@ -6433,6 +6436,7 @@
      INPUTS & FORM CONTROLS — REF. 6 & FINTECH MODERN
      ========================================================================== */
       input[type='text'],
+      input[type='password'],
       input[type='number'],
       input[type='date'],
       select,
@@ -6451,6 +6455,7 @@
       }
 
       input[type='text']:hover,
+      input[type='password']:hover,
       input[type='number']:hover,
       input[type='date']:hover,
       select:hover,
@@ -6460,6 +6465,7 @@
       }
 
       input[type='text']:focus,
+      input[type='password']:focus,
       input[type='number']:focus,
       input[type='date']:focus,
       select:focus,
@@ -8558,6 +8564,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>
             Ingresos
           </button>
+          <button type="button" class="aj-tab" role="tab" data-aj-tab="celular" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>
+            Celular
+          </button>
           <button type="button" class="aj-tab" role="tab" data-aj-tab="actualizaciones" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
             Actualizaciones
@@ -8621,7 +8631,33 @@
             </div>
           </div>
 
-          <!-- Pestaña 3: Actualizaciones -->
+          <!-- Pestaña 3: Celular (bandeja-celular, S6) -->
+          <div class="aj-pane" data-aj-pane="celular" hidden>
+            <div class="aj-pane-head">
+              <h4>Celular</h4>
+              <p>Trae los gastos que anotas con el atajo del iPhone.</p>
+            </div>
+            <form class="aj-box" id="form-celular">
+              <p class="aj-box-title">Tu hoja de Google</p>
+              <label class="panel-note" for="celular-url" style="margin: 0">URL de la aplicación web</label>
+              <input type="text" id="celular-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" />
+              <label class="panel-note" for="celular-clave" style="margin: 0">Clave de Kite</label>
+              <div class="aj-row">
+                <input type="password" id="celular-clave" placeholder="kite_…" autocomplete="off" spellcheck="false" />
+                <button class="btn-sm-action primary" type="submit">Probar y guardar</button>
+              </div>
+              <small class="panel-note" id="celular-estado" role="status"></small>
+            </form>
+            <div class="aj-box" id="celular-desconectar-box" hidden>
+              <p class="aj-box-title">Desconectar</p>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+                <small class="panel-note" style="margin: 0">Kite olvida la URL y la clave. Tu hoja no se borra.</small>
+                <button class="btn-sm-action danger" id="btn-celular-desconectar" type="button" style="flex-shrink: 0">Desconectar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestaña 4: Actualizaciones -->
           <div class="aj-pane" data-aj-pane="actualizaciones" hidden>
             <div class="aj-pane-head">
               <h4>Actualizaciones</h4>
@@ -8641,7 +8677,7 @@
             </div>
           </div>
 
-          <!-- Pestaña 4: Datos -->
+          <!-- Pestaña 5: Datos -->
           <div class="aj-pane" data-aj-pane="datos" hidden>
             <div class="aj-pane-head">
               <h4>Datos</h4>
@@ -11612,6 +11648,7 @@
         document.body.classList.add('modal-open');
         precargarCorte();
         cargarIngresosRecurrentes();
+        cargarAjustesCelular();
       }
       function cerrarAjustes() {
         $('modal-ajustes').classList.remove('open');
@@ -11622,6 +11659,51 @@
       $('modal-ajustes').addEventListener('click', (e) => {
         if (e.target === $('modal-ajustes')) cerrarAjustes();
       });
+
+      // Conexión con la hoja del celular (bandeja-celular, S6). El backend nunca
+      // devuelve la clave: con el campo vacío se conserva la guardada.
+      async function cargarAjustesCelular() {
+        try {
+          const b = await invoke('get_bandeja');
+          const conectada = !!(b && b.conectada);
+          $('celular-url').value = conectada ? b.url : '';
+          $('celular-clave').value = '';
+          $('celular-clave').placeholder = conectada ? 'Guardada. Escribe otra para cambiarla' : 'kite_…';
+          $('celular-estado').textContent = conectada
+            ? 'Conectado. Kite busca gastos nuevos al abrirse.'
+            : 'Sin conectar. La guía está en celular/GUIA.md.';
+          $('celular-desconectar-box').hidden = !conectada;
+        } catch (e) {
+          console.error('No se pudo leer la conexión del celular', e);
+          $('celular-estado').textContent = 'No se pudo leer la conexión guardada.';
+        }
+      }
+
+      alEnviar('form-celular', async () => {
+        $('celular-estado').textContent = 'Probando la conexión…';
+        try {
+          await invoke('conectar_bandeja', {
+            url: $('celular-url').value.trim(),
+            clave: $('celular-clave').value.trim(),
+          });
+          toast('Celular conectado');
+          await cargarAjustesCelular();
+        } catch (e) {
+          $('celular-estado').textContent = typeof e === 'string' ? e : 'No se pudo conectar';
+        }
+      });
+
+      $('btn-celular-desconectar').addEventListener('click', () =>
+        conBotonOcupado($('btn-celular-desconectar'), async () => {
+          try {
+            await invoke('desconectar_bandeja');
+            toast('Celular desconectado');
+            await cargarAjustesCelular();
+          } catch (e) {
+            toast('No se pudo desconectar el celular', true);
+          }
+        }),
+      );
 
       // Actualizaciones automáticas (tauri-plugin-updater)
       let updateDisponible = null;
