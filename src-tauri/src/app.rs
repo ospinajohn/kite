@@ -32,6 +32,7 @@ pub struct AppState {
     gastos_programados: Arc<dyn crate::gastos_programados::port::GastosProgramadosPort>,
     tarjetas: Arc<dyn TarjetasPort>,
     deseos: Arc<dyn crate::deseos::DeseosPort>,
+    bandeja: Arc<dyn crate::bandeja::BandejaPort>,
     pending_proposal: Mutex<Option<ParsedProposal>>,
 }
 
@@ -142,9 +143,12 @@ impl AppState {
         gastos_programados.migrate()?;
         let tarjetas = crate::tarjetas::sqlite_impl::SqliteTarjetasStorage::new(&db_path)?;
         tarjetas.migrate()?;
-        // Migración 010: después de tarjetas (009), la última del arranque.
+        // Migración 010: después de tarjetas (009).
         let deseos = crate::deseos::SqliteDeseosStorage::new(&db_path)?;
         deseos.migrate()?;
+        // Migración 012: la última del arranque.
+        let bandeja = crate::bandeja::SqliteBandejaStorage::new(&db_path)?;
+        bandeja.migrate()?;
 
         Ok(Self {
             storage: Arc::new(storage),
@@ -155,6 +159,7 @@ impl AppState {
             gastos_programados: Arc::new(gastos_programados),
             tarjetas: Arc::new(tarjetas),
             deseos: Arc::new(deseos),
+            bandeja: Arc::new(bandeja),
             pending_proposal: Mutex::new(None),
         })
     }
@@ -165,6 +170,10 @@ impl AppState {
 
     pub fn deseos(&self) -> Arc<dyn crate::deseos::DeseosPort> {
         self.deseos.clone()
+    }
+
+    pub fn bandeja(&self) -> Arc<dyn crate::bandeja::BandejaPort> {
+        self.bandeja.clone()
     }
 
     pub fn compromisos(&self) -> Arc<dyn crate::compromisos::port::CompromisosPort> {
@@ -450,17 +459,20 @@ pub async fn register_expense(
     concepto: String,
     fecha: String,
     categoria: Option<String>,
+    bandeja_id: Option<String>,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    registrar_movimiento(
-        state.storage.as_ref(),
-        MovementType::Gasto,
-        monto_centavos,
-        concepto,
-        fecha,
-        categoria,
-    )
-    .map(|_| ())
+    crate::bandeja::con_pendiente(state.bandeja().as_ref(), bandeja_id.as_deref(), || {
+        registrar_movimiento(
+            state.storage.as_ref(),
+            MovementType::Gasto,
+            monto_centavos,
+            concepto,
+            fecha,
+            categoria,
+        )
+        .map(|_| ())
+    })
 }
 
 #[tauri::command]
@@ -470,17 +482,20 @@ pub async fn register_income(
     concepto: String,
     fecha: String,
     categoria: Option<String>,
+    bandeja_id: Option<String>,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    registrar_movimiento(
-        state.storage.as_ref(),
-        MovementType::Ingreso,
-        monto_centavos,
-        concepto,
-        fecha,
-        categoria,
-    )
-    .map(|_| ())
+    crate::bandeja::con_pendiente(state.bandeja().as_ref(), bandeja_id.as_deref(), || {
+        registrar_movimiento(
+            state.storage.as_ref(),
+            MovementType::Ingreso,
+            monto_centavos,
+            concepto,
+            fecha,
+            categoria,
+        )
+        .map(|_| ())
+    })
 }
 
 #[tauri::command]
@@ -884,10 +899,7 @@ pub async fn set_usuario_nombre(
 
 #[tauri::command]
 pub async fn reset_datos_app(state: tauri::State<'_, AppState>) -> Result<(), String> {
-    state
-        .config()
-        .reset_user_data()
-        .map_err(|e| e.to_string())
+    state.config().reset_user_data().map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -1230,6 +1242,103 @@ pub async fn delete_apartado(
 
 // --- Lista de deseos (feature deseos) ---
 
+const CLAVE_URL_CELULAR: &str = "celular_url";
+const CLAVE_SECRETA_CELULAR: &str = "celular_clave";
+
+/// Estado de la bandeja para la interfaz. La clave guardada nunca sale de aquí.
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BandejaVista {
+    pub conectada: bool,
+    pub url: String,
+    pub pendientes: Vec<crate::bandeja::GastoCelular>,
+}
+
+/// URL y clave guardadas, o `None` si el celular no está conectado.
+fn conexion_celular(state: &AppState) -> Result<Option<(String, String)>, String> {
+    let leer = |clave: &str| {
+        state
+            .config()
+            .get(clave)
+            .map(|v| v.filter(|v| !v.is_empty()))
+            .map_err(|e| e.to_string())
+    };
+    Ok(leer(CLAVE_URL_CELULAR)?.zip(leer(CLAVE_SECRETA_CELULAR)?))
+}
+
+fn vista_bandeja(state: &AppState) -> Result<BandejaVista, String> {
+    let conexion = conexion_celular(state)?;
+    Ok(BandejaVista {
+        conectada: conexion.is_some(),
+        url: conexion.map(|(url, _)| url).unwrap_or_default(),
+        pendientes: state
+            .bandeja()
+            .list_pendientes()
+            .map_err(|e| e.to_string())?,
+    })
+}
+
+/// Lo último que se trajo del celular, sin usar internet.
+#[tauri::command]
+pub async fn get_bandeja(state: tauri::State<'_, AppState>) -> Result<BandejaVista, String> {
+    vista_bandeja(&state)
+}
+
+/// Trae los pendientes de la hoja. Sin celular conectado no hace nada.
+#[tauri::command]
+pub async fn sincronizar_bandeja(
+    state: tauri::State<'_, AppState>,
+) -> Result<BandejaVista, String> {
+    if let Some((url, clave)) = conexion_celular(&state)? {
+        crate::bandeja::sincronizar(state.bandeja().as_ref(), &url, &clave).await?;
+    }
+    vista_bandeja(&state)
+}
+
+/// Prueba la conexión y solo la guarda si la hoja responde. Con la clave vacía
+/// se conserva la que ya estaba guardada.
+#[tauri::command]
+pub async fn conectar_bandeja(
+    state: tauri::State<'_, AppState>,
+    url: String,
+    clave: String,
+) -> Result<(), String> {
+    let url = crate::bandeja::validar_url(&url)?;
+    let clave = match (clave.trim(), conexion_celular(&state)?) {
+        ("", Some((_, guardada))) => guardada,
+        ("", None) => return Err("Pega la clave de Kite, la que empieza por kite_".into()),
+        (nueva, _) => nueva.to_string(),
+    };
+    crate::bandeja::probar_conexion(&url, &clave).await?;
+    let config = state.config();
+    config
+        .set(CLAVE_URL_CELULAR, &url)
+        .and_then(|_| config.set(CLAVE_SECRETA_CELULAR, &clave))
+        .map_err(|e| e.to_string())
+}
+
+/// Olvida la URL y la clave. Lo que ya se trajo sigue pendiente en Kite.
+#[tauri::command]
+pub async fn desconectar_bandeja(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    let config = state.config();
+    config
+        .set(CLAVE_URL_CELULAR, "")
+        .and_then(|_| config.set(CLAVE_SECRETA_CELULAR, ""))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn descartar_gasto_celular(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Result<(), String> {
+    state
+        .bandeja()
+        .cerrar(&id, crate::bandeja::EstadoPendiente::Descartado)
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn list_deseos(
     state: tauri::State<'_, AppState>,
@@ -1470,21 +1579,24 @@ pub async fn add_consumo_tarjeta(
     fecha: String,
     cuotas: u32,
     cuota_centavos: i64,
+    bandeja_id: Option<String>,
 ) -> Result<crate::tarjetas::ConsumoTarjetaVista, String> {
     let tarjeta_id = Uuid::parse_str(&tarjeta_id).map_err(|e| e.to_string())?;
     let fecha = parse_fecha_tarjeta(&fecha)?;
     let hoy = chrono::Local::now().date_naive();
-    crate::tarjetas::alta_consumo(
-        state.tarjetas().as_ref(),
-        hoy,
-        tarjeta_id,
-        concepto,
-        monto_centavos,
-        fecha,
-        cuotas,
-        cuota_centavos,
-    )
-    .map_err(|e| e.to_string())
+    crate::bandeja::con_pendiente(state.bandeja().as_ref(), bandeja_id.as_deref(), || {
+        crate::tarjetas::alta_consumo(
+            state.tarjetas().as_ref(),
+            hoy,
+            tarjeta_id,
+            concepto,
+            monto_centavos,
+            fecha,
+            cuotas,
+            cuota_centavos,
+        )
+        .map_err(|e| e.to_string())
+    })
 }
 
 #[tauri::command]

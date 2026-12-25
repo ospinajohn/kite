@@ -162,7 +162,10 @@ impl ConfigPort for SqliteConfigStorage {
 
     fn delete_ingreso_recurrente(&self, id: &str) -> Result<(), ConfigError> {
         let conn = self.conn.lock().unwrap();
-        conn.execute("DELETE FROM ingresos_recurrentes WHERE id = ?1", params![id])?;
+        conn.execute(
+            "DELETE FROM ingresos_recurrentes WHERE id = ?1",
+            params![id],
+        )?;
         Ok(())
     }
 
@@ -192,6 +195,7 @@ impl ConfigPort for SqliteConfigStorage {
             "deseos",
             "movements",
             "metas",
+            "bandeja_celular",
         ];
         let tx = conn.transaction()?;
         for tabla in tablas {
