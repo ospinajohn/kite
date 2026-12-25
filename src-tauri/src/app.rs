@@ -482,20 +482,17 @@ pub async fn register_income(
     concepto: String,
     fecha: String,
     categoria: Option<String>,
-    bandeja_id: Option<String>,
 ) -> Result<(), String> {
     let fecha = NaiveDate::parse_from_str(&fecha, "%Y-%m-%d").map_err(|e| e.to_string())?;
-    crate::bandeja::con_pendiente(state.bandeja().as_ref(), bandeja_id.as_deref(), || {
-        registrar_movimiento(
-            state.storage.as_ref(),
-            MovementType::Ingreso,
-            monto_centavos,
-            concepto,
-            fecha,
-            categoria,
-        )
-        .map(|_| ())
-    })
+    registrar_movimiento(
+        state.storage.as_ref(),
+        MovementType::Ingreso,
+        monto_centavos,
+        concepto,
+        fecha,
+        categoria,
+    )
+    .map(|_| ())
 }
 
 #[tauri::command]

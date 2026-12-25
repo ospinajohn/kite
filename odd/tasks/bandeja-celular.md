@@ -23,7 +23,7 @@ Fuera de alcance por ahora: leer correos de Bancolombia y avisar de posibles dup
 | T2 | S2, S3, S4, S5 | inline | hecho (RED: no existe kite::bandeja; GREEN: test_bandeja 8/8) | feat(bandeja) backend |
 | T3 | S6 | inline | hecho (navegador con mock: clave mala, conectar, desconectar) | feat(ajustes) |
 | T4 | S8 | inline | hecho (sin probar en un iPhone ni con una cuenta de Google reales) | feat(celular) script |
-| T5 | S7 | inline | espera la elección del usuario en el canvas | |
+| T5 | S7 | inline | hecho (navegador con mock: aviso, 1 de 3, doble envío, error de guardado, tarjeta, descartar, sin internet, claro y oscuro) | feat(inicio) |
 
 ## Log
 
@@ -32,3 +32,5 @@ Fuera de alcance por ahora: leer correos de Bancolombia y avisar de posibles dup
 - L3 (2026-12-24) HTTP: `reqwest` + `rustls` con ring, los mismos que ya trae tauri-plugin-updater (no se compila nada nuevo).
 - L4 (2026-12-24) checks: `cargo test --no-fail-fast` 44 binarios, 385 pasan, 1 falla (la de L2). TLS real contra script.google.com con una URL inventada: responde el error esperado.
 - L5 (2026-12-24) Risk: item 2 (clave guardada en Kite.db y enviada a Google). Mitigación: la URL solo puede ser de script.google.com, la clave no vuelve a la interfaz y los errores HTTP no incluyen la URL.
+- L6 (2026-12-24) usuario, tras ver el canvas (https://claude.ai/artifact/82suGyfsXWCL2teiZy5MUP): "si por la a por favor". Acordado: Inicio queda igual salvo el aviso, que solo aparece si hay gastos; el registro a mano no cambia.
+- L7 (2026-12-24) `register_income` no recibe `bandeja_id`: el atajo solo anota gastos.
